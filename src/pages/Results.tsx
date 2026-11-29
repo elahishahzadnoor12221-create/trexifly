@@ -138,7 +138,7 @@ function OfferCard({ deal }: { deal: Deal }) {
 
 type FlightApiOffer = {
   id: string; price: number; currency: string; airlineCode: string; flightNumber: string
-  departureAt: string; arrivalAt: string | null; stops: number | null; durationMinutes: number | null
+  departureAt: string; arrivalAt: string | null; stops: number | null; durationMinutes: number | null; returnAt?: string | null
   originAirport?: string; destinationAirport?: string; bookingUrl: string; deepLinkReady?: boolean; markerId: string
 }
 function flightAirportCode(value: string): string {
@@ -156,6 +156,27 @@ function FlightTime({ value }: { value: string | null }) {
   return <span>{Number.isNaN(date.getTime()) ? 'Not supplied' : date.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span>
 }
 
+function isoOffsetMinutes(value?: string | null): number | null {
+  const match = value ? /(Z|[+-]\d{2}:\d{2})$/.exec(value) : null
+  if (!match) return null
+  if (match[1] === 'Z') return 0
+  const sign = match[1].startsWith('-') ? -1 : 1
+  return sign * (Number(match[1].slice(1, 3)) * 60 + Number(match[1].slice(4, 6)))
+}
+function shiftedDate(value: string | null | undefined, zoneFrom: string | null | undefined): Date | null {
+  const offset = isoOffsetMinutes(zoneFrom)
+  const time = value ? Date.parse(value) : Number.NaN
+  if (offset === null || Number.isNaN(time)) return null
+  return new Date(time + offset * 60000)
+}
+function localDateLabel(value: string | null | undefined, zoneFrom: string | null | undefined): string | null {
+  const date = shiftedDate(value, zoneFrom)
+  return date ? date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null
+}
+function LocalTime({ value, zoneFrom, fallback = 'Shown by partner' }: { value: string | null | undefined; zoneFrom: string | null | undefined; fallback?: string }) {
+  const date = shiftedDate(value, zoneFrom)
+  return <span>{date ? String(date.getUTCHours()).padStart(2, '0') + ':' + String(date.getUTCMinutes()).padStart(2, '0') : fallback}</span>
+}
 function airportDisplay(code: string) {
   const place = PLACES.find(item => item.code === code)
   return place ? place.airport + ', ' + place.code : code
@@ -165,6 +186,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
   const [partnerSearchUrl,setPartnerSearchUrl] = useState('')
   const [deepLinkReady,setDeepLinkReady] = useState(false)
   const [flexibleOffers,setFlexibleOffers] = useState<FlightApiOffer[]>([])
+  const [showingNearby,setShowingNearby] = useState(false)
   const [status,setStatus] = useState<'loading'|'ready'|'empty'|'error'>('loading')
   const [notice,setNotice] = useState('')
   const [sort,setSort] = useState<'price'|'departure'|'duration'>('price')
@@ -175,7 +197,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
-      setStatus('loading'); setNotice(''); setOffers([]); setFlexibleOffers([]); setPartnerSearchUrl(''); setDeepLinkReady(false)
+      setStatus('loading'); setNotice(''); setOffers([]); setFlexibleOffers([]); setShowingNearby(false); setPartnerSearchUrl(''); setDeepLinkReady(false)
       if (!origin || !destination) { setStatus('error'); setNotice('Select a recognised airport from the suggestions so we can search its IATA code.'); return }
       const params = new URLSearchParams({
         origin, destination, departure_at: query.out, one_way: String(oneWay), currency: 'USD',
@@ -189,7 +211,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
         if (!response.ok) throw new Error(payload.error || 'Flight fare search is temporarily unavailable.')
         const rows = Array.isArray(payload.offers) ? payload.offers : []
         const flexible = Array.isArray(payload.flexibleOffers) ? payload.flexibleOffers : []
-        setOffers(rows); setFlexibleOffers(flexible); setPartnerSearchUrl(payload.searchUrl ?? ''); setDeepLinkReady(Boolean(payload.deepLinkReady)); setStatus(rows.length?'ready':'empty')
+        setOffers(rows.length ? rows : flexible); setShowingNearby(!rows.length && flexible.length > 0); setFlexibleOffers(flexible); setPartnerSearchUrl(payload.searchUrl ?? ''); setDeepLinkReady(Boolean(payload.deepLinkReady)); setStatus((rows.length || flexible.length) ? 'ready' : 'empty')
         setNotice('Recent fare estimates only. Live availability and the final ticket price must be confirmed with the booking partner.')
       } catch(error) {
         if(controller.signal.aborted)return
@@ -248,7 +270,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
     {status==='loading'&&<div role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">Checking recent flight fares…</div>}
     {status==='error'&&<div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"><p className="font-bold">Flight fare data unavailable</p><p className="mt-2">{notice}</p></div>}
     {status==='empty'&&<div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="font-bold text-slate-900 dark:text-white">No fare estimate for this date</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">No recent fare estimate is available for {query.out}. Check live availability with the booking partner or compare other dates in the same month.</p><section aria-label="Live Flight Search Ready" className="mt-5 rounded-2xl border border-orange-200 bg-orange-50 p-4 dark:border-slate-700 dark:bg-slate-800"><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#D94700]">Live partner search</p><h3 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Live Flight Search Ready</h3><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">No cached fare is available for your exact departure date. Your requested route and travel details are ready to continue with the booking partner; the partner will confirm live fares and availability.</p><div className="mt-3 grid gap-2 sm:grid-cols-3"><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Route</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.from} - {query.to}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Departure</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{new Date(query.out+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Travellers</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.adults ?? 2} adults / {query.children ?? 0} children / {infants} infants</p></div></div></section>{flexibleOffers.length>0&&<section className="mt-5"><h3 className="font-bold text-slate-900 dark:text-white">Flexible dates in {new Date(query.out+'T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})} - Estimated total for {passengerCount} passengers: {currency(flexibleOffers[0].price * passengerCount,flexibleOffers[0].currency)}</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{flexibleOffers.map(offer=>{const date=offer.departureAt.slice(0,10);return <a key={offer.id} href={searchUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left hover:border-emerald-400 dark:border-slate-700"><span><strong className="block text-sm text-slate-900 dark:text-white">{new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}</strong><span className="text-[10px] text-slate-500">{FLIGHT_AIRLINE_NAMES[offer.airlineCode] || 'Airline name not supplied'}</span>{offer.destinationAirport && offer.destinationAirport !== destination && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-300">Arrives at {airportDisplay(offer.destinationAirport)}</span>}</span><strong className="text-sm text-emerald-700 dark:text-emerald-300">{currency(offer.price * passengerCount,offer.currency)}</strong></a>})}</div></section>}<a href={searchUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="mt-5 inline-flex rounded-lg bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">{deepLinkReady ? 'Search pre-filled' : 'Continue with partner'} <Icon name="arrowUpRight" className="ml-2 size-4"/></a></div>}
-    {status==='ready'&&<div className="space-y-3">{sorted.map(offer=>{
+    {status==='ready'&&<div className="space-y-3">{showingNearby&&<p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">No recent fare found for {query.out}. Showing the cheapest recent fares for other dates in the same month, with each flight date and times.</p>}{sorted.map(offer=>{
       const carrier = FLIGHT_AIRLINE_NAMES[offer.airlineCode] || 'Airline name not supplied'
       const fromCode = offer.originAirport || origin
       const toCode = offer.destinationAirport || destination
@@ -261,10 +283,10 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
             <AirlineLogo name={carrier} size="size-12"/>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-slate-900 dark:text-white">{carrier}</h3></div>
-              <p className="mt-1 text-xs text-slate-500">{offer.flightNumber ? 'Flight ' + offer.flightNumber + ' · ' : ''}{offer.stops===null?'Stops not supplied':offer.stops===0?'Non-stop':offer.stops+' stop(s)'}</p>
+              <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-200">{localDateLabel(offer.departureAt, offer.departureAt)}{offer.returnAt ? " - return " + (localDateLabel(offer.returnAt, offer.returnAt) ?? "") : ""}</p><p className="mt-1 text-xs text-slate-500">{offer.flightNumber ? 'Flight ' + offer.flightNumber + ' · ' : ''}{offer.stops===null?'Stops not supplied':offer.stops===0?'Non-stop':offer.stops+' stop(s)'}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-700 dark:text-slate-200">
-                <span><strong>{fromCode}</strong><br/><FlightTime value={offer.departureAt}/></span>
-                <span><strong>{toCode}</strong><br/><FlightTime value={offer.arrivalAt}/></span>
+                <span><strong>{fromCode}</strong><br/><LocalTime value={offer.departureAt} zoneFrom={offer.departureAt}/></span>
+                <span><strong>{toCode}</strong><br/><LocalTime value={offer.arrivalAt} zoneFrom={offer.returnAt}/></span>
                 {offer.durationMinutes ? <span className="col-span-2 text-slate-500">{durationText(offer.durationMinutes)} journey</span> : null}
               </div>
             </div>
@@ -280,9 +302,9 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
             <section className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">Route & flight timeline</h4>
               <div className="mt-3 space-y-3 text-xs text-slate-700 dark:text-slate-200">
-                <div><strong>{airportDisplay(fromCode)}</strong><p className="mt-1">{dateLabel(departureDate)} · <FlightTime value={offer.departureAt}/></p></div>
+                <div><strong>{airportDisplay(fromCode)}</strong><p className="mt-1">{localDateLabel(offer.departureAt, offer.departureAt) ?? dateLabel(departureDate)} · <LocalTime value={offer.departureAt} zoneFrom={offer.departureAt}/></p></div>
                 <div className="border-l-2 border-dashed border-orange-300 pl-3">{offer.durationMinutes ? durationText(offer.durationMinutes) : 'Duration not supplied'} · {offer.stops===0?'Non-stop':offer.stops===null?'Stops not supplied':offer.stops+' stop(s)'}</div>
-                <div><strong>{airportDisplay(toCode)}</strong><p className="mt-1">{arrivalDate && !Number.isNaN(arrivalDate.getTime()) ? dateLabel(arrivalDate) : 'Arrival date not supplied'} · <FlightTime value={offer.arrivalAt}/></p></div>
+                <div><strong>{airportDisplay(toCode)}</strong><p className="mt-1">{localDateLabel(offer.arrivalAt, offer.returnAt) ?? (arrivalDate && !Number.isNaN(arrivalDate.getTime()) ? 'Local date shown by partner' : 'Shown by partner')} · <LocalTime value={offer.arrivalAt} zoneFrom={offer.returnAt}/></p></div>
                 <span className="inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 dark:bg-slate-900 dark:text-slate-200">Airline: {carrier}</span>
               </div>
             </section>
