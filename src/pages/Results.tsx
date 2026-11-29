@@ -150,11 +150,6 @@ function flightAirportCode(value: string): string {
 
 const FLIGHT_AIRLINE_NAMES: Record<string,string> = { PK:'Pakistan International Airlines',PA:'Airblue',ER:'SereneAir','9P':'Fly Jinnah',PF:'AirSial',EK:'Emirates',QR:'Qatar Airways',EY:'Etihad Airways',SV:'Saudia',XY:'Flynas',FZ:'flydubai',TK:'Turkish Airlines',BA:'British Airways',LH:'Lufthansa',AF:'Air France',KL:'KLM',AC:'Air Canada',UA:'United Airlines',DL:'Delta Air Lines',AA:'American Airlines',QF:'Qantas',NZ:'Air New Zealand',GF:'Gulf Air',WY:'Oman Air',KU:'Kuwait Airways' }
 function durationText(minutes: number) { return Math.floor(minutes / 60) + 'h ' + String(minutes % 60).padStart(2, '0') + 'm' }
-function FlightTime({ value }: { value: string | null }) {
-  if (!value) return <span className="text-slate-400">Not supplied</span>
-  const date = new Date(value)
-  return <span>{Number.isNaN(date.getTime()) ? 'Not supplied' : date.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span>
-}
 
 function isoOffsetMinutes(value?: string | null): number | null {
   const match = value ? /(Z|[+-]\d{2}:\d{2})$/.exec(value) : null
