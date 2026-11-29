@@ -4,6 +4,11 @@ type Query = Record<string, string | string[] | undefined>
 type Fare = { price?: number | string; currency?: string; departure_at?: string; depart_date?: string; value?: number | string; origin?: string; destination?: string; airline?: string; transfers?: number; number_of_changes?: number; flight_number?: string | number; expires_at?: string; actual?: boolean }
 const MARKER_ID = '806576'
 const CURRENCIES = new Set(['USD','EUR','GBP','PKR','AED','SAR','CAD','AUD'])
+type CalendarCacheEntry = { expiresAt: number; staleUntil: number; body: Record<string, unknown> }
+const calendarCache = new Map<string, CalendarCacheEntry>()
+const CACHE_TTL_MS = 15 * 60 * 1000
+const STALE_TTL_MS = 30 * 60 * 1000
+const UPSTREAM_TIMEOUT_MS = 8000
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value ?? '').trim()
 const validMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
 const numericPrice = (value: unknown) => { const price = Number(value); return Number.isFinite(price) && price > 0 ? price : null }
@@ -47,8 +52,21 @@ export default async function handler(req: Request): Promise<Response> {
   const target = new Date(month + '-01T00:00:00Z')
   const lastAllowed = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 11, 1))
   if (target < new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)) || target > lastAllowed) return jsonResponse(400, { error: 'Calendar supports the current month through 11 months ahead.' })
+  const cacheKey = JSON.stringify([origin, destination, month, trip, currency, returnDate, selectedDeparture])
+  const cachedEntry = calendarCache.get(cacheKey)
+  const cacheNow = Date.now()
+  if (cachedEntry && cachedEntry.expiresAt > cacheNow) {
+    return jsonResponse(200, { ...cachedEntry.body, cached: true }, 'public, max-age=900, stale-while-revalidate=1800')
+  }
+
   const token = process.env.TRAVELPAYOUTS_API_TOKEN?.trim()
-  if (!token) return jsonResponse(503, { error: 'Flight calendar is not configured.' })
+  if (!token) {
+    if (cachedEntry && cachedEntry.staleUntil > cacheNow) {
+      return jsonResponse(200, { ...cachedEntry.body, cached: true, stale: true }, 'public, max-age=60, stale-while-revalidate=300')
+    }
+    return jsonResponse(503, { ok: false, error: 'Flight calendar is not configured.', code: 'NOT_CONFIGURED', retryable: false })
+  }
+
   const headers = { 'X-Access-Token': token, Accept: 'application/json' }
   const attempts: Array<{ url: URL; source: string }> = []
   const legacy = new URL('https://api.travelpayouts.com/v1/prices/calendar')
@@ -70,16 +88,37 @@ export default async function handler(req: Request): Promise<Response> {
     matrix.searchParams.set('trip_duration', String(stayWeeks))
   }
   attempts.push({ url: matrix, source: 'v2/prices/month-matrix' })
-  let rows: Fare[] = []; let source = ''
+
+  let rows: Fare[] = []
+  let source = ''
+  let upstreamSucceeded = false
+  let sawTimeout = false
   for (const attempt of attempts) {
     try {
-      const response = await fetch(attempt.url, { headers, signal: AbortSignal.timeout(10000) })
+      const response = await fetch(attempt.url, { headers, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
       if (!response.ok) continue
       const payload = await response.json() as { success?: boolean }
+      upstreamSucceeded = true
       const parsed = extractRows(payload).filter(row => numericPrice(row.price) && row.actual !== false && (!row.expires_at || Date.parse(row.expires_at) >= Date.now()) && typeof row.departure_at === 'string' && row.departure_at.slice(0, 7) === month)
       if (parsed.length) { rows = parsed; source = attempt.source; break }
-    } catch { /* Try the documented fallback endpoint. */ }
+      if (!source) source = attempt.source
+    } catch (error) {
+      if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) sawTimeout = true
+    }
   }
+
+  if (!upstreamSucceeded) {
+    if (cachedEntry && cachedEntry.staleUntil > Date.now()) {
+      return jsonResponse(200, { ...cachedEntry.body, cached: true, stale: true }, 'public, max-age=60, stale-while-revalidate=300')
+    }
+    return jsonResponse(sawTimeout ? 504 : 502, {
+      ok: false,
+      error: 'Flight calendar provider is temporarily unavailable. Please retry shortly.',
+      code: sawTimeout ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNAVAILABLE',
+      retryable: true,
+    })
+  }
+
   const byDate = new Map<string, number>()
   for (const row of rows) {
     const date = row.departure_at!.slice(0, 10), price = numericPrice(row.price)
@@ -88,5 +127,17 @@ export default async function handler(req: Request): Promise<Response> {
     if (current === undefined || price < current) byDate.set(date, price)
   }
   const prices = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, price]) => ({ date, price, currency: currency.toUpperCase() }))
-  return jsonResponse(200, { ok: true, origin, destination, month, currency: currency.toUpperCase(), tripType: trip, markerId: MARKER_ID, source: source || 'no-cached-data', cached: true, prices, message: prices.length ? undefined : 'No cached partner fares are currently available for this month. Check live availability with the booking partner.' }, 'public, max-age=900, stale-while-revalidate=1800')
+  const body: Record<string, unknown> = {
+    ok: true, origin, destination, month, currency: currency.toUpperCase(), tripType: trip,
+    markerId: MARKER_ID, source: source || 'no-cached-data', cached: false, prices,
+    message: prices.length ? undefined : 'No cached partner fares are currently available for this month. Check live availability with the booking partner.',
+  }
+  const ttl = prices.length ? CACHE_TTL_MS : 2 * 60 * 1000
+  calendarCache.set(cacheKey, { expiresAt: Date.now() + ttl, staleUntil: Date.now() + ttl + STALE_TTL_MS, body })
+  while (calendarCache.size > 250) {
+    const oldestKey = calendarCache.keys().next().value
+    if (!oldestKey) break
+    calendarCache.delete(oldestKey)
+  }
+  return jsonResponse(200, body, prices.length ? 'public, max-age=900, stale-while-revalidate=1800' : 'public, max-age=120, stale-while-revalidate=300')
 }

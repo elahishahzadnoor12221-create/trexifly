@@ -4,10 +4,22 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dist = fileURLToPath(new URL('../dist/client', import.meta.url))
-// Local Cloudflare secrets are injected into the worker build directory by the dev plugin.
-// They are never deployment assets and must not remain in generated build output.
-const workerDevVars = fileURLToPath(new URL('../dist/trexifly/.dev.vars', import.meta.url))
-rmSync(workerDevVars, { force: true })
+// Local development secrets can be copied into Cloudflare's worker build output.
+// Scrub secret/config files from every generated output directory before packaging.
+const outputRoot = fileURLToPath(new URL('../dist', import.meta.url))
+const localSecretFile = /^(?:\.dev\.vars(?:\..*)?|\.env(?:\..*)?)$/
+function removeLocalSecrets(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name)
+    if (localSecretFile.test(name)) {
+      rmSync(path, { recursive: true, force: true })
+      console.log('Removed local secret file from build output: ' + path.slice(outputRoot.length + 1))
+      continue
+    }
+    if (statSync(path).isDirectory()) removeLocalSecrets(path)
+  }
+}
+removeLocalSecrets(outputRoot)
 function clean(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)

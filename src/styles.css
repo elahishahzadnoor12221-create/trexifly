@@ -875,7 +875,7 @@ html[data-theme="dark"] #search-widget select option { color: #FFFFFF !important
 #smart-travel-alerts h2,
 #smart-travel-alerts label,
 #smart-travel-alerts legend { color: #0F172A !important; }
-#smart-travel-alerts p:not(.text-\\[\\#FF5500\\]) { color: #334155; }
+#smart-travel-alerts p:not([class~="text-[#FF5500]"]) { color: #334155; }
 #smart-travel-alerts span.rounded-full { color: #334155 !important; border-color: #FDBA74; background: #FFFFFF; }
 #smart-travel-alerts input:not([type="checkbox"]),
 #smart-travel-alerts select {
