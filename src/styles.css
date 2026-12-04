@@ -941,3 +941,25 @@ html[data-theme="dark"] .trexifly-car-discovery .trexifly-car-image { background
 html[data-theme="dark"] .trexifly-car-discovery .trexifly-car-supplier,
 html[data-theme="dark"] .trexifly-car-discovery .trexifly-car-sample { background-color: #1e293b !important; color: #f8fafc !important; }
 html[data-theme="dark"] .trexifly-car-discovery .trexifly-car-destination:not([aria-pressed="true"]) { background-color: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+
+/* UI polish Step 1: larger, high-contrast native date/time picker controls. */
+#search-widget form input[type="date"]::-webkit-calendar-picker-indicator,
+#search-widget form input[type="time"]::-webkit-calendar-picker-indicator {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  opacity: 1;
+  cursor: pointer;
+  padding: 2px;
+  filter: brightness(0) saturate(100%) invert(18%) sepia(12%) saturate(1050%) hue-rotate(178deg) brightness(92%) contrast(90%);
+}
+html[data-theme="dark"] #search-widget form input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+}
+
+#search-widget form input[type="date"],
+#search-widget form input[type="time"] {
+  cursor: pointer;
+}
