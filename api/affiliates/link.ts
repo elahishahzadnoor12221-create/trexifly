@@ -18,8 +18,8 @@ const PARTNERS = {
   booking: { category: 'hotels', hosts: ['booking.com', 'www.booking.com'], shortName: 'booking' },
   expedia: { category: 'hotels', hosts: ['expedia.com', 'www.expedia.com', 'hotels.com', 'www.hotels.com'], shortName: 'expedia' },
   trip: { category: 'hotels', hosts: ['trip.com', 'www.trip.com'], shortName: 'trip', fallback: 'https://www.trip.com/t/SsY6ZaegIX2' },
-  autoeurope: { category: 'cars', hosts: ['autoeurope.com', 'www.autoeurope.com'], shortName: 'autoeurope', clickDestination: 'https://www.autoeurope.com/', fallback: 'https://autoeurope.tpx.lv/1NuZscel' },
   qeeq: { category: 'cars', hosts: ['qeeq.com', 'www.qeeq.com'], shortName: 'qeeq', clickDestination: 'https://www.qeeq.com/', fallback: 'https://qeeq.tpx.lv/n9oGqafJ' },
+  autoeurope: { category: 'cars', hosts: ['autoeurope.com', 'www.autoeurope.com'], shortName: 'autoeurope', clickDestination: 'https://www.autoeurope.com/', fallback: 'https://autoeurope.tpx.lv/1NuZscel' },
   tiqets: { category: 'tours', hosts: ['tiqets.com', 'www.tiqets.com'], shortName: 'tiqets', clickDestination: 'https://www.tiqets.com/en/', fallback: 'https://tiqets.tpx.lv/sSYehXWU' },
   gettransfer: { category: 'transfers', hosts: ['gettransfer.com', 'www.gettransfer.com'], shortName: 'gettransfer', clickDestination: 'https://www.gettransfer.com/', fallback: 'https://gettransfer.tpx.lv/yYXGNhMm' },
   intui: { category: 'transfers', hosts: ['intui.travel', 'www.intui.travel'], shortName: 'intui', clickDestination: 'https://www.intui.travel/', fallback: 'https://intui.tpx.lv/6QOOPhJd' },
@@ -119,6 +119,74 @@ function buildTripHotelSearch(query: Record<string, string | string[] | undefine
   return normalizeAffiliateLinks([{ id: 'trip', url: url.toString() }])[0] ?? null
 }
 
+function safeText(value: string, max = 120): string {
+  const clean = value.trim()
+  return clean.length > 0 && clean.length <= max && !/[\u0000-\u001f]/.test(clean) ? clean : ''
+}
+
+export function buildSearchDestination(id: PartnerId, query: Record<string, string | string[] | undefined>): SafeLink | null {
+  if (id === 'trip') return buildTripHotelSearch(query)
+  const from = safeText(queryValue(query.from))
+  const to = safeText(queryValue(query.to))
+  const out = queryValue(query.out)
+  const back = queryValue(query.back)
+  const time = safeText(queryValue(query.pickupTime) || '10:00', 5)
+  const dropTime = safeText(queryValue(query.dropTime) || '10:00', 5)
+  const pax = Number(queryValue(query.passengers) || queryValue(query.adults) || 2)
+  if (!validIsoDate(out) || !validIsoDate(back) || back < out) return null
+  const validTime = (value: string) => { const parts = value.split(':').map(Number); return parts.length === 2 && Number.isInteger(parts[0]) && parts[0] >= 0 && parts[0] <= 23 && Number.isInteger(parts[1]) && parts[1] >= 0 && parts[1] <= 59 }
+  if (!Number.isInteger(pax) || pax < 1 || pax > 9 || !validTime(time) || !validTime(dropTime)) return null
+  let url: URL
+  switch (id) {
+    case 'qeeq':
+      if (!from || !to) return null
+      url = new URL('https://www.qeeq.com/car-rental')
+      url.searchParams.set('pick_up_location', from)
+      url.searchParams.set('drop_off_location', to)
+      url.searchParams.set('pick_up_date', out)
+      url.searchParams.set('drop_off_date', back)
+      url.searchParams.set('pick_up_time', time)
+      url.searchParams.set('drop_off_time', dropTime)
+      url.searchParams.set('driver_age', safeText(queryValue(query.driverAge), 2) || '30')
+      break
+    case 'autoeurope':
+      if (!from || !to) return null
+      url = new URL('https://www.autoeurope.com/car-rental/')
+      url.searchParams.set('pickup_location', from)
+      url.searchParams.set('dropoff_location', to)
+      url.searchParams.set('pickup_date', out)
+      url.searchParams.set('dropoff_date', back)
+      url.searchParams.set('pickup_time', time)
+      url.searchParams.set('dropoff_time', dropTime)
+      url.searchParams.set('driver_age', safeText(queryValue(query.driverAge), 2) || '30')
+      break
+    case 'gettransfer':
+      if (!from || !to) return null
+      url = new URL('https://www.gettransfer.com/')
+      url.searchParams.set('from', from)
+      url.searchParams.set('to', to)
+      url.searchParams.set('date', out + 'T' + time)
+      url.searchParams.set('pax', String(pax))
+      break
+    case 'tiqets':
+      if (!to) return null
+      url = new URL('https://www.tiqets.com/en/')
+      url.searchParams.set('query', to)
+      url.searchParams.set('date', out)
+      url.searchParams.set('adults', String(pax))
+      break
+    case 'kiwitaxi':
+      if (!from || !to) return null
+      url = new URL('https://kiwitaxi.com/en/search')
+      url.searchParams.set('from', from)
+      url.searchParams.set('to', to)
+      break
+    default:
+      return null
+  }
+  return normalizeAffiliateLinks([{ id, url: url.toString() }])[0] ?? null
+}
+
 export default async function handler(req: Request, res: Response) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
@@ -128,37 +196,17 @@ export default async function handler(req: Request, res: Response) {
     if (!Object.prototype.hasOwnProperty.call(PARTNERS, id)) return res.status(400).json({ error: 'Unsupported affiliate provider.' })
     const partner = PARTNERS[id as PartnerId]
 
-    // Dynamic hotel search is currently enabled only for the supplied Trip.com affiliate.
-    if (id === 'trip' && ['to', 'out', 'back', 'adults', 'children', 'rooms', 'childAges'].some(key => key in query)) {
-      const allowedKeys = new Set(['id', 'to', 'out', 'back', 'adults', 'children', 'rooms', 'childAges'])
-      if (Object.keys(query).some(key => !allowedKeys.has(key))) return res.status(400).json({ error: 'Unsupported hotel search parameter.' })
-      const safe = buildTripHotelSearch(query)
-      if (!safe) return res.status(400).json({ error: 'Invalid hotel search details.' })
-      const generated = await createPartnerLink(safe)
-      const fallback = PARTNERS.trip.fallback
-      if (!isTravelpayoutsShortLink(generated, 'trip') && !/^https:\/\/www\.trip\.com\/t\/[A-Za-z0-9]+$/.test(fallback)) {
-        return res.status(500).json({ error: 'Hotel partner fallback failed validation.' })
-      }
-      res.setHeader('Cache-Control', 'no-store')
-      res.setHeader('Location', generated ?? fallback)
-      res.status(302)
-      return res.end()
-    }
-
-    if (id === 'kiwitaxi' && ('from' in query || 'to' in query)) {
-      const allowedKeys = new Set(['id', 'from', 'to'])
-      if (Object.keys(query).some(key => !allowedKeys.has(key))) return res.status(400).json({ error: 'Unsupported Kiwitaxi route parameter.' })
-      const from = queryValue(query.from).trim()
-      const to = queryValue(query.to).trim()
-      if (!from || !to || from.length > 120 || to.length > 120 || /[\x00-\x1f]/.test(from + to)) {
-        return res.status(400).json({ error: 'Invalid Kiwitaxi route details.' })
-      }
-      const destination = new URL('https://kiwitaxi.com/en/search')
-      destination.searchParams.set('from', from)
-      destination.searchParams.set('to', to)
-      const safe = normalizeAffiliateLinks([{ id: 'kiwitaxi', url: destination.toString() }])[0]
-      const fallback = PARTNERS.kiwitaxi.fallback
-      if (!safe || !isTravelpayoutsShortLink(fallback, 'kiwitaxi')) return res.status(500).json({ error: 'Kiwitaxi route fallback failed validation.' })
+    const dynamicKeys = ['to', 'from', 'out', 'back', 'adults', 'children', 'rooms', 'childAges', 'passengers', 'pickupTime', 'dropTime', 'driverAge']
+    if (dynamicKeys.some(key => key in query)) {
+      const allowedKeys = new Set(['id', ...dynamicKeys])
+      if (Object.keys(query).some(key => !allowedKeys.has(key))) return res.status(400).json({ error: 'Unsupported partner search parameter.' })
+      const safe = buildSearchDestination(id as PartnerId, query)
+      if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
+      const fallback = (partner as { fallback?: string }).fallback
+      const fallbackValid = id === 'trip'
+        ? typeof fallback === 'string' && /^https:\/\/www\.trip\.com\/t\/[A-Za-z0-9]+$/.test(fallback)
+        : isTravelpayoutsShortLink(fallback, id as PartnerId)
+      if (!fallback || !fallbackValid) return res.status(500).json({ error: 'Partner fallback failed validation.' })
       const generated = await createPartnerLink(safe)
       res.setHeader('Cache-Control', 'no-store')
       res.setHeader('Location', generated ?? fallback)

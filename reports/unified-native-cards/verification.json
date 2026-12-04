@@ -1,0 +1,554 @@
+[
+  {
+    "route": "flights-lhe-lhr",
+    "viewport": "desktop",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 1,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": false,
+    "localImageResults": [],
+    "dateInputValues": [],
+    "searchDetails": {
+      "hasDubai": false,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select / Check Live Price",
+        "href": "https://flights.trexifly.com/?flightSearch=LHE2012LHR28122",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/flights-lhe-lhr-desktop.png"
+  },
+  {
+    "route": "cars-dubai",
+    "viewport": "desktop",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 4,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "/vehicles/economy-hatchback.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/midsize-sedan.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/compact-suv.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/family-mpv-van.jpg",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20",
+      "2026-12-23"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/cars-dubai-desktop.png"
+  },
+  {
+    "route": "transfers-dxb-deira",
+    "viewport": "desktop",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "/vehicles/transfer-01.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/transfer-02.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/transfer-03.jpg",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": true,
+      "hasThreePassengers": true
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/transfers-dxb-deira-desktop.png"
+  },
+  {
+    "route": "activities-dubai",
+    "viewport": "desktop",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000&q=85",
+        "ok": false
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000&q=85",
+        "ok": false
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?w=1000&q=85",
+        "ok": false
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/activities-dubai-desktop.png"
+  },
+  {
+    "route": "stays-dubai",
+    "viewport": "desktop",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=900&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&q=85",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20",
+      "2026-12-23"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      },
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      },
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/stays-dubai-desktop.png"
+  },
+  {
+    "route": "flights-lhe-lhr",
+    "viewport": "mobile",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 1,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": false,
+    "localImageResults": [],
+    "dateInputValues": [],
+    "searchDetails": {
+      "hasDubai": false,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select / Check Live Price",
+        "href": "https://flights.trexifly.com/?flightSearch=LHE2012LHR28122",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/flights-lhe-lhr-mobile.png"
+  },
+  {
+    "route": "cars-dubai",
+    "viewport": "mobile",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 4,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "/vehicles/economy-hatchback.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/midsize-sedan.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/compact-suv.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/family-mpv-van.jpg",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20",
+      "2026-12-23"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · QEEQ Global Car Rental ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=qeeq&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Car / Check Live Price · AutoEurope ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=autoeurope&from=Dubai+International+Airport&to=Dubai+International+Airport&out=2026-12-20&back=2026-12-23&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/cars-dubai-mobile.png"
+  },
+  {
+    "route": "transfers-dxb-deira",
+    "viewport": "mobile",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "/vehicles/transfer-01.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/transfer-02.jpg",
+        "ok": true
+      },
+      {
+        "src": "/vehicles/transfer-03.jpg",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": true,
+      "hasThreePassengers": true
+    },
+    "partnerHrefs": [
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · Kiwitaxi ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=kiwitaxi&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Select Transfer · GetTransfer.com ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=gettransfer&from=Dubai+International+Airport&to=Deira&out=2026-12-20&back=2026-12-20&passengers=3&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/transfers-dxb-deira-mobile.png"
+  },
+  {
+    "route": "activities-dubai",
+    "viewport": "mobile",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?w=1000&q=85",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      },
+      {
+        "label": "Check Availability · Tiqets ↗",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=tiqets&from=Islamabad+%28ISB%29&to=Dubai&out=2026-12-20&back=2026-12-20&passengers=2&pickupTime=10%3A00&dropTime=10%3A00&driverAge=30",
+        "status": "verified"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/activities-dubai-mobile.png"
+  },
+  {
+    "route": "stays-dubai",
+    "viewport": "mobile",
+    "http": 200,
+    "expectedText": true,
+    "articleCards": 3,
+    "whatsappHeaderText": false,
+    "horizontalOverflow": false,
+    "calendarOverlapsSearch": null,
+    "localImageResults": [
+      {
+        "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=900&q=85",
+        "ok": true
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&q=85",
+        "ok": true
+      }
+    ],
+    "dateInputValues": [
+      "2026-12-20",
+      "2026-12-23"
+    ],
+    "searchDetails": {
+      "hasDubai": true,
+      "hasDeira": false,
+      "hasThreePassengers": false
+    },
+    "partnerHrefs": [
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      },
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      },
+      {
+        "label": "Search stays on Trip.com",
+        "href": "http://127.0.0.1:4177/api/affiliates/link?id=trip&to=Dubai&out=2026-12-20&back=2026-12-23&adults=2&children=0&rooms=1&childAges=",
+        "status": "dynamic"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "E:/trexifly-unified-cards/reports/unified-native-cards/stays-dubai-mobile.png"
+  }
+]

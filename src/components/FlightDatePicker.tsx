@@ -136,17 +136,17 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
     </section>
   }
 
-  return <div data-search-field="Departure / Return" className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[175px] lg:flex-[1_1_190px] dark:border-slate-700">
+  return <div data-search-field="Departure / Return" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[175px] lg:flex-[1_1_190px] dark:border-slate-700">
     <span className="mb-1 block text-[11px] font-semibold text-slate-500">Departure</span>
     <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800">{value || 'Choose departure date'} <span className="float-right text-slate-400">▦</span></button>
     {tripType === 'Round-trip' && <>
       <span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span>
       <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800">{returnValue || 'Choose return date'} <span className="float-right text-slate-400">▦</span></button>
     </>}
-    {open && <div role="dialog" aria-label="Flight price calendar" className="absolute left-0 top-full z-[100] mt-2 box-border h-auto max-h-[min(82vh,720px)] w-[min(94vw,760px)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:left-auto sm:right-0">
+    {open && <div role="dialog" aria-label="Flight price calendar" className="absolute bottom-full -left-6 top-auto z-[100] mb-2 box-border h-auto max-h-[min(72vh,640px)] w-[min(94vw,760px)] overflow-y-auto overscroll-contain rounded-2xl sm:bottom-auto sm:left-auto sm:mb-0 sm:top-full border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:left-auto sm:right-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-base font-extrabold text-slate-900 dark:text-white">Flexible flight dates</h2><p className="text-[11px] text-slate-500">Daily cached lowest fares · rolling 12-month window</p></div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Calendar trip type" className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
             {(['Round-trip', 'One-way'] as const).map(type => <button key={type} type="button" aria-pressed={tripType === type} onClick={() => { onTripTypeChange(type); setSelectionStep('departure') }} className={'rounded-md px-3 py-2 text-xs font-bold transition ' + (tripType === type ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white')}>{type}</button>)}
           </div>

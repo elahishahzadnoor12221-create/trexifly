@@ -35,8 +35,8 @@ export const AFFILIATE_PARTNERS: Record<AffiliateCategory, AffiliatePartner[]> =
     { id: 'kkday', name: 'KKday Package Tours', category: 'hotels', url: 'https://kkday.tpx.lv/x5gqHfDJ', status: 'verified' },
   ],
   cars: [
-    { id: 'autoeurope', name: 'AutoEurope', category: 'cars', url: 'https://autoeurope.tpx.lv/1NuZscel', status: 'verified' },
     { id: 'qeeq', name: 'QEEQ Global Car Rental', category: 'cars', url: 'https://qeeq.tpx.lv/n9oGqafJ', status: 'verified' },
+    { id: 'autoeurope', name: 'AutoEurope', category: 'cars', url: 'https://autoeurope.tpx.lv/1NuZscel', status: 'verified' },
   ],
   tours: [
     { id: 'tiqets', name: 'Tiqets', category: 'tours', url: 'https://tiqets.tpx.lv/sSYehXWU', status: 'verified' },
