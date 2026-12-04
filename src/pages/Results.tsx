@@ -4,7 +4,7 @@ import { Icon } from '../components/Icons'
 import { SearchWidget } from '../components/SearchWidget'
 import { readQuery, dealsFor, PLACES, type Deal, type SearchQuery } from '../lib/data'
 import { generateHotelInventory, type HotelListing } from '../lib/hotels'
-import { buildAffiliateUrl, getAffiliatePartners } from '../lib/affiliates'
+import { getAffiliatePartners } from '../lib/affiliates'
 import { buildHotelProviderLinks } from '../lib/hotelLinks'
 import { buildWhiteLabelUrl } from '../lib/whiteLabel'
 import { recordPartnerCheckout, saveTrip, type TripCategory } from '../lib/trips'
@@ -139,13 +139,47 @@ function OfferCard({ deal }: { deal: Deal }) {
 type FlightApiOffer = {
   id: string; price: number; currency: string; airlineCode: string; flightNumber: string
   departureAt: string; arrivalAt: string | null; stops: number | null; durationMinutes: number | null
-  originAirport?: string; destinationAirport?: string; bookingUrl: string; deepLinkReady?: boolean; markerId: string
+  originAirport?: string; destinationAirport?: string; returnAt?: string | null; bookingUrl: string; deepLinkReady?: boolean; markerId: string
 }
 function flightAirportCode(value: string): string {
   const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1]
   if (explicit) return explicit.toUpperCase()
   const normalized = value.toLowerCase()
   return PLACES.find(place => place.code && (normalized.includes(place.city.toLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLowerCase()))))?.code ?? ''
+}
+
+const SUPPORT_WHATSAPP = 'https://wa.me/923244921494'
+type WhatsAppInquiryKind = 'flights' | 'hotels' | 'activities'
+
+function buildWhatsAppInquiryUrl(query: SearchQuery, kind: WhatsAppInquiryKind, infants = 0): string {
+  const adults = query.adults ?? 2
+  const children = query.children ?? 0
+  const lines = [
+    'Hello Trexifly, I would like help with a booking enquiry.',
+    'Search type: ' + (kind === 'flights' ? 'Flight' : kind === 'hotels' ? 'Hotel' : 'Umrah / tour package'),
+    ...(kind === 'flights' ? [
+      'Origin: ' + query.from,
+      'Destination: ' + query.to,
+      'Departure: ' + query.out,
+      'Return: ' + (query.back === query.out ? 'One-way' : query.back),
+      'Passengers: ' + adults + (adults === 1 ? ' adult, ' : ' adults, ') + children + (children === 1 ? ' child, ' : ' children, ') + infants + (infants === 1 ? ' infant' : ' infants'),
+      'Cabin: ' + (query.pax || 'Economy'),
+    ] : kind === 'hotels' ? [
+      'Destination: ' + query.to,
+      'Check-in: ' + query.out,
+      'Check-out: ' + query.back,
+      'Guests: ' + adults + ' adults, ' + children + ' children',
+      'Rooms: ' + (query.rooms ?? 1),
+      ...(query.childAges?.length ? ['Child ages: ' + query.childAges.join(', ')] : []),
+    ] : [
+      'Destination: ' + query.to,
+      'Travel date: ' + query.out,
+      'Duration: ' + (query.duration || 'Not supplied'),
+      'Package: ' + (query.pkg || 'Not supplied'),
+      'Group size: Not supplied',
+    ]),
+  ]
+  return SUPPORT_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'))
 }
 
 const FLIGHT_AIRLINE_NAMES: Record<string,string> = { PK:'Pakistan International Airlines',PA:'Airblue',ER:'SereneAir','9P':'Fly Jinnah',PF:'AirSial',EK:'Emirates',QR:'Qatar Airways',EY:'Etihad Airways',SV:'Saudia',XY:'Flynas',FZ:'flydubai',TK:'Turkish Airlines',BA:'British Airways',LH:'Lufthansa',AF:'Air France',KL:'KLM',AC:'Air Canada',UA:'United Airlines',DL:'Delta Air Lines',AA:'American Airlines',QF:'Qantas',NZ:'Air New Zealand',GF:'Gulf Air',WY:'Oman Air',KU:'Kuwait Airways' }
@@ -162,8 +196,6 @@ function airportDisplay(code: string) {
 }
 function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; infants: number; params: URLSearchParams }) {
   const [offers,setOffers] = useState<FlightApiOffer[]>([])
-  const [partnerSearchUrl,setPartnerSearchUrl] = useState('')
-  const [deepLinkReady,setDeepLinkReady] = useState(false)
   const [flexibleOffers,setFlexibleOffers] = useState<FlightApiOffer[]>([])
   const [status,setStatus] = useState<'loading'|'ready'|'empty'|'error'>('loading')
   const [notice,setNotice] = useState('')
@@ -175,7 +207,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
-      setStatus('loading'); setNotice(''); setOffers([]); setFlexibleOffers([]); setPartnerSearchUrl(''); setDeepLinkReady(false)
+      setStatus('loading'); setNotice(''); setOffers([]); setFlexibleOffers([])
       if (!origin || !destination) { setStatus('error'); setNotice('Select a recognised airport from the suggestions so we can search its IATA code.'); return }
       const params = new URLSearchParams({
         origin, destination, departure_at: query.out, one_way: String(oneWay), currency: 'USD',
@@ -185,11 +217,11 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
       if (!oneWay) params.set('return_at', query.back)
       try {
         const response = await fetch('/api/flights/search?'+params.toString(),{signal:controller.signal,headers:{Accept:'application/json'}})
-        const payload = await response.json() as { error?:string; offers?:FlightApiOffer[]; flexibleOffers?:FlightApiOffer[]; cacheWindow?:string; searchUrl?:string; deepLinkReady?:boolean }
+        const payload = await response.json() as { error?:string; offers?:FlightApiOffer[]; flexibleOffers?:FlightApiOffer[]; cacheWindow?:string }
         if (!response.ok) throw new Error(payload.error || 'Flight fare search is temporarily unavailable.')
         const rows = Array.isArray(payload.offers) ? payload.offers : []
         const flexible = Array.isArray(payload.flexibleOffers) ? payload.flexibleOffers : []
-        setOffers(rows); setFlexibleOffers(flexible); setPartnerSearchUrl(payload.searchUrl ?? ''); setDeepLinkReady(Boolean(payload.deepLinkReady)); setStatus(rows.length?'ready':'empty')
+        setOffers(rows); setFlexibleOffers(flexible); setStatus(rows.length?'ready':'empty')
         setNotice('Recent fare estimates only. Live availability and the final ticket price must be confirmed with the booking partner.')
       } catch(error) {
         if(controller.signal.aborted)return
@@ -215,7 +247,6 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
     void loadCalendar()
     return () => controller.abort()
   }, [origin, destination, query.out, query.back, oneWay])
-  const searchUrl = partnerSearchUrl || buildAffiliateUrl('flights')
   const liveUrl = (() => {
     try {
       return buildWhiteLabelUrl({
@@ -225,8 +256,9 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
       })
     } catch { return '' }
   })()
-  const trackLiveSearch = () => recordPartnerCheckout({ title: query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back, partner: 'Trexifly Live Search', partnerUrl: liveUrl })
-  const trackFlightCheckout = () => recordPartnerCheckout({ title: query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back, partner: 'Aviasales', partnerUrl: searchUrl })
+  const whatsappUrl = buildWhatsAppInquiryUrl(query, 'flights', infants)
+  const trackLiveSearch = () => recordPartnerCheckout({ title: query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back, partner: 'Trexifly White Label', partnerUrl: liveUrl })
+  const trackFlightCheckout = trackLiveSearch
   const [savedNotice, setSavedNotice] = useState('')
   const saveFlightItinerary = () => { saveTrip({ title: query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back }); setSavedNotice('Itinerary saved to My Trips on this device.') }
   const sorted = [...offers].sort((a,b)=>sort==='price'?a.price-b.price:sort==='departure'?Date.parse(a.departureAt)-Date.parse(b.departureAt):(a.durationMinutes??Number.MAX_SAFE_INTEGER)-(b.durationMinutes??Number.MAX_SAFE_INTEGER))
@@ -234,8 +266,8 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
   const currency = (amount:number,code:string)=>new Intl.NumberFormat('en-US',{style:'currency',currency:/^[A-Z]{3}$/.test(code)?code:'USD',maximumFractionDigits:0}).format(amount)
   return <div className="results-page min-h-screen bg-[#FFF7F2] pb-16 pt-8 dark:bg-slate-950"><div className="mx-auto max-w-7xl px-4 sm:px-6">
     <Link to="/" className="text-xs font-semibold text-[#FF5500] hover:underline">Back to search</Link>
-    <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{query.from} to {query.to}</h1><p className="mt-1 text-xs text-slate-600">Trexifly fare estimates are based on recent partner data. They are not live availability or guaranteed ticket prices.</p>{status !== 'loading' && <p className="mt-1 text-xs text-slate-600">{deepLinkReady ? 'Your route, dates, cabin and passenger details will be pre-filled on the booking partner.' : 'The partner link is ready, but you may need to enter your search details again.'}</p>}{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><button type="button" onClick={saveFlightItinerary} className="rounded-lg border border-[#FF5500] bg-white px-4 py-2.5 text-xs font-bold text-[#D94700] hover:bg-orange-50">Save itinerary to My Trips</button></div>
-    {liveUrl && <section aria-label="Live flight prices" className="mb-5 rounded-2xl border border-orange-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#D94700]">Live prices</p><h2 className="mt-1 text-base font-extrabold text-slate-900 dark:text-white">See live flights for {query.from} to {query.to}</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Your route, dates, travellers and cabin are pre-filled. Live fares and availability come from our booking partner; the final price is confirmed at checkout.</p></div><a href={liveUrl} onClick={trackLiveSearch} data-affiliate-status="verified" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#FF5500] px-5 py-3 text-sm font-bold text-white">See live prices <Icon name="arrowUpRight" className="size-4"/></a></div></section>}
+    <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{query.from} to {query.to}</h1><p className="mt-1 text-xs text-slate-600">Trexifly fare estimates are based on recent partner data. They are not live availability or guaranteed ticket prices.</p>{status !== 'loading' && <p className="mt-1 text-xs text-slate-600">{liveUrl ? 'Your origin, destination, dates, passenger count and cabin are pre-filled on Trexifly White Label.' : 'Select valid airport codes and travel dates to prepare your White Label search.'}</p>}{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><button type="button" onClick={saveFlightItinerary} className="rounded-lg border border-[#FF5500] bg-white px-4 py-2.5 text-xs font-bold text-[#D94700] hover:bg-orange-50">Save itinerary to My Trips</button></div>
+    {liveUrl && <section aria-label="Live flight prices" className="mb-5 rounded-2xl border border-orange-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#D94700]">Live prices</p><h2 className="mt-1 text-base font-extrabold text-slate-900 dark:text-white">See live flights for {query.from} to {query.to}</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Your origin, destination, dates, passenger count and cabin are pre-filled on Trexifly White Label. Final fares and availability are confirmed at checkout.</p></div><div className="flex flex-wrap gap-2"><a href={liveUrl} onClick={trackLiveSearch} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#FF5500] px-5 py-3 text-sm font-bold text-white">See live prices <Icon name="arrowUpRight" className="size-4"/></a><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#25D366] bg-white px-5 py-3 text-sm font-bold text-[#128C4A] hover:bg-green-50">Book via WhatsApp <Icon name="whatsapp" className="size-4"/></a></div></div></section>}
     <TripSearchSummary query={query} params={params}/>
     <div className="mb-6 rounded-xl bg-white p-3 shadow-sm"><SearchWidget initial={query} compact hideCategoryTabs/></div>
     <section aria-label="Fare calendar" className="mb-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
@@ -247,7 +279,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
     </section>
     {status==='loading'&&<div role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">Checking recent flight fares…</div>}
     {status==='error'&&<div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"><p className="font-bold">Flight fare data unavailable</p><p className="mt-2">{notice}</p></div>}
-    {status==='empty'&&<div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="font-bold text-slate-900 dark:text-white">No fare estimate for this date</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">No recent fare estimate is available for {query.out}. Check live availability with the booking partner or compare other dates in the same month.</p><section aria-label="Live Flight Search Ready" className="mt-5 rounded-2xl border border-orange-200 bg-orange-50 p-4 dark:border-slate-700 dark:bg-slate-800"><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#D94700]">Live partner search</p><h3 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Live Flight Search Ready</h3><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">No cached fare is available for your exact departure date. Your requested route and travel details are ready to continue with the booking partner; the partner will confirm live fares and availability.</p><div className="mt-3 grid gap-2 sm:grid-cols-3"><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Route</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.from} - {query.to}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Departure</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{new Date(query.out+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Travellers</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.adults ?? 2} adults / {query.children ?? 0} children / {infants} infants</p></div></div></section>{flexibleOffers.length>0&&<section className="mt-5"><h3 className="font-bold text-slate-900 dark:text-white">Flexible dates in {new Date(query.out+'T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})} - Estimated total for {passengerCount} passengers: {currency(flexibleOffers[0].price * passengerCount,flexibleOffers[0].currency)}</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{flexibleOffers.map(offer=>{const date=offer.departureAt.slice(0,10);return <a key={offer.id} href={searchUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left hover:border-emerald-400 dark:border-slate-700"><span><strong className="block text-sm text-slate-900 dark:text-white">{new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}</strong><span className="text-[10px] text-slate-500">{FLIGHT_AIRLINE_NAMES[offer.airlineCode] || 'Airline name not supplied'}</span></span><strong className="text-sm text-emerald-700 dark:text-emerald-300">{currency(offer.price * passengerCount,offer.currency)}</strong></a>})}</div></section>}<a href={searchUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="mt-5 inline-flex rounded-lg bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">{deepLinkReady ? 'Search pre-filled' : 'Continue with partner'} <Icon name="arrowUpRight" className="ml-2 size-4"/></a></div>}
+    {status==='empty'&&<div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="font-bold text-slate-900 dark:text-white">No fare estimate for this date</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">No recent fare estimate is available for {query.out}. Check live availability with the booking partner or compare other dates in the same month.</p><section aria-label="Live Flight Search Ready" className="mt-5 rounded-2xl border border-orange-200 bg-orange-50 p-4 dark:border-slate-700 dark:bg-slate-800"><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#D94700]">Live partner search</p><h3 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Live Flight Search Ready</h3><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">No cached fare is available for your exact departure date. Your requested route and travel details are ready to continue with the booking partner; the partner will confirm live fares and availability.</p><div className="mt-3 grid gap-2 sm:grid-cols-3"><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Route</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.from} - {query.to}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Departure</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{new Date(query.out+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</p></div><div className="rounded-lg bg-white p-3 dark:bg-slate-900"><p className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Travellers</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{query.adults ?? 2} adults / {query.children ?? 0} children / {infants} infants</p></div></div></section>{flexibleOffers.length>0&&<section className="mt-5"><h3 className="font-bold text-slate-900 dark:text-white">Flexible dates in {new Date(query.out+'T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})} - Estimated total for {passengerCount} passengers: {currency(flexibleOffers[0].price * passengerCount,flexibleOffers[0].currency)}</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{flexibleOffers.map(offer=>{const date=offer.departureAt.slice(0,10);const flexibleUrl=(()=>{try{return buildWhiteLabelUrl({origin,destination,departDate:date,returnDate:oneWay?undefined:(offer.returnAt?.slice(0,10)||query.back),adults:query.adults??2,children:query.children??0,infants,cabin:/business/i.test(query.pax)?'business':/first/i.test(query.pax)?'first':/premium economy|comfort/i.test(query.pax)?'comfort':'economy'})}catch{return ''}})();return flexibleUrl?<a key={offer.id} href={flexibleUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left hover:border-emerald-400 dark:border-slate-700"><span><strong className="block text-sm text-slate-900 dark:text-white">{new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}</strong><span className="text-[10px] text-slate-500">{FLIGHT_AIRLINE_NAMES[offer.airlineCode] || 'Airline name not supplied'}</span></span><strong className="text-sm text-emerald-700 dark:text-emerald-300">{currency(offer.price * passengerCount,offer.currency)}</strong></a>:null})}</div></section>}<a href={liveUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="mt-5 inline-flex rounded-lg bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">{liveUrl ? 'Search pre-filled' : 'Continue with partner'} <Icon name="arrowUpRight" className="ml-2 size-4"/></a></div>}
     {status==='ready'&&<div className="space-y-3">{sorted.map(offer=>{
       const carrier = FLIGHT_AIRLINE_NAMES[offer.airlineCode] || 'Airline name not supplied'
       const fromCode = offer.originAirport || origin
@@ -271,7 +303,7 @@ function LiveFlightsResults({ query, infants, params }: { query: SearchQuery; in
           </div>
           <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 dark:border-slate-700 sm:min-w-[230px] sm:justify-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
             <div className="sm:text-right"><p className="text-[10px] text-slate-500">Estimated total for {passengerCount} passengers</p><p className="text-2xl font-black text-slate-900 dark:text-white">{currency(offer.price * passengerCount,offer.currency)}</p><p className="max-w-[190px] text-[10px] text-slate-500">Confirm availability and the final ticket price with the booking partner before paying.</p></div>
-            <a href={searchUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">{deepLinkReady ? 'Search pre-filled' : 'Continue with partner'} <Icon name="arrowUpRight" className="size-4"/></a>
+            <a href={liveUrl} onClick={trackFlightCheckout} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">{liveUrl ? 'Search pre-filled' : 'Continue with partner'} <Icon name="arrowUpRight" className="size-4"/></a>
           </div>
         </div>
         <details className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-700">
@@ -408,7 +440,7 @@ export function Results() {
   return <div className="results-page min-h-screen bg-[#FFF7F2] pb-16 pt-8 dark:bg-slate-950">
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Link to="/" className="text-xs font-semibold text-[#FF5500] hover:underline">Back to search</Link>
-      <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{heading}</h1><p className="mt-1 text-xs text-slate-600">{query.type === 'hotels' ? 'Trexifly does not display live hotel listings or prices. Use the official partner link below to check current properties, availability and final rates.' : sampleKind ? 'Continue to partner websites to review their own current options, availability, final prices and booking terms. Some search details may need to be entered again.' : 'Illustrative estimates only. Final prices and availability must be confirmed with the booking provider.'}</p>{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><button type="button" onClick={saveCurrentItinerary} className="rounded-lg border border-[#FF5500] bg-white px-4 py-2.5 text-xs font-bold text-[#D94700] hover:bg-orange-50">Save itinerary to My Trips</button></div>
+      <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{heading}</h1><p className="mt-1 text-xs text-slate-600">{query.type === 'hotels' ? 'Trexifly does not display live hotel listings or prices. Use the official partner link below to check current properties, availability and final rates.' : sampleKind ? 'Continue to partner websites to review their own current options, availability, final prices and booking terms. Some search details may need to be entered again.' : 'Illustrative estimates only. Final prices and availability must be confirmed with the booking provider.'}</p>{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><div className="flex flex-wrap gap-2">{(query.type === 'hotels' || query.type === 'tours') && <a href={buildWhatsAppInquiryUrl(query, query.type === 'hotels' ? 'hotels' : 'activities')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-[#25D366] bg-white px-4 py-2.5 text-xs font-bold text-[#128C4A] hover:bg-green-50">Book via WhatsApp <Icon name="whatsapp" className="size-4"/></a>}<button type="button" onClick={saveCurrentItinerary} className="rounded-lg border border-[#FF5500] bg-white px-4 py-2.5 text-xs font-bold text-[#D94700] hover:bg-orange-50">Save itinerary to My Trips</button></div></div>
       <TripSearchSummary query={query} params={params} transfer={transfer}/>
       {<div className="mb-6 rounded-xl bg-white p-3 shadow-sm dark:bg-slate-900"><SearchWidget initial={query} compact hideCategoryTabs/></div>}
       {!sampleKind && query.type !== 'flights' && partnerLinks.length > 0 && <section aria-label="Official booking partners" className="mb-6 rounded-xl border border-orange-100 bg-white p-4 shadow-sm"><div className="mb-3"><h2 className="font-bold text-slate-900">Official booking partners</h2><p className="mt-1 text-xs text-slate-600">Compare options and continue securely with the selected booking partner.</p></div><div className="flex flex-wrap gap-2">{partnerLinks.map(partner=><a key={partner.id} href={partner.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={partner.id} className="inline-flex items-center gap-2 rounded-lg bg-[#FF5500] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#E64A00]">Continue to {partner.name}<Icon name="arrowUpRight" className="size-4"/></a>)}</div></section>}
