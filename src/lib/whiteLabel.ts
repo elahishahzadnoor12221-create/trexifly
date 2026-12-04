@@ -29,7 +29,7 @@ function digit(value: number | undefined, min: number): number {
   return Math.min(Math.max(Math.trunc(value ?? 0) || min, min), 9)
 }
 
-export function buildWhiteLabelUrl(search: WhiteLabelSearch, base: string = WHITE_LABEL_FLIGHTS_URL): string {
+export function buildWhiteLabelSearchCode(search: WhiteLabelSearch): string {
   const origin = search.origin.trim().toUpperCase()
   const destination = search.destination.trim().toUpperCase()
   if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination)) throw new Error('Valid IATA codes are required')
@@ -37,8 +37,40 @@ export function buildWhiteLabelUrl(search: WhiteLabelSearch, base: string = WHIT
   const children = Math.min(Math.max(Math.trunc(search.children ?? 0), 0), 9)
   const infants = Math.min(Math.max(Math.trunc(search.infants ?? 0), 0), 9)
   const passengers = String(adults) + (children || infants ? String(children) : '') + (infants ? String(infants) : '')
-  const code =
-    origin + ddmm(search.departDate) + destination + (search.returnDate ? ddmm(search.returnDate) : '') +
+  return origin + ddmm(search.departDate) + destination + (search.returnDate ? ddmm(search.returnDate) : '') +
     CABIN_LETTER[search.cabin ?? 'economy'] + passengers
-  return base + '?flightSearch=' + code
+}
+
+export function buildWhiteLabelUrl(search: WhiteLabelSearch, base: string = WHITE_LABEL_FLIGHTS_URL): string {
+  return base + '?flightSearch=' + buildWhiteLabelSearchCode(search)
+}
+
+export type ParsedWhiteLabelSearch = {
+  origin: string
+  destination: string
+  departDate: string
+  returnDate?: string
+  adults: number
+  children: number
+  infants: number
+  cabin: WhiteLabelCabin
+}
+
+export function parseWhiteLabelSearchCode(code: string, now: Date = new Date()): ParsedWhiteLabelSearch | null {
+  const match = /^([A-Z]{3})(\d{2})(\d{2})([A-Z]{3})(?:(\d{2})(\d{2}))?([cwf]?)([1-9])(\d?)(\d?)$/i.exec(code.trim())
+  if (!match) return null
+  const [, origin, departDay, departMonth, destination, returnDay, returnMonth, cabinCode, adults, children, infants] = match
+  const year = now.getFullYear()
+  const monthDay = Number(departMonth) * 100 + Number(departDay)
+  const todayMonthDay = (now.getMonth() + 1) * 100 + now.getDate()
+  const departYear = monthDay < todayMonthDay ? year + 1 : year
+  const departDate = `${departYear}-${departMonth}-${departDay}`
+  let returnDate: string | undefined
+  if (returnDay && returnMonth) {
+    const returnMonthDay = Number(returnMonth) * 100 + Number(returnDay)
+    const returnYear = returnMonthDay < monthDay ? departYear + 1 : departYear
+    returnDate = `${returnYear}-${returnMonth}-${returnDay}`
+  }
+  const cabin: WhiteLabelCabin = cabinCode.toLowerCase() === 'c' ? 'business' : cabinCode.toLowerCase() === 'w' ? 'comfort' : cabinCode.toLowerCase() === 'f' ? 'first' : 'economy'
+  return { origin: origin.toUpperCase(), destination: destination.toUpperCase(), departDate, returnDate, adults: Number(adults), children: Number(children || 0), infants: Number(infants || 0), cabin }
 }

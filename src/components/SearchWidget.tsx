@@ -4,6 +4,7 @@ import { Icon, type IconName } from './Icons'
 import {  isoIn, type SearchQuery , PLACES } from '../lib/data'
 import { imgFallback } from '../lib/imageFallback'
 import { FlightDatePicker } from './FlightDatePicker'
+import { buildWhiteLabelSearchCode } from '../lib/whiteLabel'
 
 type Tab = 'hotels' | 'flights' | 'cars' | 'tours' | 'transfers'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -15,6 +16,12 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ]
 const AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`)
 const FLIGHT_LOCATIONS = [...AIRPORTS, 'Hunza, Pakistan', 'Swat, Pakistan']
+function flightIataCode(value: string): string {
+  const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1] ?? value.trim().match(/^([A-Z]{3})$/i)?.[1]
+  if (explicit) return explicit.toUpperCase()
+  const normalized = value.toLowerCase()
+  return PLACES.find(place => place.code && (normalized.includes(place.city.toLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLowerCase()))))?.code ?? ''
+}
 function isValidFlightAirport(value: string): boolean {
   const normalized = value.trim().toLowerCase()
   if (!normalized) return false
@@ -273,6 +280,12 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         query.set('adults', String(adults)); query.set('children', String(children)); query.set('infants', String(infants))
         query.set('childAges', childAges.slice(0, children).join(',')); query.set('cabin', cabinClass)
         query.set('pax', cabinClass); query.set('tripType', trip === 'One-way' ? 'one-way' : 'round-trip')
+        const originCode = flightIataCode(from)
+        const destinationCode = flightIataCode(to)
+        if (originCode && destinationCode) {
+          const cabin = /business/i.test(cabinClass) ? 'business' : /first/i.test(cabinClass) ? 'first' : /premium economy|comfort/i.test(cabinClass) ? 'comfort' : 'economy'
+          query.set('flightSearch', buildWhiteLabelSearchCode({ origin: originCode, destination: destinationCode, departDate: depart, returnDate: trip === 'One-way' ? undefined : back, adults, children, infants, cabin }))
+        }
       } else if (tab === 'hotels') {
         query.set('to', destination); query.set('out', depart); query.set('back', back); query.set('adults', String(adults)); query.set('children', String(children)); query.set('rooms', String(roomCount)); query.set('childAges', childAges.slice(0, children).join(',')); query.set('pax', adults + (adults === 1 ? ' adult' : ' adults') + ' / ' + children + (children === 1 ? ' child' : ' children') + ' / ' + roomCount + (roomCount === 1 ? ' room' : ' rooms'))
       } else if (tab === 'cars') {
@@ -350,7 +363,3 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     {!compact && tab === 'transfers' && <div className="mt-6 grid gap-3 sm:grid-cols-3">{[['Partner booking','Complete your route and travel details on the provider website.'],['Availability and price','The provider confirms current options and the final fare.'],['Vehicle details','Review vehicle class, luggage limits and booking terms before payment.']].map(([title,desc])=><div key={title} className="rounded-xl border border-white/20 bg-white/10 p-4 text-white"><p className="font-semibold">{title}</p><p className="mt-1 text-xs text-white/75">{desc}</p></div>)}</div>}
   </section>
 }
-
-
-
-
