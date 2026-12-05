@@ -165,23 +165,36 @@ function flightAirportCode(value: string): string {
   return PLACES.find(place => place.code && (normalized.includes(place.city.toLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLowerCase()))))?.code ?? ''
 }
 
-function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean }) {
+function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady, flightApiProbeUrl }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean; flightApiProbeUrl: string }) {
   const [savedNotice, setSavedNotice] = useState('')
+  const multiCity = params.get('tripType') === 'multi-city'
+  let multiSegments: Array<{origin:string;destination:string;date:string}> = []
+  if (multiCity) { try { multiSegments = JSON.parse(params.get('flightSegments') ?? '[]') as Array<{origin:string;destination:string;date:string}> } catch { multiSegments = [] } }
+  const multiLegSearches = multiSegments.map((leg) => {
+    try {
+      const origin = flightAirportCode(leg.origin)
+      const destination = flightAirportCode(leg.destination)
+      if (!origin || !destination || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(leg.date)) return null
+      const cabinValue = (params.get('cabin') ?? params.get('pax') ?? 'Economy').toLowerCase()
+      const cabin = /business/.test(cabinValue) ? 'business' : /first/.test(cabinValue) ? 'first' : /comfort|premium/.test(cabinValue) ? 'comfort' : 'economy'
+      const code = buildWhiteLabelSearchCode({ origin, destination, departDate: leg.date, adults: Math.min(9, Math.max(1, Number(params.get('adults') ?? 1) || 1)), children: Math.min(9, Math.max(0, Number(params.get('children') ?? 0) || 0)), infants: Math.min(9, Math.max(0, Number(params.get('infants') ?? 0) || 0)), cabin })
+      return { code, url: 'https://www.aviasales.com/search/' + encodeURIComponent(code) + '?marker=806576' }
+    } catch { return null }
+  })
   const saveFlightItinerary = () => {
-    saveTrip({ title: query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
+    saveTrip({ title: multiCity ? 'Multi-city flight itinerary' : query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
     setSavedNotice('Itinerary saved to My Trips on this device.')
   }
-  return <div className="results-page min-h-screen bg-[#F8FAFF] pb-16 pt-8 dark:bg-slate-950">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6">
-      <Link to="/" className="text-xs font-semibold text-[#1F4FD1] hover:underline">Back to search</Link>
-      <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#F97316]">Live flight comparison</p><h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">{query.from} to {query.to}</h1><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Live airline cards, filters, nearby dates and ticket selection appear below.</p>{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div>
-        <button type="button" onClick={saveFlightItinerary} className="rounded-lg border border-[#1F4FD1] bg-white px-4 py-2.5 text-xs font-bold text-[#1F4FD1] hover:bg-blue-50">Save itinerary to My Trips</button>
+  return <div className="results-page min-h-screen bg-[#F8FAFF] pb-16 pt-2 dark:bg-slate-950">
+    <div className="mx-auto max-w-7xl px-3 sm:px-5">
+      <div className="mb-2 flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-700">
+        <Link to="/?tab=flights#search-widget" className="text-xs font-semibold text-[#1F4FD1] hover:underline">← Back to Search</Link>
+        <button type="button" onClick={saveFlightItinerary} className="rounded-lg border border-[#1F4FD1] bg-white px-3 py-2 text-xs font-bold text-[#1F4FD1] hover:bg-blue-50">Save Itinerary</button>
       </div>
-      <TripSearchSummary query={query} params={params}/>
-
-      {!flightSearchCode ? <div role="alert" className="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode}/>}
-      <p className="mt-4 text-[11px] leading-5 text-slate-500">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>
+      {savedNotice && <p role="status" className="mb-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}
+      {multiCity && <section className="mb-3 rounded-xl border border-blue-100 !bg-white p-3 !text-slate-700"><p className="text-sm font-bold !text-[#0C162D]">Your multi-city itinerary</p><ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700"><span>Leg {index+1}: <strong>{leg.origin} → {leg.destination}</strong> · {leg.date}</span>{multiLegSearches[index] ? <a href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[#1F4FD1] px-3 py-2 font-bold text-white hover:bg-blue-800">Search this leg ↗</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}</li>)}</ol><p className="mt-2 text-xs leading-5 !text-slate-600">Each button opens a prefilled live search for that leg, including its date and passenger count. Travelpayouts does not document multi-city prefill in the White Label link format, so these are separate searches—not one combined fare, ticket, or protected connection. A combined multi-city result requires Travelpayouts Search API access.</p></section>}
+      {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode} apiProbeUrl={flightApiProbeUrl}/>)}
+      {!multiCity && <p className="mt-3 text-[11px] leading-5 text-slate-500">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>}
     </div>
   </div>
 }
@@ -235,12 +248,33 @@ export function Results() {
     try {
       const origin = flightAirportCode(query.from)
       const destination = flightAirportCode(query.to)
-      if (!origin || !destination || !query.out) return ''
+      if (params.get('tripType') === 'multi-city' || !origin || !destination || !query.out) return ''
       const oneWay = query.back === query.out
       const cabin = /business/i.test(query.pax) ? 'business' : /first/i.test(query.pax) ? 'first' : /premium economy|comfort/i.test(query.pax) ? 'comfort' : 'economy'
       return buildWhiteLabelSearchCode({ origin, destination, departDate: query.out, returnDate: oneWay ? undefined : query.back, adults: query.adults ?? 2, children: query.children ?? 0, infants: Math.min(9, Math.max(0, Number(params.get('infants') ?? String(parsedFlightSearch?.infants ?? 0)))), cabin })
     } catch { return '' }
   }, [query.from, query.to, query.out, query.back, query.adults, query.children, query.pax, params, parsedFlightSearch])
+  const flightApiProbeUrl = useMemo(() => {
+    if (!flightSearchCode || params.get('tripType') === 'multi-city') return ''
+    const origin = flightAirportCode(query.from)
+    const destination = flightAirportCode(query.to)
+    if (!origin || !destination || !query.out) return ''
+    const oneWay = query.back === query.out
+    const tripClass = /business/i.test(query.pax) ? 'C' : /first/i.test(query.pax) ? 'F' : /premium economy|comfort/i.test(query.pax) ? 'W' : 'Y'
+    const probe = new URLSearchParams({
+      origin,
+      destination,
+      departure_at: query.out,
+      one_way: String(oneWay),
+      adults: String(query.adults ?? 2),
+      children: String(query.children ?? 0),
+      infants: String(Math.min(9, Math.max(0, Number(params.get('infants') ?? String(parsedFlightSearch?.infants ?? 0))))),
+      trip_class: tripClass,
+      currency: 'USD',
+    })
+    if (!oneWay) probe.set('return_at', query.back)
+    return '/api/flights/search?' + probe.toString()
+  }, [flightSearchCode, query.from, query.to, query.out, query.back, query.adults, query.children, query.pax, params, parsedFlightSearch])
   useEffect(() => {
     if (query.type !== 'flights' || !flightSearchCode || params.has('flightSearch')) return
     const next = new URLSearchParams(params)
@@ -326,7 +360,7 @@ export function Results() {
   const flightInfants = Number(params.get('infants') ?? 0)
   const flightCabin = params.get('cabin') ?? query.pax.match(/premium economy|business|first class|first|economy/i)?.[0] ?? 'Economy'
   const flightOneWay = params.get('tripType') === 'one-way' || (!params.has('tripType') && query.back === query.out)
-  if (query.type === 'flights' && !transfer) return <LiveFlightsResults query={query} params={params} flightSearchCode={flightSearchCode} flightSearchReady={params.get('flightSearch') === flightSearchCode} />
+  if (query.type === 'flights' && !transfer) return <LiveFlightsResults query={query} params={params} flightSearchCode={flightSearchCode} flightSearchReady={params.get('flightSearch') === flightSearchCode} flightApiProbeUrl={flightApiProbeUrl} />
   return <div className="results-page min-h-screen bg-[#FFF7F2] pb-16 pt-8 dark:bg-slate-950">
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Link to="/" className="text-xs font-semibold text-[#FF5500] hover:underline">Back to search</Link>

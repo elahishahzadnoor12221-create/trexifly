@@ -1,90 +1,75 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useMemo } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { SearchWidget } from '../components/SearchWidget'
-import { Destinations } from '../components/Destinations'
-import { PromoDeals } from '../components/PromoDeals'
-import { AlertSubscriptionCard } from '../components/AlertSubscriptionCard'
-import { WorldGlobe } from '../components/WorldGlobe'
+import { isoIn } from '../lib/data'
+import { buildWhiteLabelSearchCode } from '../lib/whiteLabel'
 import { Icon } from '../components/Icons'
 import { getInventoryVehicleVisual } from '../data/vehicleInventory'
-import { PakistanOfferingsHome } from './PakistanOfferings'
-// @ts-ignore — provider configuration is intentionally kept as plain JavaScript for easy editing.
-import { TRAVEL_PROVIDERS } from '../config/travelProviders.js'
+
+type HomeTab = 'hotels' | 'flights' | 'transfers'
+const stays = [
+  ['Lahore', 'Pakistan', 'photo-1571896349842-33c89424de2d'],
+  ['Islamabad', 'Pakistan', 'photo-1600210492486-724fe5c67fb0'],
+  ['Murree', 'Pakistan', 'photo-1510798831971-661eb04b3739'],
+  ['Hunza', 'Pakistan', 'photo-1612128952123-88ed13410495'],
+  ['Dubai', 'United Arab Emirates', 'photo-1512453979798-5ea266f8880c'],
+  ['Makkah', 'Saudi Arabia', 'photo-1591604129939-f1efa4d9f7fa'],
+] as const
+const flights = [
+  ['Dubai', 'DXB', 'United Arab Emirates', 'photo-1512453979798-5ea266f8880c'],
+  ['Jeddah', 'JED', 'Saudi Arabia', 'photo-1524231757912-21f4fe3a7200'],
+  ['Dammam', 'DMM', 'Saudi Arabia', 'photo-1591604129939-f1efa4d9f7fa'],
+  ['Muscat', 'MCT', 'Oman', 'photo-1510414842594-a61c69b5ae57'],
+  ['Baku', 'GYD', 'Azerbaijan', 'photo-1596306499398-8d88944a5ec4'],
+  ['London', 'LHR', 'United Kingdom', 'photo-1513635269975-59663e0ac1ad'],
+] as const
+const photo = (id: string) => 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=720&q=78'
 
 export function Home() {
-  const navigate=useNavigate()
-  const [confidenceOpen,setConfidenceOpen]=useState(false)
-  const openWorldwide=()=>{window.dispatchEvent(new CustomEvent('trexifly:open-worldwide'));document.getElementById('destinations')?.scrollIntoView({behavior:'smooth',block:'start'})}
-  return <div className="home-page">
-    <section className="trexifly-home-hero relative isolate overflow-visible pb-6 pt-5 sm:pb-6 sm:pt-7">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-0 hidden w-[32%] overflow-hidden bg-[#FF5500] lg:block">
-        <div className="absolute -left-24 top-0 h-full w-48 rounded-full bg-white/90 blur-3xl" />
-      </div>
-      <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,.7fr)]">
-        <div className="min-w-0 max-w-4xl"><div className="mb-6 max-w-3xl text-white"><p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300"><span className="size-2 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"/> Global travel metasearch</p><h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Where to next, Explorer? <span className="text-amber-400">Go further.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Compare flights and stays, arrange airport transfers, explore Umrah & Hajj packages and discover Pakistan northern areas — all in one place.</p></div><SearchWidget/></div>
-        <div className="relative hidden min-h-[430px] items-center justify-center lg:flex" aria-label="3D globe and airplane travel illustration">
-          <WorldGlobe />
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const active: HomeTab = params.get('tab') === 'flights' ? 'flights' : params.get('tab') === 'transfers' || params.get('type') === 'transfers' || params.get('service') === 'airport-transfer' ? 'transfers' : 'hotels'
+  const title = active === 'flights' ? 'Compare flights from Lahore' : active === 'transfers' ? 'Airport transfers, made simple' : 'Find your next stay'
+  const transferVehicles = useMemo(() => [
+    { title: 'Economy Sedan', subtitle: '1–3 passengers · 2 bags', visual: getInventoryVehicleVisual('Toyota Yaris', 'Economy Hatchback') },
+    { title: 'Comfort Business', subtitle: '1–3 passengers · 2 bags', visual: getInventoryVehicleVisual('Toyota Camry', 'Mid-size Sedan') },
+    { title: 'Family Minivan', subtitle: '1–6 passengers · 6 bags', visual: getInventoryVehicleVisual('Toyota Hiace', 'Passenger Van') },
+  ], [])
+  const chooseFlight = (name: string, code: string) => {
+    const departure = isoIn(21)
+    const returning = isoIn(28)
+    const query = new URLSearchParams({ type: 'flights', from: 'Lahore (LHE)', to: name + ' (' + code + ')', out: departure, back: returning, adults: '1', children: '0', infants: '0', pax: 'Economy', tripType: 'round-trip' })
+    query.set('flightSearch', buildWhiteLabelSearchCode({ origin: 'LHE', destination: code, departDate: departure, returnDate: returning, adults: 1, cabin: 'economy' }))
+    navigate('/results?' + query.toString())
+  }
+  const chooseStay = (name: string) => {
+    window.dispatchEvent(new CustomEvent('trexifly:select-destination', { detail: { destination: name + (name === 'Makkah' ? ', Saudi Arabia' : '') } }))
+    document.getElementById('search-widget')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  return <div className="home-page min-h-screen bg-[#F5F8FF]">
+    <section className="trexifly-home-hero bg-[#0C162D] pb-7 pt-7 sm:pb-9 sm:pt-9">
+      <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
+        <div className="mb-5 max-w-3xl text-white">
+          <p className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.16em] text-sky-300"><span className="size-2 rounded-full bg-emerald-400" /> Travel search, simplified</p>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Compare trusted travel options, choose what works for you, and book directly with our partners.</p>
         </div>
+        <SearchWidget compact hideCategoryTabs />
       </div>
     </section>
-    <section className="border-y border-orange-100 bg-white py-5"><div className="mx-auto grid max-w-[1280px] gap-4 px-4 sm:grid-cols-3 sm:px-6">
-      <button type="button" onClick={openWorldwide} className="group flex w-full items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FF5500] text-white shadow-md shadow-orange-200"><Icon name="globe" className="size-6"/></span><span><span className="block text-sm font-bold text-[#172B4D]">Worldwide discovery</span><span className="mt-1 block text-xs leading-5 text-slate-600">Explore destinations and airports across the globe.</span></span><Icon name="arrowRight" className="ml-auto size-4 text-[#FF5500]"/></button>
-      <button type="button" onClick={()=>navigate('/results?type=flights')} className="group flex w-full items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FF5500] text-white shadow-md shadow-orange-200"><Icon name="search" className="size-6"/></span><span><span className="block text-sm font-bold text-[#172B4D]">One clear comparison</span><span className="mt-1 block text-xs leading-5 text-slate-600">Review travel options and provider details in one place.</span></span><Icon name="arrowRight" className="ml-auto size-4 text-[#FF5500]"/></button>
-      <button type="button" onClick={()=>setConfidenceOpen(true)} className="group flex w-full items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FF5500] text-white shadow-md shadow-orange-200"><Icon name="shieldCheck" className="size-6" strokeWidth={2}/></span><span><span className="block text-sm font-bold text-[#172B4D]">Travel with confidence</span><span className="mt-1 block text-xs leading-5 text-slate-600">Check final prices and booking terms with providers.</span></span><Icon name="arrowRight" className="ml-auto size-4 text-[#FF5500]"/></button>
-    </div></section>
-    <Destinations/>
-    <PakistanOfferingsHome />
-    <PromoDeals />
-    <AlertSubscriptionCard />
-{TRAVEL_PROVIDERS.demoOffers.length > 0 && (
-    <section className="bg-white py-10">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Travel partners</p>
-        <h2 className="mt-2 text-2xl font-bold text-[#242424]">Explore provider options</h2>
-        <p className="mt-2 text-sm text-slate-600">Illustrative sample cards are available immediately. Prices are examples, not live quotes or confirmed availability.</p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {TRAVEL_PROVIDERS.demoOffers.map((offer: {id:string;provider:string;title:string;priceFrom:number;currency:string;url:string;live:boolean})=><a key={offer.id} href={offer.url} target="_blank" rel="noreferrer" className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-lg hover:shadow-orange-100">
-            <span className="inline-flex rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-[#D94700]">{offer.provider}</span>
-            <h3 className="mt-3 text-sm font-bold text-[#242424]">{offer.title}</h3>
-            <p className="mt-3 text-lg font-extrabold text-[#FF5500]">From {offer.currency} {offer.priceFrom}</p>
-            <p className="mt-1 text-[10px] text-slate-500">Indicative sample · check provider for current rates</p>
-          </a>)}
-        </div>
+    <section aria-label="Trexifly trust benefits" className="border-b border-slate-200 bg-white">
+      <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-3 sm:px-6">
+        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#1F4FD1]"><Icon name="shieldCheck" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Trusted travel partners</strong><span className="text-xs text-slate-500 dark:text-slate-300">Continue with established booking providers</span></span></div>
+        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#1F4FD1]"><Icon name="search" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Compare in one place</strong><span className="text-xs text-slate-500 dark:text-slate-300">Review routes, stays and transfer choices</span></span></div>
+        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600"><Icon name="check" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Clear booking handoff</strong><span className="text-xs text-slate-500 dark:text-slate-300">Final prices and terms confirmed by providers</span></span></div>
       </div>
     </section>
-    )}
-    <section className="bg-white py-12"><div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-      <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Plan with confidence</p>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-bold text-[#172B4D]">Popular Travel Guides &amp; Route Insights</h2><p className="mt-2 text-sm text-slate-600">Practical advice for routes, seasons, car hire and airport pickups.</p></div><Link to="/guides" className="text-sm font-bold text-[#FF5500]">All travel guides →</Link></div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['/guides#hunza-skardu-guide','Hunza & Skardu Valley Travel Planning & Best Season Guide'],['/guides#cheap-flights-pakistan-dubai-jeddah-london','How to Find Cheap Flights from Pakistan to Dubai, Jeddah & London'],['/umrah','Umrah & Hajj Packages: Economy, Family & VIP Options'],['/guides#airport-transfers-istanbul-dubai-saudi','Hassle-Free Airport Transfers in Istanbul, Dubai & Saudi Arabia']].map(([href,title])=><Link key={href} to={href} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm hover:border-[#FF5500] hover:shadow-lg"><h3 className="font-bold leading-6 text-[#172B4D]">{title}</h3><span className="mt-4 inline-block text-xs font-bold text-[#FF5500]">Read guide →</span></Link>)}</div>
-    </div></section>    <section className="bg-[#FFF7F2] py-12">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Explore Pakistan and beyond</p>
-        <h2 className="mt-2 text-2xl font-bold text-[#172B4D]">Popular travel searches</h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            ['/flights/lahore-to-dubai','Flights from Lahore to Dubai','Compare route options and travel dates.'],
-            ['/flights/islamabad-to-london','Flights from Islamabad to London','Explore direct and connecting journeys.'],
-            ['/hotels/hunza-valley','Hotels in Hunza Valley','Find a stay for your mountain escape.'],
-            ['/hotels/skardu','Hotels in Skardu','Explore accommodation around Skardu.'],
-            ['/pakistan-tours','Pakistan Northern Areas Tours','Plan a trip through Hunza, Skardu and Swat.'],
-          ].map(([href,title,desc])=><Link key={href} to={href} className="group rounded-xl border border-orange-100 bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#FF5500] hover:shadow-lg hover:shadow-orange-100"><h3 className="font-bold text-[#172B4D] group-hover:text-[#FF5500]">{title}</h3><p className="mt-2 text-sm text-slate-600">{desc}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#FF5500]">Explore <Icon name="arrowRight" className="size-4"/></span></Link>)}
-        </div>
-      </div>
+    <section className="mx-auto max-w-[1180px] px-4 py-7 sm:px-6 sm:py-9">
+      <div className="mb-5 flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#1F4FD1]">{active === 'flights' ? 'Popular routes' : active === 'transfers' ? 'Choose a vehicle' : 'Popular destinations'}</p><h2 className="mt-1 text-xl font-extrabold text-[#0C162D] dark:text-white sm:text-2xl">{active === 'flights' ? 'Flights from Lahore' : active === 'transfers' ? 'Airport transfer options' : 'Explore stays'}</h2></div><span className="hidden text-xs text-slate-500 dark:text-slate-300 sm:block">Choose a card to continue</span></div>
+      {active === 'hotels' && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{stays.map(([name,country,img]) => <button key={name} type="button" onClick={() => chooseStay(name)} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900 transition hover:-translate-y-1 hover:shadow-lg"><img src={photo(img)} alt={name + ', ' + country} loading="lazy" className="h-40 w-full object-cover transition duration-300 group-hover:scale-[1.02]" /><span className="block p-4"><strong className="block text-base text-[#0C162D] dark:text-white">{name}</strong><span className="mt-1 block text-xs text-slate-500 dark:text-slate-300">{country}</span><span className="mt-3 block text-sm font-bold text-[#1F4FD1]">Explore stays →</span></span></button>)}</div>}
+      {active === 'flights' && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{flights.map(([name,code,country,img]) => <button key={code} type="button" onClick={() => chooseFlight(name,code)} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900 transition hover:-translate-y-1 hover:shadow-lg"><img src={photo(img)} alt={name + ', ' + country} loading="lazy" className="h-40 w-full object-cover transition duration-300 group-hover:scale-[1.02]" /><span className="block p-4"><span className="flex items-center justify-between gap-2"><strong className="text-base text-[#0C162D] dark:text-white">{name}</strong><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#1F4FD1]">{code}</span></span><span className="mt-1 block text-xs text-slate-500 dark:text-slate-300">From Lahore · {country}</span><span className="mt-3 block text-sm font-bold text-[#1F4FD1]">Search live flights →</span></span></button>)}</div>}
+      {active === 'transfers' && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{transferVehicles.map(vehicle => <Link key={vehicle.title} to="/?tab=transfers#search-widget" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition dark:border-slate-700 dark:bg-slate-900 hover:-translate-y-1 hover:shadow-lg"><div className="grid h-36 place-items-center overflow-hidden bg-slate-50 p-4 dark:bg-slate-800"><img src={vehicle.visual.src} alt={vehicle.title} loading="lazy" className="h-full w-full object-contain" /></div><div className="p-4"><strong className="block text-base text-[#0C162D] dark:text-white">{vehicle.title}</strong><span className="mt-1 block text-xs text-slate-500 dark:text-slate-300">{vehicle.subtitle}</span><span className="mt-3 block text-sm font-bold text-[#1F4FD1]">Search transfers →</span></div></Link>)}</div>}
     </section>
-    <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Airport transfers</p><h2 className="mt-2 text-2xl font-bold text-[#172B4D]">How it works</h2><div className="mt-5 grid gap-4 sm:grid-cols-3">{[['01','Choose your route','Enter pickup point, destination and travel time.'],['02','Select a vehicle','Compare passenger and luggage capacity.'],['03','Confirm with provider','Review final price and booking conditions.']].map(([n,t,d])=><div key={n} className="rounded-xl border border-orange-100 bg-[#FFF7F2] p-4"><span className="text-lg font-bold text-[#FF5500]">{n}</span><h3 className="mt-2 text-sm font-bold text-[#172B4D]">{t}</h3><p className="mt-1 text-xs leading-5 text-slate-600">{d}</p></div>)}</div></div>
-        <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Vehicle classes</p><h2 className="mt-2 text-2xl font-bold text-[#172B4D]">Choose your ride</h2><div className="mt-5 grid gap-3 sm:grid-cols-2">{[['Standard','3 passengers','2 bags'],['Full-size sedan','4 passengers','3 bags']].map(([name,people,bags])=><div key={name} className="overflow-hidden rounded-xl border border-orange-100 bg-white"><img src={getInventoryVehicleVisual(name === 'Standard' ? 'Toyota Yaris' : 'Toyota Camry', name === 'Standard' ? 'Economy Hatchback' : 'Mid-size Sedan').src} alt={name+' airport transfer vehicle'} loading="lazy" className="h-36 w-full bg-slate-50 p-3 object-contain"/><div className="p-4"><div className="flex items-center justify-between gap-2"><h3 className="font-bold text-[#172B4D]">{name}</h3><span className="rounded-full bg-green-50 px-2 py-1 text-[10px] font-bold text-green-700">Free cancellation*</span></div><p className="mt-3 text-sm text-slate-600">{people} · {bags}</p><p className="mt-3 text-[11px] text-slate-500">*Cancellation terms depend on the selected provider.</p></div></div>)}</div></div>
-      </div>
-      <div className="mt-10"><h2 className="text-xl font-bold text-[#172B4D]">Frequently asked questions</h2><div className="mt-4 divide-y divide-orange-100 rounded-xl border border-orange-100 bg-white px-5">{[['How does Trexifly work?','Trexifly helps compare travel options and redirects you to the booking partner to review availability and complete your reservation.'],['Are prices live and guaranteed?','Some displayed comparison examples may be indicative. Confirm current availability, taxes and final prices with the booking provider.'],['Can I cancel a transfer?','Cancellation rules vary by provider and vehicle. Review the policy before confirming your booking.']].map(([q,a])=><details key={q} className="py-4"><summary className="cursor-pointer text-sm font-semibold text-[#172B4D]">{q}</summary><p className="mt-2 text-sm leading-6 text-slate-600">{a}</p></details>)}</div></div>
-    </section>
-    {confidenceOpen && <div role="dialog" aria-modal="true" aria-labelledby="confidence-title" className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" onClick={()=>setConfidenceOpen(false)}><div className="w-full max-w-xl rounded-3xl border border-orange-100 bg-white p-6 shadow-2xl sm:p-8" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-start justify-between gap-4"><div className="flex items-center gap-3"><span className="grid size-12 place-items-center rounded-2xl bg-orange-50 text-[#FF5500]"><Icon name="shieldCheck" className="size-7" strokeWidth={2}/></span><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Partner transparency</p><h2 id="confidence-title" className="mt-1 text-xl font-extrabold text-[#172B4D]">Verified Partner &amp; Booking Confidence</h2></div></div><button type="button" aria-label="Close" onClick={()=>setConfidenceOpen(false)} className="rounded-full p-2 text-slate-500 hover:bg-orange-50 hover:text-[#FF5500]"><Icon name="close"/></button></div>
-      <p className="mt-5 text-sm leading-6 text-slate-600">Trexifly helps you discover and compare travel options, then connects you directly to the relevant booking partner to review availability, final prices, payment and booking conditions. Trexifly does not issue tickets or take payment for partner bookings.</p>
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{['Aviasales','AutoEurope','QEEQ','Tiqets','GetTransfer','Intui.travel'].map(name=><span key={name} className="rounded-xl border border-orange-100 bg-[#FFF7F2] px-3 py-2 text-center text-xs font-semibold text-[#7C2D12]">{name}</span>)}</div>
-      <p className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">No extra Trexifly booking fee. Partner prices, taxes, availability, cancellation rules and any supplier fees are confirmed on the partner website. Trexifly may earn a commission from qualifying referrals.</p>
-      <button type="button" onClick={()=>setConfidenceOpen(false)} className="mt-6 w-full rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white hover:bg-[#E64A00]">Got it</button>
-    </div></div>}
+    <section className="border-t border-slate-200 bg-white py-5"><div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 text-xs text-slate-500 dark:text-slate-300 sm:px-6"><Link to="/umrah" className="font-semibold text-[#1F4FD1] hover:underline">Umrah & Hajj packages</Link><Link to="/pakistan-tours" className="font-semibold text-[#1F4FD1] hover:underline">Northern Pakistan tours</Link><Link to="/my-trips" className="font-semibold text-[#1F4FD1] hover:underline">My Trips</Link></div></section>
   </div>
 }

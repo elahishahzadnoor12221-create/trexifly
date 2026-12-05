@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-12-05T05:19:23.325Z",
+  "checks": [
+    {
+      "name": "Desktop Stays navigation sequence",
+      "status": "PASS",
+      "detail": "Stays | Flights | Airport Transfers | Umrah & Hajj | Northern Areas Tours"
+    },
+    {
+      "name": "Desktop Stays card count",
+      "status": "PASS",
+      "detail": "found 6, expected 6"
+    },
+    {
+      "name": "Desktop Stays has three trust badges",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Stays search fields remain legible on white panel",
+      "status": "PASS",
+      "detail": "rgb(12, 22, 45)"
+    },
+    {
+      "name": "Desktop Stays no duplicate category pills",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Flights navigation sequence",
+      "status": "PASS",
+      "detail": "Stays | Flights | Airport Transfers | Umrah & Hajj | Northern Areas Tours"
+    },
+    {
+      "name": "Desktop Flights card count",
+      "status": "PASS",
+      "detail": "found 6, expected 6"
+    },
+    {
+      "name": "Desktop Flights has three trust badges",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Flights search fields remain legible on white panel",
+      "status": "PASS",
+      "detail": "rgb(12, 22, 45)"
+    },
+    {
+      "name": "Desktop Flights no duplicate category pills",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Flight destination card launches live search",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Airport Transfers navigation sequence",
+      "status": "PASS",
+      "detail": "Stays | Flights | Airport Transfers | Umrah & Hajj | Northern Areas Tours"
+    },
+    {
+      "name": "Desktop Airport Transfers card count",
+      "status": "PASS",
+      "detail": "found 3, expected 3"
+    },
+    {
+      "name": "Desktop Airport Transfers has three trust badges",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Airport Transfers search fields remain legible on white panel",
+      "status": "PASS",
+      "detail": "rgb(12, 22, 45)"
+    },
+    {
+      "name": "Desktop Airport Transfers no duplicate category pills",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Umrah route",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Umrah has three package cards and WhatsApp CTAs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Northern Areas route",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Desktop Northern Areas has three package cards and WhatsApp CTAs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile navigation sequence",
+      "status": "PASS",
+      "detail": "Stays | Flights | Airport Transfers | Umrah & Hajj | Northern Areas Tours"
+    },
+    {
+      "name": "Mobile Stays no horizontal page overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Flights no horizontal page overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Airport Transfers no horizontal page overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Umrah has three package cards",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Umrah has no horizontal overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Northern Areas has three package cards",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Mobile Northern Areas has no horizontal overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "One-way hides return date",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "One-way creates a no-return flightSearch code",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Multi-city starts with two legs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Multi-city supports four legs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Multi-city can remove legs but keeps two",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Multi-city route preserves all segments",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Multi-city result explains provider limitation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Results slim bar only",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Live flight iframe is preserved",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Live flight iframe uses compact top crop",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "screenshots": [
+    "desktop-flights.png",
+    "desktop-live-flight-results.png",
+    "desktop-multi-city-results.png",
+    "desktop-northern-areas.png",
+    "desktop-stays.png",
+    "desktop-transfers.png",
+    "desktop-umrah.png",
+    "external-white-label-error.png",
+    "mobile-flights.png",
+    "mobile-live-flight-results.png",
+    "mobile-nav-end.png",
+    "mobile-northern-areas.png",
+    "mobile-stays.png",
+    "mobile-transfers.png",
+    "mobile-umrah.png"
+  ]
+}

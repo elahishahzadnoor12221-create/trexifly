@@ -10,9 +10,9 @@ type NavItem = { key: string; to: string; icon: IconName; short: string }
 const NAV: NavItem[] = [
   { key: 'hotels', to: '/?tab=hotels#search-widget', icon: 'bed', short: 'Stays' },
   { key: 'flights', to: '/?tab=flights#search-widget', icon: 'plane', short: 'Flights' },
+  { key: 'transfers', to: '/?tab=transfers#search-widget', icon: 'car', short: 'Airport Transfers' },
   { key: 'umrah', to: '/umrah', icon: 'compass', short: 'Umrah & Hajj' },
   { key: 'northern', to: '/pakistan-tours', icon: 'mapPin', short: 'Northern Areas Tours' },
-  { key: 'transfers', to: '/?tab=transfers#search-widget', icon: 'car', short: 'Airport Transfers' },
 ]
 
 export function Logo({ className }: { className?: string }) {
@@ -233,31 +233,31 @@ export function Header() {
         <div className="flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
           <Logo />
                   <nav aria-label="Travel categories" className="hidden min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap 2xl:flex">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#FF5500] bg-[#FF5500] text-white shadow-[0_5px_16px_rgba(255,85,0,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#FF5500]')} />{item.short}</Link>)}
+          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#F97316] bg-[#F97316] text-white shadow-[0_5px_16px_rgba(249,115,22,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#F97316]')} />{item.short}</Link>)}
         </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
-            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-[#FF5500] hover:text-[#FF5500]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
+            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-[#F97316] hover:text-[#F97316]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
             <PrefsMenu />
-            <Link to="/my-trips" className="hidden rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#B93800] hover:bg-orange-50 sm:inline-flex">My Trips</Link>
+            <Link to="/my-trips" className="hidden rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#C2410C] hover:bg-orange-50 2xl:inline-flex">My Trips</Link>
             <button onClick={() => setAuthMode('register')} className="hidden rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-orange-50 sm:inline-flex">Register (coming soon)</button>
-            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#FF5500] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#E64A00] sm:px-3">Account</button>
+            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#F97316] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#EA580C] sm:px-3">Account</button>
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#FF5500] bg-[#FF5500] text-white shadow-[0_5px_16px_rgba(255,85,0,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#FF5500]')} />{item.short}</Link>)}
-          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-orange-200 px-3.5 py-2.5 text-sm font-semibold text-[#B93800]">My Trips</Link>
+          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#F97316] bg-[#F97316] text-white shadow-[0_5px_16px_rgba(249,115,22,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#F97316]')} />{item.short}</Link>)}
+          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-orange-200 px-3.5 py-2.5 text-sm font-semibold text-[#C2410C]">My Trips</Link>
         </nav>
       </div>
-      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[#FF5500] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
+      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[#F97316] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
       {authMode && <div role="dialog" aria-modal="true" aria-labelledby="trexifly-auth-title" className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" onClick={()=>setAuthMode(null)}>
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_90px_rgba(80,25,0,.35)]" onClick={e=>e.stopPropagation()}>
-          <div className="bg-gradient-to-br from-[#FF5500] via-[#E64A00] to-[#B93600] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-100">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-orange-50">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
+          <div className="bg-gradient-to-br from-[#F97316] via-[#EA580C] to-[#B93600] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-100">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-orange-50">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
           <div className="p-6">
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-bold text-amber-950">Sign-in and registration are not connected yet.</p>
               <p className="mt-2 text-xs leading-5 text-amber-900">Do not enter a password here. This panel does not create or authenticate accounts. Saved trips remain on this browser only.</p>
             </div>
-            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#FF5500] px-4 py-3 text-sm font-bold text-white hover:bg-[#E64A00]">Open My Trips</Link>
+            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#F97316] px-4 py-3 text-sm font-bold text-white hover:bg-[#EA580C]">Open My Trips</Link>
             <button type="button" onClick={() => setAuthMode(null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
           </div>
         </div>
@@ -270,6 +270,9 @@ export function MobileTabBar() { return null }
 
 export function Footer() {
   const { currency } = usePrefs()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const hideFlightWhatsApp = location.pathname === '/results' || location.pathname.startsWith('/flights/') || (location.pathname === '/' && searchParams.get('tab') === 'flights')
 
   return (
     <footer id="help" className="mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
@@ -285,30 +288,30 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/" className="transition hover:text-[#FF5500]">Home</Link></li>
-            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[#FF5500]">Stays</Link></li>
-            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[#FF5500]">Flights</Link></li>
-            <li><Link to="/umrah" className="transition hover:text-[#FF5500]">Umrah & Hajj Packages</Link></li>
-            <li><Link to="/pakistan-tours" className="transition hover:text-[#FF5500]">Pakistan Northern Areas Tours</Link></li>
-            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[#FF5500]">Airport Transfers</Link></li>
-            <li><Link to="/my-trips" className="transition hover:text-[#FF5500]">My Trips / Booking Tracker</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[#FF5500]">Account</button></li>
-            <li><Link to="/guides" className="transition hover:text-[#FF5500]">Travel Guides</Link></li>
-            <li><Link to="/about" className="transition hover:text-[#FF5500]">About Us</Link></li>
-            <li><Link to="/contact" className="transition hover:text-[#FF5500]">Contact Support</Link></li>
+            <li><Link to="/" className="transition hover:text-[#F97316]">Home</Link></li>
+            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[#F97316]">Stays</Link></li>
+            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[#F97316]">Flights</Link></li>
+            <li><Link to="/umrah" className="transition hover:text-[#F97316]">Umrah & Hajj Packages</Link></li>
+            <li><Link to="/pakistan-tours" className="transition hover:text-[#F97316]">Pakistan Northern Areas Tours</Link></li>
+            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[#F97316]">Airport Transfers</Link></li>
+            <li><Link to="/my-trips" className="transition hover:text-[#F97316]">My Trips / Booking Tracker</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[#F97316]">Account</button></li>
+            <li><Link to="/guides" className="transition hover:text-[#F97316]">Travel Guides</Link></li>
+            <li><Link to="/about" className="transition hover:text-[#F97316]">About Us</Link></li>
+            <li><Link to="/contact" className="transition hover:text-[#F97316]">Contact Support</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy" className="transition hover:text-[#FF5500]">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="transition hover:text-[#FF5500]">Terms &amp; Conditions</Link></li>
-            <li><Link to="/affiliate-disclosure" className="transition hover:text-[#FF5500]">Affiliate Disclosure</Link></li>
+            <li><Link to="/privacy" className="transition hover:text-[#F97316]">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="transition hover:text-[#F97316]">Terms &amp; Conditions</Link></li>
+            <li><Link to="/affiliate-disclosure" className="transition hover:text-[#F97316]">Affiliate Disclosure</Link></li>
           </ul>
         </div>
 
-        <div>
+        {!hideFlightWhatsApp && <div>
           <h3 className="mb-3 font-semibold text-gray-900">Need Help?</h3>
           <p className="mb-2 text-sm text-gray-600">Northern Pakistan trip-planning assistance and travel support:</p>
           <a
@@ -320,7 +323,7 @@ export function Footer() {
             <Icon name="whatsapp" className="size-5" />
           </a>
           <p className="mt-3 text-xs leading-relaxed text-gray-500">Message us to discuss custom itinerary assistance, group travel or general enquiries.</p>
-        </div>
+        </div>}
       </div>
 
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">

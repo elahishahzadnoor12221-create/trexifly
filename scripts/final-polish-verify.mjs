@@ -1,0 +1,106 @@
+import { chromium } from 'playwright'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const base = 'http://127.0.0.1:5364'
+const out = 'E:/trexifly-hobby-fix/reports/final-skyscanner-polish'
+fs.mkdirSync(out, { recursive: true })
+const browser = await chromium.launch({ headless: true })
+const failures = []
+const checks = []
+const check = (name, ok, detail = '') => { checks.push({ name, status: ok ? 'PASS' : 'FAIL', detail }); if (!ok) failures.push(name); console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' â€” ' + detail : '')) }
+const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 })
+desktop.on('pageerror', e => failures.push('desktop pageerror: ' + e.message))
+const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
+mobile.on('pageerror', e => failures.push('mobile pageerror: ' + e.message))
+
+async function homeTab(page, tab, label, cards, file) {
+  await page.goto(base + '/?tab=' + tab, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  const nav = await page.locator('nav[aria-label="Travel categories"]').first().locator('a').allInnerTexts()
+  check(label + ' navigation sequence', nav.slice(0,5).join('|') === 'Stays|Flights|Airport Transfers|Umrah & Hajj|Northern Areas Tours', nav.join(' | '))
+  const n = await page.locator('section').filter({ has: page.getByRole('heading', { name: tab === 'hotels' ? 'Explore stays' : tab === 'flights' ? 'Flights from Lahore' : 'Airport transfer options' }) }).locator('button:has(img), a:has(img)').count()
+  check(label + ' card count', n === cards, 'found ' + n + ', expected ' + cards)
+  check(label + ' has three trust badges', await page.getByText('Trusted travel partners').count() === 1 && await page.getByText('Compare in one place').count() === 1 && await page.getByText('Clear booking handoff').count() === 1)
+  const fieldColor = await page.locator('#search-widget form input:not([type="checkbox"]):not([type="radio"])').first().evaluate(el => getComputedStyle(el).color)
+  check(label + ' search fields remain legible on white panel', fieldColor === 'rgb(12, 22, 45)', fieldColor)
+  check(label + ' no duplicate category pills', await page.locator('section#search-widget [role="tablist"]').count() === 0)
+  await page.screenshot({ path: path.join(out, file), fullPage: true })
+}
+await homeTab(desktop, 'hotels', 'Desktop Stays', 6, 'desktop-stays.png')
+await homeTab(desktop, 'flights', 'Desktop Flights', 6, 'desktop-flights.png')
+await desktop.getByRole('button', { name: /Dubai DXB/ }).click().catch(async () => desktop.getByRole('button', { name: /Dubai/ }).first().click())
+await desktop.waitForURL('**/results?type=flights*')
+check('Flight destination card launches live search', desktop.url().includes('flightSearch=') && desktop.url().includes('to=Dubai'))
+await homeTab(desktop, 'transfers', 'Desktop Airport Transfers', 3, 'desktop-transfers.png')
+await desktop.goto(base + '/umrah', { waitUntil: 'networkidle' })
+await desktop.waitForTimeout(300)
+check('Desktop Umrah route', await desktop.locator('body').innerText().then(t => t.includes('Umrah') && t.includes('WhatsApp')))
+check('Desktop Umrah has three package cards and WhatsApp CTAs', await desktop.locator('article').count() === 3 && await desktop.locator('article a[href*="wa.me"]').count() === 3)
+await desktop.screenshot({ path: path.join(out, 'desktop-umrah.png'), fullPage: true })
+await desktop.goto(base + '/pakistan-tours', { waitUntil: 'networkidle' })
+await desktop.waitForTimeout(300)
+check('Desktop Northern Areas route', await desktop.locator('body').innerText().then(t => t.includes('Hunza') && t.includes('WhatsApp')))
+check('Desktop Northern Areas has three package cards and WhatsApp CTAs', await desktop.locator('article').count() === 3 && await desktop.locator('article a[href*="wa.me"]').count() === 3)
+await desktop.screenshot({ path: path.join(out, 'desktop-northern-areas.png'), fullPage: true })
+
+await mobile.goto(base + '/?tab=hotels', { waitUntil: 'networkidle' })
+await mobile.waitForTimeout(300)
+const mobileNav = await mobile.locator('nav[aria-label="Travel categories"]').first().locator('a').allInnerTexts()
+check('Mobile navigation sequence', mobileNav.slice(0,5).join('|') === 'Stays|Flights|Airport Transfers|Umrah & Hajj|Northern Areas Tours', mobileNav.join(' | '))
+for (const [tab,label,file] of [['hotels','Mobile Stays','mobile-stays.png'],['flights','Mobile Flights','mobile-flights.png'],['transfers','Mobile Airport Transfers','mobile-transfers.png']]) {
+  await mobile.goto(base + '/?tab=' + tab, { waitUntil: 'networkidle' })
+  await mobile.waitForTimeout(300)
+  check(label + ' no horizontal page overflow', await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+  await mobile.screenshot({ path: path.join(out,file), fullPage: true })
+}
+await mobile.goto(base + '/umrah', { waitUntil: 'networkidle' })
+check('Mobile Umrah has three package cards', await mobile.locator('article').count() === 3)
+check('Mobile Umrah has no horizontal overflow', await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+await mobile.screenshot({ path: path.join(out,'mobile-umrah.png'), fullPage: true })
+await mobile.goto(base + '/pakistan-tours', { waitUntil: 'networkidle' })
+check('Mobile Northern Areas has three package cards', await mobile.locator('article').count() === 3)
+check('Mobile Northern Areas has no horizontal overflow', await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+await mobile.screenshot({ path: path.join(out,'mobile-northern-areas.png'), fullPage: true })
+
+await desktop.goto(base + '/?tab=flights', { waitUntil: 'networkidle' })
+const tripSelect = desktop.locator('select').filter({ has: desktop.locator('option', { hasText: 'Multi-city' }) }).first()
+await tripSelect.selectOption({ label: 'One-way' })
+check('One-way hides return date', await desktop.locator('[data-search-field="Departure / Return"]').getByText('Return', { exact: true }).count() === 0)
+await desktop.getByRole('button', { name: 'Search', exact: true }).click()
+await desktop.waitForURL('**/results?type=flights*')
+check('One-way creates a no-return flightSearch code', desktop.url().includes('tripType=one-way') && desktop.url().includes('flightSearch='))
+await desktop.goto(base + '/?tab=flights', { waitUntil: 'networkidle' })
+await tripSelect.selectOption({ label: 'Multi-city' })
+check('Multi-city starts with two legs', await desktop.locator('form [role="combobox"]').count() === 4)
+await desktop.getByRole('button', { name: '+ Add leg' }).click()
+await desktop.getByRole('button', { name: '+ Add leg' }).click()
+check('Multi-city supports four legs', await desktop.locator('form [role="combobox"]').count() === 8 && await desktop.getByRole('button', { name: '+ Add leg' }).isDisabled())
+await desktop.getByRole('button', { name: 'Remove' }).last().click()
+await desktop.getByRole('button', { name: 'Remove' }).last().click()
+check('Multi-city can remove legs but keeps two', await desktop.locator('form [role="combobox"]').count() === 4 && await desktop.getByRole('button', { name: 'Remove' }).first().isDisabled())
+await desktop.getByRole('button', { name: 'Search', exact: true }).click()
+await desktop.waitForURL(/\/results\?/)
+check('Multi-city route preserves all segments', desktop.url().includes('tripType=multi-city') && desktop.url().includes('flightSegments=') && !desktop.url().includes('flightSearch='))
+await desktop.waitForTimeout(500)
+check('Multi-city result explains provider limitation', await desktop.locator('section').filter({ hasText: 'Multi-city itinerary received' }).count() > 0)
+await desktop.screenshot({ path: path.join(out,'desktop-multi-city-results.png'), fullPage: true })
+
+const flightCode = 'LHE2612DXB02011'
+await desktop.goto(base + '/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=2026-12-26&back=2027-01-02&adults=1&pax=Economy&tripType=round-trip&flightSearch=' + flightCode, { waitUntil: 'domcontentloaded' })
+await desktop.waitForTimeout(7000)
+const liveFrame = desktop.locator('iframe[title="Trexifly live flight search and airline tickets"]')
+check('Results slim bar only', await desktop.getByText('Your Trip Search Summary').count() === 0 && await desktop.getByText('← Back to Search').count() === 1 && await desktop.getByText('Save Itinerary').count() === 1)
+check('Live flight iframe is preserved', await liveFrame.count() === 1 && (await liveFrame.getAttribute('src')).includes('flights.trexifly.com'))
+check('Live flight iframe uses compact top crop', (await liveFrame.getAttribute('style')).includes('translateY(-420px)'))
+await desktop.screenshot({ path: path.join(out,'desktop-live-flight-results.png'), fullPage: false })
+await mobile.goto(base + '/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=2026-12-26&back=2027-01-02&adults=1&pax=Economy&tripType=round-trip&flightSearch=' + flightCode, { waitUntil: 'domcontentloaded' })
+await mobile.waitForTimeout(5000)
+await mobile.screenshot({ path: path.join(out,'mobile-live-flight-results.png'), fullPage: false })
+
+const report = { generatedAt: new Date().toISOString(), checks, failures, screenshots: fs.readdirSync(out).filter(f=>f.endsWith('.png')) }
+fs.writeFileSync(path.join(out,'verification.json'), JSON.stringify(report,null,2))
+console.log('REPORT=' + path.join(out,'verification.json'))
+console.log('SCREENSHOTS=' + report.screenshots.join(', '))
+await browser.close()
+if (failures.length) process.exit(1)

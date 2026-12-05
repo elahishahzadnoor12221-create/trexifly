@@ -26,10 +26,14 @@ function PackageCards({ packages, cta }: { packages: Package[]; cta: string }) {
       <div className="my-5 h-px bg-white/20" />
       <p className="text-[10px] font-bold uppercase tracking-[.16em] text-sky-100">Package includes</p>
       <ul className="mt-3 flex-1 space-y-2.5 text-sm leading-5 text-white/90">{item.includes.map(line => <li key={line} className="flex gap-2"><span className="mt-0.5 text-[#FFD27A]">✓</span><span>{line}</span></li>)}</ul>
-      <a href={whatsapp(item.title)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#20C96B] px-4 py-3 text-center text-sm font-extrabold text-[#062B18] shadow-lg shadow-black/15 transition hover:bg-[#35DF80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{cta}</a>
+      <a href={whatsapp(item.title)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#07C369] px-4 py-3 text-center text-sm font-extrabold text-[#062B18] shadow-lg shadow-black/15 transition hover:bg-[#05A85A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{cta}</a>
       <p className="mt-3 text-center text-[10px] leading-4 text-white/65">Rates and availability are confirmed by our travel team before booking.</p>
     </article>)}
   </div>
+}
+
+function OfferingTrustBadges() {
+  return <div className="offering-trust-badges mb-7 grid gap-3 sm:grid-cols-3">{[['Trusted local support', 'A travel team to confirm your itinerary and dates'], ['Clear package details', 'Review inclusions before you confirm'], ['WhatsApp booking help', 'Ask for availability and a final quotation']].map(([title, detail]) => <div key={title} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-sm"><strong className="block text-sm text-[#102B50]">{title}</strong><span className="mt-1 block text-xs text-slate-500">{detail}</span></div>)}</div>
 }
 
 function OfferingSection({ kind }: { kind: 'umrah' | 'tours' }) {
@@ -57,6 +61,7 @@ export function UmrahPage() {
         <h1 className="mt-3 max-w-3xl text-3xl font-black sm:text-5xl">Umrah & Hajj Packages</h1>
         <p className="mt-4 max-w-2xl text-sm leading-6 text-sky-100">Economy, executive family and VIP Haram-view options for travellers departing from Pakistan. Contact us for today's rate and a tailored itinerary.</p>
       </div>
+      <OfferingTrustBadges />
       <PackageCards packages={umrahPackages} cta="Get Today's Rate on WhatsApp" />
       <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950">Prices are starting indications, not confirmed quotations. Visa eligibility, airline schedules, hotel distance, transport, taxes and availability must be reconfirmed for your travel dates. Hajj arrangements are subject to official quotas, approvals and applicable regulations.</p>
     </div>
@@ -71,6 +76,7 @@ export function PakistanToursPage() {
         <h1 className="mt-3 max-w-3xl text-3xl font-black sm:text-5xl">Pakistan Northern Areas Tours</h1>
         <p className="mt-4 max-w-2xl text-sm leading-6 text-sky-100">Discover Hunza, Attabad Lake, Skardu, Deosai and Swat. Choose a sample itinerary and customize your trip with our team on WhatsApp.</p>
       </div>
+      <OfferingTrustBadges />
       <PackageCards packages={pakistanTours} cta="Customize & Book on WhatsApp" />
       <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950">Tour rates are indicative starting prices, not live quotes. Road access, weather, park entry, boating, chairlift operations, flight schedules, hotel availability and final inclusions are confirmed for the selected dates.</p>
     </div>

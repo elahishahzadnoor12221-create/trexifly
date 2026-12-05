@@ -166,6 +166,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [depart, setDepart] = useState(initial?.out ?? isoIn(21))
   const [back, setBack] = useState(initial?.back ?? isoIn(28))
   const [trip, setTrip] = useState('Round-trip')
+  const [multiLegs, setMultiLegs] = useState(() => [{ from: 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(21) }, { from: 'Madinah (MED)', to: 'Lahore (LHE)', date: isoIn(28) }])
   const [adults, setAdults] = useState(initial?.adults ?? 2)
   const [children, setChildren] = useState(initial?.children ?? 0)
   const [infants, setInfants] = useState(0)
@@ -268,21 +269,29 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         return
       }
     }
+    if (tab === 'flights' && trip === 'Multi-city') {
+      if (multiLegs.length < 2 || multiLegs.length > 4 || multiLegs.some(leg => !flightIataCode(leg.from) || !flightIataCode(leg.to) || flightIataCode(leg.from) === flightIataCode(leg.to) || !isRealIsoDate(leg.date) || leg.date < todayIsoDate())) {
+        setFlightValidationError('Add 2–4 valid flight legs with airport codes and future departure dates.')
+        return
+      }
+    }
     setDateValidationError('')
     setSearching(true)
     try {
       const type = tab === 'hotels' ? 'hotels' : tab === 'flights' ? 'flights' : tab === 'tours' ? 'tours' : tab === 'cars' ? 'cars' : 'transfers'
       const query = new URLSearchParams({ type })
       if (tab === 'flights') {
-        query.set('from', from); query.set('to', to); query.set('out', depart); query.set('back', trip === 'One-way' ? depart : back)
+        query.set('from', trip === 'Multi-city' ? multiLegs[0].from : from); query.set('to', trip === 'Multi-city' ? multiLegs[multiLegs.length - 1].to : to); query.set('out', trip === 'Multi-city' ? multiLegs[0].date : depart); query.set('back', trip === 'Round-trip' ? back : depart)
         query.set('adults', String(adults)); query.set('children', String(children)); query.set('infants', String(infants))
         query.set('childAges', childAges.slice(0, children).join(',')); query.set('cabin', cabinClass)
-        query.set('pax', cabinClass); query.set('tripType', trip === 'One-way' ? 'one-way' : 'round-trip')
-        const originCode = flightIataCode(from)
-        const destinationCode = flightIataCode(to)
-        if (originCode && destinationCode) {
-          const cabin = /business/i.test(cabinClass) ? 'business' : /first/i.test(cabinClass) ? 'first' : /premium economy|comfort/i.test(cabinClass) ? 'comfort' : 'economy'
-          query.set('flightSearch', buildWhiteLabelSearchCode({ origin: originCode, destination: destinationCode, departDate: depart, returnDate: trip === 'One-way' ? undefined : back, adults, children, infants, cabin }))
+        query.set('pax', cabinClass); query.set('tripType', trip === 'One-way' ? 'one-way' : trip === 'Multi-city' ? 'multi-city' : 'round-trip')
+        const cabin = /business/i.test(cabinClass) ? 'business' : /first/i.test(cabinClass) ? 'first' : /premium economy|comfort/i.test(cabinClass) ? 'comfort' : 'economy'
+        if (trip === 'Multi-city') {
+          query.set('flightSegments', JSON.stringify(multiLegs.map(leg => ({ origin: flightIataCode(leg.from), destination: flightIataCode(leg.to), date: leg.date }))))
+        } else {
+          const originCode = flightIataCode(from)
+          const destinationCode = flightIataCode(to)
+          if (originCode && destinationCode) query.set('flightSearch', buildWhiteLabelSearchCode({ origin: originCode, destination: destinationCode, departDate: depart, returnDate: trip === 'One-way' ? undefined : back, adults, children, infants, cabin }))
         }
       } else if (tab === 'hotels') {
         query.set('to', destination); query.set('out', depart); query.set('back', back); query.set('adults', String(adults)); query.set('children', String(children)); query.set('rooms', String(roomCount)); query.set('childAges', childAges.slice(0, children).join(',')); query.set('pax', adults + (adults === 1 ? ' adult' : ' adults') + ' / ' + children + (children === 1 ? ' child' : ' children') + ' / ' + roomCount + (roomCount === 1 ? ' room' : ' rooms'))
@@ -325,10 +334,12 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       </div>}
 
       {tab === 'flights' && <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-stretch">
-        <SelectField title="Trip type" value={trip} onChange={setTrip} options={['Round-trip','One-way']} />
-        <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={FLIGHT_LOCATIONS} />
-        <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={FLIGHT_LOCATIONS.filter(a => a !== from)} />
-        <FlightDatePicker value={depart} onChange={setDepart} returnValue={back} onReturnChange={setBack} origin={from} destination={to} tripType={trip} onTripTypeChange={setTrip} />
+        <SelectField title="Trip type" value={trip} onChange={value => { setTrip(value); setFlightValidationError('') }} options={['Round-trip','One-way','Multi-city']} />
+        {trip !== 'Multi-city' ? <>
+          <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={FLIGHT_LOCATIONS} />
+          <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={FLIGHT_LOCATIONS.filter(a => a !== from)} />
+          <FlightDatePicker value={depart} onChange={setDepart} returnValue={back} onReturnChange={setBack} origin={from} destination={to} tripType={trip} onTripTypeChange={setTrip} />
+        </> : <div className="min-w-0 flex-1 px-2 py-2"><div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-500">Multi-city flight legs (2–4)</span><button type="button" disabled={multiLegs.length >= 4} onClick={() => setMultiLegs(current => [...current, { from: current[current.length - 1]?.to ?? 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(35) }])} className="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-[#1F4FD1] disabled:opacity-40">+ Add leg</button></div><div className="space-y-2">{multiLegs.map((leg,index) => <div key={index} className="grid gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_auto] sm:items-end"><LocationField fieldId={'multi-from-'+index} title={'Leg '+(index+1)+' · From'} value={leg.from} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,from:value}:item))} placeholder="Origin airport" options={FLIGHT_LOCATIONS}/><LocationField fieldId={'multi-to-'+index} title="To" value={leg.to} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,to:value}:item))} placeholder="Destination airport" options={FLIGHT_LOCATIONS}/><TextField title="Departure" value={leg.date} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,date:value}:item))} placeholder="Date" type="date" min={todayIsoDate()}/><button type="button" disabled={multiLegs.length <= 2} onClick={() => setMultiLegs(current => current.filter((_,i)=>i!==index))} className="mb-1 rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 disabled:opacity-30">Remove</button></div>)}</div></div>}
         {guestSelector(false, true)}
         <button data-search-field="Search" className="m-1 rounded-xl bg-[#FF5500] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-orange-200 hover:bg-[#E64A00] lg:flex-[0_0_104px] lg:px-3 lg:whitespace-nowrap">Search</button>
       </div>}
@@ -358,7 +369,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       </div></>}
     </form>
     {searching && <div role="status" aria-live="polite" className="fixed inset-0 z-[200] grid place-items-center bg-[#FF5500]/95 p-6 text-center text-white backdrop-blur-md"><div className="w-full max-w-sm"><div className="mx-auto grid size-44 place-items-center rounded-[2rem] border border-white/70 bg-white/20 shadow-[0_25px_80px_rgba(90,25,0,.35)] animate-pulse"><img src="/trexifly-logo.png" alt="Trexifly" className="w-36 rounded-xl bg-white p-2 shadow-xl"/></div><h2 className="mt-8 text-xl font-extrabold">Trexifly is scanning partner routes &amp; rates...</h2><div className="mt-5 h-2 overflow-hidden rounded-full bg-white/30"><div className="h-full w-2/3 animate-pulse rounded-full bg-white"/></div><p className="mt-3 text-xs text-white/85">Preparing your comparison</p></div></div>}
-    {!compact && tab === 'flights' && <div className="mt-6 grid grid-cols-3 gap-3"><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=85" alt="Dubai skyline"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&q=85" alt="London city"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=700&q=85" alt="Istanbul skyline"/></div>}
+    {!compact && tab === 'flights' && trip !== 'Multi-city' && <div className="mt-6 grid grid-cols-3 gap-3"><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=85" alt="Dubai skyline"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&q=85" alt="London city"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=700&q=85" alt="Istanbul skyline"/></div>}
     {!compact && tab === 'tours' && <div className="mt-6"><h2 className="mb-3 text-sm font-bold text-[#171A20]">Top destinations</h2><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{[['Dubai','photo-1512453979798-5ea266f8880c'],['London','photo-1513635269975-59663e0ac1ad'],['Istanbul','photo-1524231757912-21f4fe3a7200'],['Hunza Valley','photo-1544735716-392fe2489ffa'],['Skardu','photo-1589553416260-f586c8f1514f']].map(([name,img])=><div key={name} className="relative h-28 overflow-hidden rounded-xl sm:h-32"><img src={`https://images.unsplash.com/${img}?auto=format&fit=crop&w=700&q=85`} alt={name} onError={imgFallback} className="size-full object-cover"/><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-sm font-bold text-white">{name}</span></div>)}</div></div>}
     {!compact && tab === 'transfers' && <div className="mt-6 grid gap-3 sm:grid-cols-3">{[['Partner booking','Complete your route and travel details on the provider website.'],['Availability and price','The provider confirms current options and the final fare.'],['Vehicle details','Review vehicle class, luggage limits and booking terms before payment.']].map(([title,desc])=><div key={title} className="rounded-xl border border-white/20 bg-white/10 p-4 text-white"><p className="font-semibold">{title}</p><p className="mt-1 text-xs text-white/75">{desc}</p></div>)}</div>}
   </section>

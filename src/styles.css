@@ -43,7 +43,6 @@
   --animate-spin-slow: spin-slow 34s linear infinite;
   --animate-float: float 9s ease-in-out infinite;
   --animate-float-slow: float 13s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 3.4s ease-out infinite;
   --animate-marquee: marquee 46s linear infinite;
   --animate-shimmer: shimmer 2.6s ease-in-out infinite;
 
@@ -79,20 +78,6 @@
       transform: translate3d(0, -16px, 0);
     }
   }
-  @keyframes pulse-ring {
-    0% {
-      transform: scale(0.6);
-      opacity: 0.8;
-    }
-    70% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
   @keyframes marquee {
     from {
       transform: translateX(0);
@@ -108,16 +93,6 @@
     }
     50% {
       opacity: 1;
-    }
-  }
-  @keyframes globe-spin {
-    to {
-      transform: rotateY(360deg);
-    }
-  }
-  @keyframes orbit-run {
-    to {
-      transform: rotate(360deg);
     }
   }
 }
@@ -219,128 +194,6 @@
 }
 
 @layer components {
-  /* ---- 3D hero globe ------------------------------------------------- */
-  .globe-stage {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    min-height: 380px;
-    perspective: 1100px;
-    perspective-origin: 50% 45%;
-  }
-  .globe-tilt {
-    position: relative;
-    width: 340px;
-    height: 340px;
-    transform-style: preserve-3d;
-    transform: rotateX(calc(var(--my, 0) * -9deg)) rotateY(calc(var(--mx, 0) * 13deg));
-    transition: transform 0.5s var(--ease-out-soft);
-    will-change: transform;
-  }
-  .globe-aura {
-    position: absolute;
-    inset: -18%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, rgb(230 57 70 / 0.22) 0%, rgb(230 57 70 / 0.06) 42%, transparent 68%);
-    filter: blur(18px);
-    pointer-events: none;
-  }
-  .globe-sphere {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(255 183 3 / 0.4) 0%, rgb(14 122 95 / 0.34) 26%, rgb(7 16 31 / 0.86) 60%, rgb(2 6 15 / 0.98) 88%);
-    box-shadow: inset -42px -28px 90px rgb(0 0 0 / 0.85), inset 28px 22px 70px rgb(230 57 70 / 0.16),
-      0 0 0 1px rgb(255 183 3 / 0.22), 0 0 110px rgb(230 57 70 / 0.18);
-  }
-  .globe-grid {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    animation: globe-spin 40s linear infinite;
-  }
-  .globe-meridian,
-  .globe-parallel {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid rgb(230 57 70 / 0.15);
-  }
-  .globe-parallel {
-    border-color: rgb(255 183 3 / 0.13);
-  }
-  .globe-marker {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 0;
-    height: 0;
-    transform-style: preserve-3d;
-  }
-  .globe-marker > span {
-    position: absolute;
-    left: -3px;
-    top: -3px;
-    display: block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-gold);
-    box-shadow: 0 0 12px 2px rgb(255 183 3 / 0.85);
-  }
-  .globe-marker > span::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 1px solid rgb(255 183 3 / 0.6);
-    animation: pulse-ring 3.4s ease-out infinite;
-  }
-  .globe-orbit {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 300px;
-    height: 300px;
-    margin: -150px 0 0 -150px;
-    border-radius: 50%;
-    border: 1px solid rgb(255 183 3 / 0.22);
-    transform: rotateX(74deg) rotateZ(-16deg);
-    transform-style: preserve-3d;
-  }
-  .globe-orbit--b {
-    width: 372px;
-    height: 372px;
-    margin: -186px 0 0 -186px;
-    border-color: rgb(37 99 235 / 0.2);
-    transform: rotateX(66deg) rotateZ(28deg);
-  }
-  .orbit-runner {
-    position: absolute;
-    inset: 0;
-    animation: orbit-run 18s linear infinite;
-  }
-  .globe-orbit--b .orbit-runner {
-    animation-duration: 26s;
-    animation-direction: reverse;
-  }
-  .orbit-dot {
-    position: absolute;
-    left: 50%;
-    top: -3px;
-    width: 6px;
-    height: 6px;
-    margin-left: -3px;
-    border-radius: 50%;
-    background: var(--color-gold);
-    box-shadow: 0 0 14px 3px rgb(255 183 3 / 0.55);
-  }
-  .globe-orbit--b .orbit-dot {
-    background: var(--color-sky);
-    box-shadow: 0 0 14px 3px rgb(37 99 235 / 0.55);
-  }
-
   /* ---- tilt cards ---------------------------------------------------- */
   .tilt-card {
     position: relative;
@@ -430,17 +283,6 @@
   .site-header .bg-white\/10 { background:rgb(255 255 255 / .12); }
   .site-header .border-white\/12 { border-color:rgb(255 255 255 / .2); }
   .site-header .text-jade { color:#FFB703; }
-  .globe-aura { background:radial-gradient(circle at 50% 50%,rgb(255 183 3 / .24) 0%,rgb(230 57 70 / .08) 42%,transparent 68%); }
-  .globe-sphere { background:radial-gradient(circle at 32% 26%,rgb(255 183 3 / .48) 0%,rgb(230 57 70 / .28) 26%,rgb(15 23 42 / .92) 60%,#0F172A 88%); }
-  .globe-grid { filter:drop-shadow(0 0 5px rgb(230 57 70 / .2)); }
-  .globe-meridian,.globe-parallel { border-color:rgb(255 183 3 / .32); }
-  .globe-parallel { border-color:rgb(230 57 70 / .28); }
-  .globe-marker>span { background:#FFB703; box-shadow:0 0 12px 2px rgb(255 183 3 / .85); }
-  .globe-marker>span::after { border-color:rgb(255 183 3 / .7); }
-  .globe-orbit { border-color:rgb(230 57 70 / .38); }
-  .globe-orbit--b { border-color:rgb(255 183 3 / .42); }
-  .orbit-dot { background:#FFB703; box-shadow:0 0 14px 3px rgb(255 183 3 / .65); }
-  .globe-orbit--b .orbit-dot { background:#E63946; box-shadow:0 0 14px 3px rgb(230 57 70 / .65); }
   .price-range { background:linear-gradient(90deg,#E63946 0%,#FFB703 100%); }
   .price-range::-webkit-slider-thumb { border-color:#E63946; }
   .price-range::-moz-range-thumb { border-color:#E63946; }
@@ -517,20 +359,13 @@ html,body { background:#FFFFFF; color:#242424; }
 .site-header .glass { background:#FFFFFF; color:#242424; border-color:#FFE0CC; }
 .site-header .font-display { color:#FFFFFF; }
 #search-widget h1 { color:#242424 !important; }
-#search-widget h1 span { color:#FF5500 !important; }
+#search-widget h1 span { color:#F97316 !important; }
 #search-widget > div:first-child p { color:#626262 !important; }
-#search-widget form { border-color:#FF5500 !important; background:#FFFFFF; box-shadow:0 14px 38px rgb(255 85 0 / .15),0 8px 24px rgb(0 0 0 / .08); }
-#search-widget form button[type=submit] { background:linear-gradient(135deg,#FF5500,#E64A00) !important; color:#FFFFFF !important; }
-#search-widget form button[type=submit]:hover { background:#C93400 !important; }
+#search-widget form { border-color:#F97316 !important; background:#FFFFFF; box-shadow:0 14px 38px rgb(255 85 0 / .15),0 8px 24px rgb(0 0 0 / .08); }
+#search-widget form button[type=submit] { background:linear-gradient(135deg,#F97316,#EA580C) !important; color:#FFFFFF !important; }
+#search-widget form button[type=submit]:hover { background:#C2410C !important; }
 #search-widget form [role=listbox] { border-color:#FFD1B8; }
 #search-widget form [role=option]:hover { background:#FFF0E8; }
-.globe-aura { background:radial-gradient(circle at 50% 50%,rgb(255 85 0 / .25),rgb(255 184 0 / .12) 42%,transparent 68%); }
-.globe-sphere { background:radial-gradient(circle at 32% 26%,rgb(255 184 0 / .5) 0%,rgb(255 85 0 / .32) 26%,rgb(45 20 12 / .9) 60%,#17100D 88%); }
-.globe-meridian,.globe-parallel { border-color:rgb(255 184 0 / .28); }
-.globe-orbit { border-color:rgb(255 85 0 / .42); }
-.globe-orbit--b { border-color:rgb(255 184 0 / .46); }
-.globe-marker>span,.orbit-dot { background:#FFB800; box-shadow:0 0 14px 3px rgb(255 184 0 / .65); }
-.globe-orbit--b .orbit-dot { background:#E62E00; box-shadow:0 0 14px 3px rgb(230 46 0 / .65); }
 .price-range { background:linear-gradient(90deg,#FF5500,#FFB800); }
 .price-range::-webkit-slider-thumb,.price-range::-moz-range-thumb { border-color:#FF5500; }
 @keyframes trexifly-logo-float {
@@ -544,23 +379,8 @@ html,body { background:#FFFFFF; color:#242424; }
 }
 @media (prefers-reduced-motion: reduce) { .trexifly-hero-logo { animation: none; } }
 
-/* Trexifly white/orange split hero refinements */
-.globe-stage { min-height: 390px; }
-.globe-tilt { width: min(340px, 72vw); height: min(340px, 72vw); }
-.globe-sphere { background: radial-gradient(circle at 32% 26%, #fff7ed 0%, #ffb36b 24%, #ff6a1a 48%, #a83200 82%, #571900 100%); box-shadow: inset -42px -28px 90px rgb(75 24 0 / .5), inset 28px 22px 70px rgb(255 255 255 / .3), 0 0 0 1px rgb(255 255 255 / .38), 0 0 90px rgb(255 85 0 / .28); }
-.globe-meridian { border-color: rgb(255 255 255 / .38); }
-.globe-parallel { border-color: rgb(255 255 255 / .32); }
-.globe-orbit { border-color: rgb(255 255 255 / .72); }
-.globe-orbit--b { border-color: rgb(255 224 204 / .62); }
-.orbit-dot, .globe-marker > span { background: #fff; box-shadow: 0 0 15px 4px rgb(255 255 255 / .8); }
-@media (prefers-reduced-motion: reduce) {
-  .globe-grid, .orbit-runner, .globe-marker > span::after { animation: none !important; }
-}
 
-/* Trexifly clean white header + canvas globe (2026-11-18) */
 .site-header { background:#FFFFFF !important; border-color:#E2E8F0 !important; color:#0F172A !important; box-shadow:0 1px 0 #E2E8F0 !important; }
-.world-globe-canvas { display:block; width:100%; max-width:420px; aspect-ratio:1 / 1; }
-
 /* Destination card -> search bar highlight (2026-11-19) */
 @keyframes search-flash-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,85,0,.30), 0 18px 48px rgba(255,85,0,.30); } 50% { box-shadow: 0 0 0 9px rgba(255,85,0,.18), 0 18px 56px rgba(255,85,0,.45); } }
 #search-widget form.search-flash { border-color: #FF5500 !important; animation: search-flash-pulse 1.1s ease-in-out 2; }
@@ -963,3 +783,35 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
 #search-widget form input[type="time"] {
   cursor: pointer;
 }
+
+/* Final Skyscanner palette: white card surfaces remain white in dark theme. */
+html[data-theme="dark"] .home-page .bg-white { background-color: #FFFFFF !important; }
+html[data-theme="dark"] .home-page .bg-white strong { color: #0C162D !important; }
+html[data-theme="dark"] .home-page .bg-white .text-slate-500,
+html[data-theme="dark"] .home-page .bg-white .text-slate-600 { color: #64748B !important; }
+html[data-theme="dark"] .home-page .bg-slate-50 { background-color: #F8FAFC !important; }
+html[data-theme="dark"] .offering-trust-badges strong { color: #0C162D !important; }
+html[data-theme="dark"] .offering-trust-badges span { color: #64748B !important; }
+
+.trexifly-home-hero > div:first-child { display: block !important; }
+
+/* Higher-specificity white card surfaces and contrast inside the global dark theme. */
+html[data-theme="dark"] #main .home-page .bg-white { background-color: #FFFFFF !important; }
+html[data-theme="dark"] #main .home-page .bg-white strong { color: #0C162D !important; }
+html[data-theme="dark"] #main .home-page .bg-white .text-slate-500,
+html[data-theme="dark"] #main .home-page .bg-white .text-slate-600 { color: #64748B !important; }
+html[data-theme="dark"] #main .home-page .bg-slate-50 { background-color: #F8FAFC !important; }
+html[data-theme="dark"] #main .offering-trust-badges strong { color: #0C162D !important; }
+html[data-theme="dark"] #main .offering-trust-badges span { color: #64748B !important; }
+
+/* Dark theme uses a white Skyscanner-style search panel: keep field text dark for contrast. */
+html[data-theme="dark"] #main #search-widget form label { color: #0C162D !important; }
+html[data-theme="dark"] #main #search-widget form input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] #main #search-widget form select { color: #0C162D !important; -webkit-text-fill-color: #0C162D !important; color-scheme: light; }
+html[data-theme="dark"] #main #search-widget form input::placeholder { color: #64748B !important; -webkit-text-fill-color: #64748B !important; }
+html[data-theme="dark"] #main #search-widget button[aria-haspopup="dialog"] { color: #0C162D !important; }
+
+html[data-theme="dark"] #main .home-page h2 { color: #F8FAFC !important; }
+
+/* Dedicated Umrah and Northern Areas trust badges stay white and readable in dark mode. */
+html[data-theme="dark"] #main .offering-trust-badges > div { background-color: #FFFFFF !important; border-color: #E2E8F0 !important; }

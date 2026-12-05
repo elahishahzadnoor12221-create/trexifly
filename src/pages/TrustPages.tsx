@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 
 const WA = 'https://wa.me/923244921494'
@@ -31,5 +31,9 @@ export function GuidesPage() {
  return <PageShell eyebrow="Travel guides & route insights" title="Popular Travel Guides & Route Insights" intro="Practical travel-planning information to help compare routes, seasons, ground transport and booking terms."><div className="not-prose space-y-5">{guides.map(g=><section key={g.slug} id={g.slug} className="scroll-mt-24 rounded-2xl border border-orange-100 p-5 sm:p-7"><h2 className="text-xl font-extrabold text-slate-900">{g.title}</h2><p className="mt-2 text-sm text-slate-600">{g.desc}</p><div className="mt-4 space-y-3 text-sm leading-7 text-slate-700">{g.body.map((p,i)=><p key={i}>{p}</p>)}</div><a href={WA+'?text='+encodeURIComponent('I would like travel planning information about: '+g.title)} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-lg bg-[#FF5500] px-4 py-2.5 text-sm font-bold text-white">Ask a travel question on WhatsApp</a></section>)}</div></PageShell>
 }
 export function WhatsAppFloat() {
+ const location = useLocation()
+ const [searchParams] = useSearchParams()
+ const isFlightSearch = location.pathname === '/results' || location.pathname.startsWith('/flights/') || (location.pathname === '/' && searchParams.get('tab') === 'flights')
+ if (isFlightSearch) return null
  return <a href={WA+'?text='+encodeURIComponent('Hello Trexifly, I need help planning a trip.')} target="_blank" rel="noreferrer" aria-label="Chat with Trexifly on WhatsApp" className="fixed bottom-5 left-5 z-[60] flex size-14 items-center justify-center rounded-full border-2 border-white bg-[#25D366] text-white shadow-[0_8px_30px_rgba(0,0,0,.2)] transition hover:-translate-y-1 hover:bg-[#1DA851] sm:bottom-5 sm:left-6"><Icon name="whatsapp" className="size-7" /></a>
 }
