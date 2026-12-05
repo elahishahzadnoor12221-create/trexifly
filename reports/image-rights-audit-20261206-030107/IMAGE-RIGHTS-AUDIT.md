@@ -49,3 +49,14 @@ Official licence reference: https://unsplash.com/license
 ## Scope limits
 
 This is a source/licence review of the identified image URLs, not legal advice. Unsplash's own terms note that copyright licensing does not automatically clear every depicted person's publicity/privacy rights, property/access rules, trademarks or other third-party rights. The Commons file pages also note that independent non-copyright restrictions can apply. Any image featuring identifiable people, protected artwork, private interiors or trademarks should receive a separate subject/property-rights review before a campaign specifically relies on it.
+
+
+## Production release verification
+
+- Commit `bad3462` pushed to `origin/main`.
+- Vercel production deployment: **Ready**, aliased to `https://trexifly.com`.
+- Deployment inspection: https://vercel.com/shahzad-8732/trexifly-upload-1/GRZKHvxf6W3n2gN8FdubdASGZUAY
+- Production smoke routes: Home, Umrah, Pakistan Tours and Stays all returned HTTP 200.
+- The Image credits & licences section appeared on all four routes with 13 source/licence links.
+- Production image audit: **53/53 images loaded**, zero broken images. Evidence: `production-smoke.json`.
+- The credits disclosure was also opened successfully at a 390px mobile viewport during local preview verification.

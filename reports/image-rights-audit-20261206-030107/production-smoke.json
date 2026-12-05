@@ -1,0 +1,44 @@
+{
+  "deployment": "https://trexifly.com",
+  "routes": [
+    {
+      "name": "home",
+      "status": 200,
+      "credits": true,
+      "creditLinks": 13,
+      "imageCount": 10,
+      "loaded": 10,
+      "broken": []
+    },
+    {
+      "name": "umrah",
+      "status": 200,
+      "credits": true,
+      "creditLinks": 13,
+      "imageCount": 16,
+      "loaded": 16,
+      "broken": []
+    },
+    {
+      "name": "pakistan-tours",
+      "status": 200,
+      "credits": true,
+      "creditLinks": 13,
+      "imageCount": 16,
+      "loaded": 16,
+      "broken": []
+    },
+    {
+      "name": "stays",
+      "status": 200,
+      "credits": true,
+      "creditLinks": 13,
+      "imageCount": 11,
+      "loaded": 11,
+      "broken": []
+    }
+  ],
+  "totalImages": 53,
+  "loadedImages": 53,
+  "brokenImages": []
+}
