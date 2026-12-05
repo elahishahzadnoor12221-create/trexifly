@@ -58,7 +58,7 @@ for (const dark of [false, true]) {
 test('Stays results show the dynamic Trip.com handoff and disclose that live inventory is not displayed', async ({ page }) => {
   await page.goto('/results?type=hotels&to=Dubai%2C%20United%20Arab%20Emirates&out=2026-12-10&back=2026-12-14')
   await expect(page.locator('.hotel-provider-link')).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'Stays in Dubai, United Arab Emirates' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in Dubai, United Arab Emirates', exact: true })).toBeVisible()
   const tripLink = page.getByRole('link', { name: 'Search stays on Trip.com' }).first()
   await expect(tripLink).toBeVisible()
   await expect(tripLink).toHaveAttribute('data-affiliate-status', 'dynamic')
@@ -67,8 +67,8 @@ test('Stays results show the dynamic Trip.com handoff and disclose that live inv
     return { pathname: url.pathname, id: url.searchParams.get('id'), destination: url.searchParams.get('to'), departure: url.searchParams.get('out'), returnDate: url.searchParams.get('back') }
   })
   expect(tripRedirect).toEqual({ pathname: '/api/affiliates/link', id: 'trip', destination: 'Dubai, United Arab Emirates', departure: '2026-12-10', returnDate: '2026-12-14' })
-  await expect(page.getByRole('link', { name: /Search hotels on Klook|Search hotels on KKday/ })).toHaveCount(0)
-  await expect(page.getByText(/does not display live hotel listings or prices/i)).toBeVisible()
+  await expect(page.getByRole('link', { name: /Search on Klook Hotels/ })).toHaveCount(7)
+  await expect(page.getByText(/does not display live hotel listings or prices/i).last()).toBeVisible()
   for (const dark of [false, true]) {
     const toggle = page.getByRole('button', { name: /Switch to (dark|light) mode/ })
     const isDark = (await toggle.getAttribute('aria-pressed')) === 'true'

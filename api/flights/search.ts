@@ -16,6 +16,14 @@ const ALLOWED_CURRENCIES = new Set(['USD','EUR','GBP','PKR','AED','SAR','CAD','A
 function first(value: string | string[] | undefined): string { return (Array.isArray(value) ? value[0] : value ?? '').trim() }
 function validDate(value: string): boolean { return /^\d{4}-\d{2}(-\d{2})?$/.test(value) && !Number.isNaN(Date.parse(value.length === 7 ? value + '-01' : value)) }
 function asNumber(value: unknown): number | null { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : null }
+function flattenFareData(value: unknown): ProviderFare[] {
+  if (Array.isArray(value)) return value.flatMap(item => flattenFareData(item))
+  if (!value || typeof value !== 'object') return []
+  const row = value as Record<string, unknown>
+  if (asNumber(row.price) && typeof row.departure_at === 'string') return [row as ProviderFare]
+  return Object.values(row).flatMap(item => flattenFareData(item))
+}
+function cabinLabel(value: string): string { return value === 'C' ? 'Business' : value === 'F' ? 'First' : value === 'W' ? 'Premium Economy' : 'Economy' }
 function withMarker(path: string | undefined): string | null {
   if (!path || !path.startsWith('/') || path.startsWith('//')) return null
   try { const url = new URL(path, 'https://www.aviasales.com'); if (url.origin !== 'https://www.aviasales.com') return null; url.searchParams.set('marker', MARKER_ID); return url.toString() } catch { return null }
@@ -110,6 +118,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const payload = await response.json() as FareResponse<ProviderFare[]>
     let rows = Array.isArray(payload.data) ? payload.data : []
     let flexibleRows: ProviderFare[] = []
+    // Broaden cached observations across documented Travelpayouts endpoints.
+    // These are historical/cache observations, not a promise of every scheduled carrier.
+    const extraRequests = [
+      (() => { const u = new URL('https://api.travelpayouts.com/v1/prices/cheap'); u.searchParams.set('origin', origin); u.searchParams.set('destination', destination); u.searchParams.set('depart_date', departureAt); if (!oneWay) u.searchParams.set('return_date', returnAt); u.searchParams.set('currency', currency); return u })(),
+      (() => { const u = new URL('https://api.travelpayouts.com/v2/prices/latest'); u.searchParams.set('origin', origin); u.searchParams.set('destination', destination); u.searchParams.set('beginning_of_period', departureAt.slice(0, 7)); u.searchParams.set('period_type', 'year'); u.searchParams.set('one_way', String(oneWay)); u.searchParams.set('currency', currency); u.searchParams.set('page', '1'); u.searchParams.set('limit', '100'); u.searchParams.set('show_to_affiliates', 'true'); u.searchParams.set('sorting', 'price'); u.searchParams.set('trip_class', tripClass === 'C' ? '1' : tripClass === 'F' ? '2' : tripClass === 'W' ? '3' : '0'); return u })(),
+    ]
+    const extraResults = await Promise.allSettled(extraRequests.map(async url => {
+      let r = await fetch(url, { headers: requestHeaders, signal: AbortSignal.timeout(10000) })
+      if (r.status === 401 || r.status === 403) { const fallback = new URL(url); fallback.searchParams.set('token', token); r = await fetch(fallback, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) }) }
+      if (!r.ok) return [] as ProviderFare[]
+      const body = await r.json() as FareResponse<unknown>
+      return flattenFareData(body.data)
+    }))
+    const extraRows = extraResults.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+    rows = [...rows, ...extraRows]
+    const uniqueRows = new Map<string, ProviderFare>()
+    for (const item of rows) {
+      const key = [item.origin ?? origin, item.destination ?? destination, item.airline ?? '', item.flight_number ?? '', item.departure_at ?? '', item.return_at ?? ''].join('|')
+      if (!uniqueRows.has(key)) uniqueRows.set(key, item)
+    }
+    rows = [...uniqueRows.values()]
     const source = 'prices_for_dates' as const
     if (!rows.some(item => item.departure_at?.slice(0, 10) === departureAt.slice(0, 10) && (oneWay || item.return_at?.slice(0, 10) === returnAt.slice(0, 10)))) {
       const monthly = new URL('https://api.travelpayouts.com/aviasales/v3/prices_for_dates')
@@ -136,7 +165,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const offers = rows.filter((item) => asNumber(item.price) !== null && typeof item.departure_at === 'string')
       .filter((item) => item.departure_at!.slice(0, 10) === departureAt.slice(0, 10))
       .filter((item) => oneWay || (typeof item.return_at === 'string' && item.return_at.slice(0, 10) === returnAt.slice(0, 10)))
-      .slice(0, 50)
       .map((item, index) => ({
         id: [origin, destination, item.airline ?? 'XX', item.flight_number ?? index, item.departure_at].join('-'),
         origin, destination, originAirport: item.origin_airport ?? origin, destinationAirport: item.destination_airport ?? destination,
@@ -146,6 +174,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         arrivalAt: item.duration_to && item.departure_at ? new Date(new Date(item.departure_at).getTime() + item.duration_to * 60000).toISOString() : null,
         returnAt: item.return_at ?? null, stops: Number.isInteger(item.transfers) ? item.transfers : null,
         durationMinutes: asNumber(item.duration_to ?? item.duration), foundAt: item.found_at ?? null,
+        cabinClass: cabinLabel(tripClass), baggageAllowance: null, layoverAirport: null,
         originalLink: item.link ?? null, bookingUrl: withMarker(item.link) ?? searchUrl,
         trexiflyBookingUrl: item.link?.startsWith('/') && !item.link.startsWith('//') ? 'https://flights.trexifly.com' + item.link : null,
         deepLinkReady: Boolean(withMarker(item.link) || generatedSearchUrl), markerId: MARKER_ID, source, cached: true,
@@ -154,7 +183,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .filter(item => asNumber(item.price) !== null && typeof item.departure_at === 'string' && item.departure_at.slice(0, 7) === departureAt.slice(0, 7))
       .filter(item => oneWay || (typeof item.return_at === 'string' && item.return_at.slice(0, 7) === returnAt.slice(0, 7)))
       .sort((a, b) => (asNumber(a.price) ?? Infinity) - (asNumber(b.price) ?? Infinity))
-      .slice(0, 5)
       .map((item, index) => ({
         id: [origin, destination, item.airline ?? 'XX', item.flight_number ?? index, item.departure_at].join('-'),
         origin, destination, originAirport: item.origin_airport ?? origin, destinationAirport: item.destination_airport ?? destination,
@@ -163,12 +191,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         departureAt: item.departure_at!, arrivalAt: item.duration_to ? new Date(new Date(item.departure_at!).getTime() + item.duration_to * 60000).toISOString() : null,
         returnAt: item.return_at ?? null, stops: Number.isInteger(item.transfers) ? item.transfers : null,
         durationMinutes: asNumber(item.duration_to ?? item.duration), foundAt: item.found_at ?? null,
+        cabinClass: cabinLabel(tripClass), baggageAllowance: null, layoverAirport: null,
         originalLink: item.link ?? null, bookingUrl: withMarker(item.link) ?? searchUrl,
         trexiflyBookingUrl: item.link?.startsWith('/') && !item.link.startsWith('//') ? 'https://flights.trexifly.com' + item.link : null,
         deepLinkReady: Boolean(withMarker(item.link) || generatedSearchUrl), markerId: MARKER_ID, source: 'prices_for_dates_month', cached: true,
       }))
     res.setHeader('Cache-Control', 'public, max-age=180, stale-while-revalidate=600')
-    return res.status(200).json({ ok: true, origin, destination, currency: currency.toUpperCase(), markerId: MARKER_ID, source, cached: true, cacheWindow: 'Recent partner search cache; not real-time inventory', searchUrl, deepLinkReady: Boolean(generatedSearchUrl), offers, flexibleOffers })
+    return res.status(200).json({ ok: true, origin, destination, currency: currency.toUpperCase(), cabinClass: cabinLabel(tripClass), markerId: MARKER_ID, source: 'prices_for_dates+v1_prices_cheap+v2_prices_latest', sources: ['prices_for_dates','v1/prices/cheap','v2/prices/latest'], cached: true, cacheWindow: 'Recent partner search cache; not real-time inventory', searchUrl, deepLinkReady: Boolean(generatedSearchUrl), offers, flexibleOffers })
   } catch {
     res.setHeader('Cache-Control', 'no-store')
     return res.status(502).json({ error: 'Could not retrieve recent flight fare data. Please try again shortly.' })

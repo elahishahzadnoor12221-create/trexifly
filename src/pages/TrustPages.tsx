@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Icon } from '../components/Icons'
 
 const WA = 'https://wa.me/923244921494'
@@ -35,8 +35,7 @@ export function GuidesPage() {
 }
 export function WhatsAppFloat() {
  const location = useLocation()
- const [searchParams] = useSearchParams()
- const isFlightSearch = location.pathname === '/results' || location.pathname.startsWith('/flights/') || (location.pathname === '/' && searchParams.get('tab') === 'flights')
- if (isFlightSearch) return null
+ const allowWhatsApp = location.pathname === '/umrah' || location.pathname === '/pakistan-tours'
+ if (!allowWhatsApp) return null
  return <a href={WA+'?text='+encodeURIComponent('Hello Trexifly, I need help planning a trip.')} target="_blank" rel="noreferrer" aria-label="Chat with Trexifly on WhatsApp" className="fixed bottom-5 left-5 z-[60] flex size-14 items-center justify-center rounded-full border-2 border-white bg-[#25D366] text-white shadow-[0_8px_30px_rgba(0,0,0,.2)] transition hover:-translate-y-1 hover:bg-[#1DA851] sm:bottom-5 sm:left-6"><Icon name="whatsapp" className="size-7" /></a>
 }

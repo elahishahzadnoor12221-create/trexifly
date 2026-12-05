@@ -271,8 +271,7 @@ export function MobileTabBar() { return null }
 export function Footer() {
   const { currency } = usePrefs()
   const location = useLocation()
-  const [searchParams] = useSearchParams()
-  const hideFlightWhatsApp = location.pathname === '/results' || location.pathname.startsWith('/flights/') || (location.pathname === '/' && searchParams.get('tab') === 'flights')
+  const showTourWhatsApp = location.pathname === '/umrah' || location.pathname === '/pakistan-tours'
 
   return (
     <footer id="help" className="mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
@@ -312,7 +311,7 @@ export function Footer() {
           </ul>
         </div>
 
-        {!hideFlightWhatsApp && <div>
+        {showTourWhatsApp && <div>
           <h3 className="mb-3 font-semibold text-gray-900">Need Help?</h3>
           <p className="mb-2 text-sm text-gray-600">Northern Pakistan trip-planning assistance and travel support:</p>
           <a

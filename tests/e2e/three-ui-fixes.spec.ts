@@ -36,7 +36,7 @@ test('transfer Results retain submitted search details and verified provider han
     expect(url.pathname).toBe('/api/affiliates/link')
     expect(url.searchParams.get('id')).toBe(id)
   }
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(6)
   await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })
 
@@ -55,7 +55,7 @@ test('Stays Results show submitted details and the dynamic Trip.com partner hand
   const redirect = new URL(await link.getAttribute('href') ?? '', page.url())
   expect(redirect.pathname).toBe('/api/affiliates/link')
   expect(redirect.searchParams.get('id')).toBe('trip')
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(7)
 })
 
 test('Flights without a cached fare show the safe Aviasales and Trip.com partner fallback', async ({ page }) => {

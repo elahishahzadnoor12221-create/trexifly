@@ -82,7 +82,7 @@ function ScrollManager() {
 
 function ResultsRoute() {
   const [params] = useSearchParams()
-  return params.get('type') === 'cars' || params.get('type') === 'tours' ? <Navigate to="/" replace /> : <Results />
+  return params.get('type') === 'tours' ? <Navigate to="/" replace /> : <Results />
 }
 
 function NotFound() {

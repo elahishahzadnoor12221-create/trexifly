@@ -303,7 +303,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         query.set('from', pickup); query.set('to', dropoff); query.set('out', depart); query.set('back', transferType === 'Return' ? back : depart); query.set('pax', passengers); query.set('passengers', passengers.replace(/\D/g, '') || '2'); query.set('luggage', luggage.replace(/\D/g, '') || '2'); query.set('service', 'airport-transfer'); query.set('pickupTime', pickupTime); query.set('dropTime', dropTime)
       }
 
-      await navigate(`/results?${query.toString()}`)
+      await navigate(`/results?${query.toString()}`, { preventScrollReset: true })
     } catch (error) {
       console.error('Trexifly search navigation failed:', error)
     } finally {
@@ -317,11 +317,11 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     <button type="button" onClick={() => navigate('/pakistan-tours')} className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-[#FF5500] hover:bg-orange-50"><Icon name="mapPin" className="size-4 text-[#FF5500]"/>Northern Areas Tours</button>
   </div>
 
-  return <section id="search-widget" className={compact ? 'w-full' : 'w-full'}>
+  return <section id="search-widget" className={compact ? 'w-full [overflow-anchor:none] scroll-mt-24' : 'w-full [overflow-anchor:none] scroll-mt-24'}>
     {!compact && <div className="mb-5 text-[#111111]"><h1 className="max-w-3xl text-3xl font-extrabold uppercase leading-tight tracking-tight text-[#111111] sm:text-4xl lg:text-[2.8rem]">{tab === 'flights' ? <>Search <span className="text-[#FF5500] underline decoration-orange-300 decoration-2 underline-offset-4">hundreds of flight sites</span> at once.</> : tab === 'hotels' ? <>Find your <span className="text-[#FF5500]">next stay</span></> : tab === 'cars' ? <>Car rentals for <span className="text-[#FF5500]">any kind of trip</span></> : tab === 'tours' ? <>Attractions, activities, and <span className="text-[#FF5500]">experiences</span></> : <>Book your <span className="text-[#FF5500]">airport transfer</span></>}</h1><p className="mt-2 max-w-2xl text-sm font-medium text-slate-700 sm:text-base">{copy[1]}</p></div>}
 
     {!hideCategoryTabs && <div className="mb-3">{tabNav}</div>}
-    <form onSubmit={submit} className={'rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-orange-50' + (highlight ? ' search-flash' : '')}>
+    <form onSubmit={submit} className={'min-h-[320px] [overflow-anchor:none] rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-orange-50' + (highlight ? ' search-flash' : '')}>
       {flightValidationError && tab === 'flights' && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{flightValidationError}</p>}
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[#FF5500]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[#FF5500]"/>I'm traveling for work</Check></div>}

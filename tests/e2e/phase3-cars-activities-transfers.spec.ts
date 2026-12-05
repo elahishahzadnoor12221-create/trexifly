@@ -16,7 +16,7 @@ test('Homepage exposes the three native search controls and all five top-level t
   await expect(navigation.getByRole('link', { name: /Car|Activity/ })).toHaveCount(0)
 })
 
-test('Removed car-rental and activities tabs safely resolve to the current Stays homepage instead of legacy results', async ({ page }) => {
+test('Legacy homepage tabs remain hidden while the dedicated car results route renders the expanded rental fleet', async ({ page }) => {
   await page.goto('/?tab=cars')
   await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
   await expect(page.getByRole('tab', { name: /Car rentals/ })).toHaveCount(0)
@@ -24,8 +24,8 @@ test('Removed car-rental and activities tabs safely resolve to the current Stays
   await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
   await expect(page.getByRole('tab', { name: /Activities|Tours/ })).toHaveCount(0)
   await page.goto('/results?type=cars&from=Heathrow&to=London&out=' + futureDate(10) + '&back=' + futureDate(14))
-  await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Car rentals in Heathrow' })).toBeVisible()
+  await expect(page.locator('main article')).toHaveCount(6)
 })
 
 test('Airport transfer route is carried to the Kiwitaxi handoff and unsupported flight-tracking or guaranteed-price claims stay absent', async ({ page }) => {
@@ -54,7 +54,7 @@ test('Airport transfer handoffs expose Kiwitaxi, GetTransfer and Intui with veri
     expect(url.pathname).toBe('/api/affiliates/link')
     expect(url.searchParams.get('id')).toBe(id)
   }
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(6)
   await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })
 

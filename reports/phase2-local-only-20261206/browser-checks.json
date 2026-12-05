@@ -1,0 +1,236 @@
+[
+  {
+    "name": "hotels",
+    "info": {
+      "title": "Stays in Dubai",
+      "images": [
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85",
+          "loaded": true,
+          "width": 1200
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        }
+      ],
+      "whatsapp": false,
+      "visibleHeaderNavs": 1,
+      "footerNav": false,
+      "stayCards": 7,
+      "vehicleImages": 0,
+      "vehicleCards": 7,
+      "flightCards": 0
+    }
+  },
+  {
+    "name": "flights",
+    "info": {
+      "images": [
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        }
+      ],
+      "whatsapp": false,
+      "visibleHeaderNavs": 1,
+      "footerNav": false,
+      "stayCards": 0,
+      "vehicleImages": 0,
+      "vehicleCards": 1,
+      "flightCards": 1
+    }
+  },
+  {
+    "name": "transfers",
+    "info": {
+      "title": "Airport transfers",
+      "images": [
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-01.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-02.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-03.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-04.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-05.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-06.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        }
+      ],
+      "whatsapp": false,
+      "visibleHeaderNavs": 1,
+      "footerNav": false,
+      "stayCards": 0,
+      "vehicleImages": 6,
+      "vehicleCards": 6,
+      "flightCards": 0
+    }
+  },
+  {
+    "name": "cars",
+    "info": {
+      "title": "Car rentals in Heathrow",
+      "images": [
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/economy-hatchback.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/midsize-sedan.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/compact-suv.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/family-mpv-van.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-07.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/vehicles/transfer-08.jpg",
+          "loaded": true,
+          "width": 960
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo.png",
+          "loaded": true,
+          "width": 500
+        },
+        {
+          "src": "http://127.0.0.1:4174/trexifly-logo-dark.png",
+          "loaded": true,
+          "width": 500
+        }
+      ],
+      "whatsapp": false,
+      "visibleHeaderNavs": 1,
+      "footerNav": false,
+      "stayCards": 0,
+      "vehicleImages": 6,
+      "vehicleCards": 6,
+      "flightCards": 0
+    }
+  }
+]

@@ -57,7 +57,7 @@ test('Invalid airport input keeps the validation alert and does not navigate', a
 
 test('Stays results disclose the Trip.com partner handoff without fabricated inventory', async ({ page }) => {
   await page.goto('/results?type=hotels&to=Dubai&out=2026-12-15&back=2026-12-20&adults=2&children=0&rooms=1')
-  await expect(page.getByRole('heading', { name: 'Stays in Dubai' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in Dubai', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
   const tripLink = page.getByRole('link', { name: 'Search stays on Trip.com' }).first()
   const tripUrl = new URL(await tripLink.getAttribute('href') ?? '', page.url())
@@ -66,8 +66,8 @@ test('Stays results disclose the Trip.com partner handoff without fabricated inv
   expect(tripUrl.searchParams.get('out')).toBe('2026-12-15')
   expect(tripUrl.searchParams.get('back')).toBe('2026-12-20')
   await expect(tripLink).toHaveAttribute('data-affiliate-status', 'dynamic')
-  await expect(page.getByText(/does not display live hotel listings or prices/i)).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByText(/does not display live hotel listings or prices/i).last()).toBeVisible()
+  await expect(page.locator('main article')).toHaveCount(7)
 })
 
 test('Trip.com Stays handoff remains readable in light and dark themes', async ({ page }) => {

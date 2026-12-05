@@ -31,15 +31,15 @@ test('Airport transfers use all configured verified GetTransfer, Intui and Kiwit
     expect(url.searchParams.get('to')).toBe('Dubai Marina')
   }
   await expect(page.getByText(/confirm the final itinerary with the provider/i).first()).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(6)
   await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })
 
-test('Removed car rental and activities result pages never fabricate provider offers', async ({ page }) => {
+test('Car rental results show the expanded fleet while activities remain unavailable', async ({ page }) => {
   await page.goto('/results?type=cars&from=Heathrow&to=London&out=' + futureDate(10) + '&back=' + futureDate(14))
-  await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
-  await expect(page.locator('a[data-affiliate-partner="autoeurope"], a[data-affiliate-partner="qeeq"]')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Car rentals in Heathrow' })).toBeVisible()
+  await expect(page.locator('main article')).toHaveCount(6)
+  await expect(page.locator('a[data-affiliate-partner="autoeurope"], a[data-affiliate-partner="qeeq"]')).toHaveCount(12)
   await page.goto('/results?type=tours&to=Paris&out=' + futureDate(10))
   await expect(page).toHaveURL('/')
   await expect(page.locator('a[data-affiliate-partner="tiqets"]')).toHaveCount(0)

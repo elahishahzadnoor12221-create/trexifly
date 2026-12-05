@@ -4,12 +4,12 @@ const staysUrl = '/results?type=hotels&to=London%2C%20United%20Kingdom&out=2026-
 
 test('Stays results expose the configured Trip.com handoff without fabricated listings', async ({ page }) => {
   await page.goto(staysUrl)
-  await expect(page.getByRole('heading', { name: 'Stays in London, United Kingdom' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in London, United Kingdom', exact: true })).toBeVisible()
   const summary = page.getByRole('region', { name: 'Your Trip Search Summary' })
   await expect(summary).toContainText('2 adults / 1 children / 2 rooms')
   await expect(summary).toContainText('7 years')
   const links = page.getByRole('region', { name: 'Native stay options' }).getByRole('link', { name: 'Search stays on Trip.com' })
-  await expect(links).toHaveCount(3)
+  await expect(links).toHaveCount(7)
   const tripUrl = new URL(await links.first().getAttribute('href') ?? '', page.url())
   expect(tripUrl.pathname).toBe('/api/affiliates/link')
   expect(tripUrl.searchParams.get('to')).toBe('London, United Kingdom')
@@ -22,9 +22,9 @@ test('Stays results expose the configured Trip.com handoff without fabricated li
   await expect(links.first()).toHaveAttribute('target', '_blank')
   await expect(links.first()).toHaveAttribute('rel', /sponsored/)
   await expect(links.first()).toHaveAttribute('data-affiliate-status', 'dynamic')
-  await expect(page.getByRole('link', { name: /Search hotels on Klook|Search hotels on KKday/ })).toHaveCount(0)
-  await expect(page.getByText(/does not display live hotel listings or prices/i)).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /Search on Klook Hotels/ })).toHaveCount(7)
+  await expect(page.getByText(/does not display live hotel listings or prices/i).last()).toBeVisible()
+  await expect(page.locator('main article')).toHaveCount(7)
 })
 
 test('Stays search form submits a global destination and selected dates', async ({ page }) => {
@@ -34,9 +34,9 @@ test('Stays search form submits a global destination and selected dates', async 
   await page.getByLabel('Check-out').fill('2026-12-13')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(page).toHaveURL(/\/results\?type=hotels/)
-  await expect(page.getByRole('heading', { name: 'Stays in Dublin, Ireland' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in Dublin, Ireland', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Native stay options' }).getByRole('link', { name: 'Search stays on Trip.com' }).first()).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(7)
 })
 
 test('Stays results support Light and Dark themes without showing sample inventory', async ({ page }) => {
@@ -47,7 +47,7 @@ test('Stays results support Light and Dark themes without showing sample invento
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(7)
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })

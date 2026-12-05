@@ -24,9 +24,9 @@ test('Stays pass the complete selected search through the owner-supplied Trip.co
 
 test('Stays expose only the configured Trip.com partner handoff and no fabricated inventory', async ({ page }) => {
   await page.goto('/results?type=hotels&to=Dubai&out=2026-12-10&back=2026-12-14&adults=1&children=0&rooms=1')
-  await expect(page.getByRole('heading', { name: 'Stays in Dubai' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in Dubai', exact: true })).toBeVisible()
   await expect(stayLink(page)).toBeVisible()
-  await expect(page.getByRole('link', { name: /Search hotels on Klook|Search hotels on KKday/ })).toHaveCount(0)
-  await expect(page.locator('main article')).toHaveCount(3)
-  await expect(page.getByText(/does not display live hotel listings or prices/i)).toBeVisible()
+  await expect(page.getByRole('link', { name: /Search on Klook Hotels/ })).toHaveCount(7)
+  await expect(page.locator('main article')).toHaveCount(7)
+  await expect(page.getByText(/does not display live hotel listings or prices/i).last()).toBeVisible()
 })
