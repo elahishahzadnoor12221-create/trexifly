@@ -1,0 +1,214 @@
+{
+  "pakistan-tours": {
+    "status": 200,
+    "images": [
+      {
+        "src": "/images/tours/hunza-valley.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2844,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Hunza Valley mountain scenery"
+      },
+      {
+        "src": "/images/tours/skardu-shangrila.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2844,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Skardu Shangrila Lake and mountain landscape"
+      },
+      {
+        "src": "/images/tours/swat-valley.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2133,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Swat Valley green mountain scenery"
+      },
+      {
+        "src": "/images/tours/hunza-valley.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2844,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Hunza Valley and Karakoram mountains"
+      },
+      {
+        "src": "/images/tours/attabad-lake.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 899,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Attabad Lake turquoise water"
+      },
+      {
+        "src": "/images/tours/hunza-lake.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1068,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Attabad Lake mountain panorama"
+      },
+      {
+        "src": "/images/tours/skardu-shangrila.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2844,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Shangrila Lake in Skardu"
+      },
+      {
+        "src": "/images/tours/skardu-lake.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1067,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Upper Kachura Lake and surrounding mountains"
+      },
+      {
+        "src": "/images/tours/deosai-plateau.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1067,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Deosai high mountain plateau scenery"
+      },
+      {
+        "src": "/images/tours/swat-valley.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2133,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Swat Valley mountain landscape"
+      },
+      {
+        "src": "/images/tours/kalam-river.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1994,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Kalam river and mountain landscape"
+      },
+      {
+        "src": "/images/tours/malam-jabba.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1600,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Malam Jabba ski resort and mountain scenery"
+      }
+    ],
+    "total": 12,
+    "loaded": 12,
+    "failed": 0,
+    "fallbacks": 0,
+    "external": 0
+  },
+  "umrah": {
+    "status": 200,
+    "images": [
+      {
+        "src": "/images/tours/kaaba-makkah.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1200,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid al-Haram and the Kaaba in Makkah"
+      },
+      {
+        "src": "/images/tours/masjid-nabawi.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2842,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Green dome and courtyard of Masjid an-Nabawi"
+      },
+      {
+        "src": "/images/tours/makkah-clock-tower.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2134,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Makkah Clock Tower and hotel district"
+      },
+      {
+        "src": "/images/tours/kaaba-makkah.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1200,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid al-Haram and the Kaaba"
+      },
+      {
+        "src": "/images/tours/masjid-nabawi.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2842,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid an-Nabawi in Madinah"
+      },
+      {
+        "src": "/images/tours/makkah-clock-tower.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2134,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Makkah Clock Tower hotel district"
+      },
+      {
+        "src": "/images/tours/masjid-nabawi.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2842,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid an-Nabawi courtyard"
+      },
+      {
+        "src": "/images/tours/kaaba-makkah.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1200,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid al-Haram in Makkah"
+      },
+      {
+        "src": "/images/tours/makkah-clock-tower.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2134,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Makkah Clock Tower hotel district"
+      },
+      {
+        "src": "/images/tours/makkah-clock-tower.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2134,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Makkah Clock Tower hotels"
+      },
+      {
+        "src": "/images/tours/kaaba-makkah.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 1200,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid al-Haram"
+      },
+      {
+        "src": "/images/tours/masjid-nabawi.jpg",
+        "naturalWidth": 1600,
+        "naturalHeight": 2842,
+        "loaded": true,
+        "fallback": false,
+        "alt": "Masjid an-Nabawi"
+      }
+    ],
+    "total": 12,
+    "loaded": 12,
+    "failed": 0,
+    "fallbacks": 0,
+    "external": 0
+  }
+}
