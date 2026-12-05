@@ -68,3 +68,16 @@ Phase 1 files remain in the working tree. Phase 2 changes and updated E2E expect
 - The seven Stays cards remain accommodation categories with Trip.com and Klook handoffs, not live named hotel listings or priced property inventory.
 - Flight data remains cached fare observations and cannot guarantee every airline or a complete live timetable. Baggage/layover details are not fabricated.
 - Third-party destination image commercial reuse/attribution permissions noted in the Phase 1 report still require owner/legal confirmation; this technical QA does not establish image licensing.
+
+## Production release verification
+
+- Release commit: `2564c36` (`Release Trexifly Phase 1 and Phase 2 updates`), pushed to `origin/main`.
+- Vercel production deployment: **Ready**; production alias `https://trexifly.com`.
+- Production smoke routes all returned HTTP 200: homepage, Flights, Stays, Cars and Airport Transfers.
+- Production rendered counts: Stays 7 category cards; Cars 6 categories; Airport Transfers 6 vehicle cards; Flights UI rendered without a WhatsApp CTA.
+- Production image audit forced lazy images to eager-load and awaited image decode: **45/45 images loaded**, zero broken images across the five routes. The initial short-wait probe reported lazy images before decode; it was superseded by this completed decode-based audit.
+- Production WhatsApp links were absent on all tested Results routes. Booking remains via the configured partner handoffs.
+- Vercel build completed successfully. Non-fatal existing CSS selector and >500 kB chunk warnings remain.
+
+Deployment URL: `https://trexifly.com`
+Vercel deployment inspection: `https://vercel.com/shahzad-8732/trexifly-upload-1/FKCT5zNeib8wgDXyWuPrLihiBke1`
