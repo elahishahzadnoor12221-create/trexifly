@@ -100,3 +100,29 @@ test('provider errors show the safe partner fallback and never expose diagnostic
   await expect(page.locator('body')).not.toContainText('TRAVELPAYOUTS_API_TOKEN')
   await expect(page.locator('body')).not.toContainText('upstream provider authorization failed')
 })
+
+test('uses nearby-date cached fares as full flight cards when exact-date offers are empty', async ({ page }) => {
+  const departure = localDateOffset(21)
+  const nearbyDeparture = localDateOffset(24)
+  const nearbyOffer = {
+    id: 'LHE-DXB-EK-204-nearby', price: 287, currency: 'USD', airlineCode: 'EK', flightNumber: '204',
+    departureAt: nearbyDeparture + 'T10:00:00+05:00', arrivalAt: nearbyDeparture + 'T13:35:00+05:00',
+    stops: 0, durationMinutes: 215, bookingUrl: 'https://www.aviasales.com/search/LHE-DXB?marker=806576',
+    trexiflyBookingUrl: 'https://flights.trexifly.com/search/LHE-DXB', markerId: '806576', cached: true,
+  }
+  await page.route(flightSearchUrl, route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, offers: [], flexibleOffers: [nearbyOffer] }),
+  }))
+  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + departure + '&tripType=one-way&adults=1')
+  const cards = page.getByRole('region', { name: 'Flight result cards' })
+  await expect(cards).toBeVisible()
+  await expect(cards.getByText('Nearby date fare · ' + nearbyDeparture)).toBeVisible()
+  await expect(cards.getByText('Emirates', { exact: true })).toBeVisible()
+  await expect(cards.getByText('USD 287')).toBeVisible()
+  await expect(cards.getByRole('link', { name: /Book on Aviasales/ })).toHaveAttribute('href', nearbyOffer.bookingUrl)
+  await expect(cards.getByRole('link', { name: /Open on Trexifly/ })).toHaveAttribute('href', nearbyOffer.trexiflyBookingUrl)
+  await expect(cards.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
+  await expect(page.getByRole('heading', { name: 'No cached fares found for these exact dates' })).toHaveCount(0)
+  await expect(page.locator('a[href*="wa.me"], a[href*="whatsapp.com"], button[aria-label*="WhatsApp"]')).toHaveCount(0)
+})

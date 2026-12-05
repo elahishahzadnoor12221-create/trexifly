@@ -3,7 +3,7 @@
 type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl: string }
 type FallbackReason = 'provider' | 'timeout' | null
 type FlightOffer = { id: string; airlineCode: string; flightNumber: string; departureAt: string; arrivalAt: string | null; price: number; currency: string; stops: number | null; durationMinutes: number | null; bookingUrl: string; trexiflyBookingUrl: string | null; markerId: string; cached?: boolean }
-type FlightSearchPayload = { ok?: boolean; offers?: FlightOffer[]; currency?: string; error?: string }
+type FlightSearchPayload = { ok?: boolean; offers?: FlightOffer[]; flexibleOffers?: FlightOffer[]; currency?: string; error?: string }
 const AIRLINES: Record<string, string> = { PK: 'Pakistan International Airlines (PIA)', PA: 'Airblue', ER: 'SereneAir', '9P': 'Fly Jinnah', PF: 'AirSial', EK: 'Emirates', EY: 'Etihad Airways', SV: 'Saudia', QR: 'Qatar Airways', XY: 'flynas', F3: 'flyadeal', FZ: 'flydubai', G9: 'Air Arabia', TK: 'Turkish Airlines', PC: 'Pegasus Airlines', BA: 'British Airways', LH: 'Lufthansa', AF: 'Air France', KL: 'KLM', SQ: 'Singapore Airlines', MH: 'Malaysia Airlines', TG: 'Thai Airways', CX: 'Cathay Pacific' }
 const TRIP_COM_COMPARE_URL = 'https://www.trip.com/t/SsY6ZaegIX2'
 
@@ -16,6 +16,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, apiProbe
   const [fallbackReason, setFallbackReason] = useState<FallbackReason>(null)
   const [probeComplete, setProbeComplete] = useState(false)
   const [offers, setOffers] = useState<FlightOffer[]>([])
+  const [nearbyDateFare, setNearbyDateFare] = useState(false)
   const partnerSearchUrl = useMemo(() => {
     const url = new URL('https://www.aviasales.com/search/' + encodeURIComponent(flightSearchCode))
     url.searchParams.set('marker', AVIASALES_MARKER_ID)
@@ -54,9 +55,13 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, apiProbe
       .then(async response => {
         const payload = await response.json().catch(() => null) as FlightSearchPayload | null
         if (!active) return
-        const found = Array.isArray(payload?.offers) ? payload.offers.filter(offer => offer && Number(offer.price) > 0 && typeof offer.departureAt === 'string' && typeof offer.bookingUrl === 'string') : []
-        setOffers(found)
-        if (!response.ok || payload?.ok !== true || found.length === 0) setFallbackReason('provider')
+        const isValidOffer = (offer: FlightOffer) => offer && Number(offer.price) > 0 && typeof offer.departureAt === 'string' && typeof offer.bookingUrl === 'string'
+        const found = Array.isArray(payload?.offers) ? payload.offers.filter(isValidOffer) : []
+        const nearby = Array.isArray(payload?.flexibleOffers) ? payload.flexibleOffers.filter(isValidOffer) : []
+        const selectedOffers = found.length > 0 ? found : nearby
+        setOffers(selectedOffers)
+        setNearbyDateFare(found.length === 0 && nearby.length > 0)
+        if (!response.ok || payload?.ok !== true || selectedOffers.length === 0) setFallbackReason('provider')
         setProbeComplete(true)
       })
       .catch(() => {
@@ -85,9 +90,9 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, apiProbe
     const formatTime = (value: string | null) => value ? new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'
     const formatDuration = (minutes: number | null) => minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : 'Duration not supplied'
     return <section aria-label="Flight result cards" className="mx-auto w-full max-w-5xl space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#FF5500]">Aviasales flight data</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Available flight fares</h2><p className="mt-1 text-xs text-slate-500">Cached fare observations for your selected route. Final availability and price are confirmed by the airline or booking partner.</p></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-800">{offers.length} fares found</span></div>
+      <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#FF5500]">Aviasales flight data</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Available flight fares</h2><p className="mt-1 text-xs text-slate-500">{nearbyDateFare ? 'Nearby-date cached fare observations for your selected route. Final availability and price are confirmed by the airline or booking partner.' : 'Cached fare observations for your selected route. Final availability and price are confirmed by the airline or booking partner.'}</p></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-800">{offers.length} fares found</span></div>
       <div className="space-y-3">{offers.map(offer => <article key={offer.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-orange-300 hover:shadow-md sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-extrabold text-slate-900">{AIRLINES[offer.airlineCode] ?? (offer.airlineCode ? `${offer.airlineCode} airline` : 'Airline')}</p><p className="mt-1 text-xs text-slate-500">Flight {offer.flightNumber || 'number not supplied'} · {offer.airlineCode}</p></div><div className="text-right"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Fare found in partner cache</p><p className="text-2xl font-black tracking-tight text-slate-900">{offer.currency} {Number(offer.price).toLocaleString()}</p></div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-extrabold text-slate-900">{AIRLINES[offer.airlineCode] ?? (offer.airlineCode ? `${offer.airlineCode} airline` : 'Airline')}</p>{nearbyDateFare && <span className="mt-1 inline-flex rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-600">Nearby date fare · {offer.departureAt.slice(0, 10)}</span>}<p className="mt-1 text-xs text-slate-500">Flight {offer.flightNumber || 'number not supplied'} · {offer.airlineCode}</p></div><div className="text-right"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Fare found in partner cache</p><p className="text-2xl font-black tracking-tight text-slate-900">{offer.currency} {Number(offer.price).toLocaleString()}</p></div></div>
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl bg-slate-50 p-3"><div><p className="text-xl font-extrabold text-slate-900">{formatTime(offer.departureAt)}</p><p className="text-xs font-bold text-slate-700">{offer.departureAt.slice(0, 10)}</p></div><div className="text-center"><p className="text-[10px] font-semibold text-slate-500">{formatDuration(offer.durationMinutes)}</p><div className="my-1 h-px w-14 bg-slate-300"/><p className="text-[10px] font-semibold text-slate-500">{offer.stops === null ? 'Stops unknown' : offer.stops === 0 ? 'Non-stop' : `${offer.stops} stop${offer.stops === 1 ? '' : 's'}`}</p></div><div className="text-right"><p className="text-xl font-extrabold text-slate-900">{formatTime(offer.arrivalAt)}</p><p className="text-xs font-bold text-slate-700">{offer.arrivalAt?.slice(0, 10) ?? 'Arrival estimate'}</p></div></div>
         <div className="mt-4 grid gap-2 sm:grid-cols-3"><a href={offer.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-marker={AVIASALES_MARKER_ID} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#FF5500] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-[#E64A00]">Book on Aviasales ↗</a><a href={offer.trexiflyBookingUrl ?? frameUrl} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-marker={AVIASALES_MARKER_ID} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#1F4FD1] bg-white px-3 py-2.5 text-xs font-extrabold text-[#1F4FD1] hover:bg-blue-50">Open on Trexifly ↗</a><a href={TRIP_COM_COMPARE_URL} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner="trip.com" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-extrabold text-slate-800 hover:bg-slate-50">Compare on Trip.com ↗</a></div>
       </article>)}</div>
