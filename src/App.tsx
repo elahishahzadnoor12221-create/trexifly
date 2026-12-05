@@ -10,6 +10,8 @@ import { Landing, type LandingConfig } from './pages/Landing'
 import { GuidesPage, LegalPage, WhatsAppFloat } from './pages/TrustPages'
 import { GuideIndexEnhancements, TravelGuideArticle } from './pages/TravelGuidePages'
 import { TravelAssistant } from './components/TravelAssistant'
+import { CookieConsent } from './components/CookieConsent'
+import { RouteMeta } from './components/RouteMeta'
 import { AdminAlertsPage } from './pages/AdminAlertsPage'
 import { AdminAffiliatePage } from './pages/AdminAffiliatePage'
 import { StaysGuideArticle, StaysGuideIndex } from './pages/StaysGuides'
@@ -95,6 +97,7 @@ function NotFound() {
 export function App() {
   return <BrowserRouter><PrefsProvider>
     <ScrollManager />
+    <RouteMeta />
     <a href="#main" className="sr-only z-[70] rounded-pill bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
     <Header />
     <main id="main"><Routes>
@@ -109,6 +112,7 @@ export function App() {
       <Route path="about" element={<LegalPage page="about" />} />
       <Route path="contact" element={<LegalPage page="contact" />} />
       <Route path="privacy" element={<LegalPage page="privacy" />} />
+      <Route path="privacy-policy" element={<LegalPage page="privacy" />} />
       <Route path="terms" element={<LegalPage page="terms" />} />
       <Route path="affiliate-disclosure" element={<LegalPage page="affiliate-disclosure" />} />
       <Route path="guides" element={<><GuideIndexEnhancements /><StaysGuideIndex /><GuidesPage /></>} />
@@ -124,6 +128,6 @@ export function App() {
       {seoPages.map((page) => <Route key={page.path} path={page.path} element={<Landing config={page} />} />)}
       <Route path="*" element={<NotFound />} />
     </Routes></main>
-    <Footer /><MobileTabBar /><WhatsAppFloat /><TravelAssistant />
+    <Footer /><MobileTabBar /><WhatsAppFloat /><TravelAssistant /><CookieConsent />
   </PrefsProvider></BrowserRouter>
 }

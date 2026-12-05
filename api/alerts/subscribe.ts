@@ -3,8 +3,12 @@ export default async function handler(req:ApiReq,res:ApiRes,ctx?:{env?:import('.
  jsonHeaders(res);if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'})
  try{
   const env=envFor(req,ctx),ip=header(req,'x-forwarded-for').split(',')[0]||'unknown'
+  const b=parseBody(req.body)
+  if(text(b.website,200))return res.status(200).json({ok:true,message:'Your preferences have been saved.'})
+  const formStartedAt=Number(b.formStartedAt)
+  if(!Number.isFinite(formStartedAt)||formStartedAt>Date.now()+60000||Date.now()-formStartedAt<1800)return res.status(400).json({error:'Please review the form and try again.'})
   if(!await rateLimit(env,'subscribe:'+ip,12,3600))return res.status(429).json({error:'Too many subscription attempts. Please try later.'})
-  const b=parseBody(req.body),name=text(b.name,120),agency=text(b.agency,160),type=b.type==='agent'?'agent':'client'
+  const name=text(b.name,120),agency=text(b.agency,160),type=b.type==='agent'?'agent':'client'
   const email=text(b.email,254).toLowerCase(),whatsapp=text(b.whatsapp,30).replace(/[\s().-]/g,'')
   const language=['en','ur','ar'].includes(text(b.language,5))?text(b.language,5):'en',city=text(b.city,100)
   const interests=Array.isArray(b.interests)?b.interests.filter(x=>typeof x==='string').slice(0,8):[]

@@ -305,9 +305,10 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy" className="transition hover:text-[#F97316]">Privacy Policy</Link></li>
+            <li><Link to="/privacy-policy" className="transition hover:text-[#F97316]">Privacy Policy</Link></li>
             <li><Link to="/terms" className="transition hover:text-[#F97316]">Terms &amp; Conditions</Link></li>
             <li><Link to="/affiliate-disclosure" className="transition hover:text-[#F97316]">Affiliate Disclosure</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[#F97316]">Cookie Preferences</button></li>
           </ul>
         </div>
 

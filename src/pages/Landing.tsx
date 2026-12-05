@@ -20,6 +20,16 @@ export function Landing({ config }: { config: LandingConfig }) {
     document.title = config.title
     const description = document.querySelector('meta[name="description"]')
     if (description) description.setAttribute('content', config.description)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', config.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', config.description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', 'https://trexifly.com' + config.path)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', config.title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', config.description)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', config.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', config.description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', 'https://trexifly.com' + config.path)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', config.title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', config.description)
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
@@ -46,7 +56,7 @@ export function Landing({ config }: { config: LandingConfig }) {
     script.textContent = JSON.stringify(schema)
     return () => {
       document.getElementById('landing-faq-schema')?.remove()
-      document.querySelector('link[rel="canonical"]')?.remove()
+      if (canonical) canonical.href = 'https://trexifly.com/'
     }
   }, [config])
 

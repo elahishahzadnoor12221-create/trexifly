@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const INTERESTS=['Flights','Hotels','Umrah & Hajj','Umrah & Hajj','Northern Pakistan Tours','B2B Portal Access']
 export function AlertSubscriptionCard(){
+ const formStartedAt=useRef(Date.now())
+ const [website,setWebsite]=useState('')
  const [type,setType]=useState<'client'|'agent'>('client'),[name,setName]=useState(''),[agency,setAgency]=useState(''),[whatsapp,setWhatsapp]=useState(''),[email,setEmail]=useState(''),[city,setCity]=useState(''),[language,setLanguage]=useState(()=>{const l=navigator.language.toLowerCase();return l.startsWith('ur')?'ur':l.startsWith('ar')?'ar':'en'}),[interests,setInterests]=useState<string[]>([]),[emailConsent,setEmailConsent]=useState(false),[whatsappConsent,setWhatsappConsent]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[unsubscribeUrl,setUnsubscribeUrl]=useState('')
  const toggle=(v:string)=>setInterests(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])
  async function submit(e:React.FormEvent){
   e.preventDefault();setBusy(true);setNotice('');setUnsubscribeUrl('')
   try{
-   const r=await fetch('/api/alerts/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,name,agency,whatsapp,email,city,language,interests,emailConsent,whatsappConsent,source:'homepage_subscription'})})
+   const r=await fetch('/api/alerts/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,name,agency,whatsapp,email,city,language,interests,emailConsent,whatsappConsent,website,formStartedAt:formStartedAt.current,source:'homepage_subscription'})})
    const data=await r.json() as any;if(!r.ok)throw new Error(data.error||'Subscription could not be saved')
    setNotice(data.message||'Thank you. Your preferences have been saved.');setUnsubscribeUrl(data.unsubscribeUrl||'');setName('');setAgency('');setWhatsapp('');setEmail('');setCity('');setInterests([]);setEmailConsent(false);setWhatsappConsent(false)
   }catch(err){setNotice(err instanceof Error?err.message:'Please try again.')}finally{setBusy(false)}
@@ -16,7 +18,8 @@ export function AlertSubscriptionCard(){
   <div className="overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-white via-orange-50 to-amber-50 p-6 shadow-xl shadow-orange-900/5 sm:p-9 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
    <div className="grid gap-7 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
     <div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#FF5500]">Trexifly intelligence updates</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Get Smart AI Travel &amp; Partner Alerts</h2><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Choose the travel updates that matter to you. Travelers receive relevant travel alerts; agencies can register interest in Trexifly partnerships.</p><div className="mt-5 flex flex-wrap gap-2">{['Flight opportunities','Hotel updates','Car hire','Umrah & Hajj','Pakistan tours'].map(x=><span key={x} className="rounded-full border border-orange-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">{x}</span>)}</div></div>
-    <form onSubmit={submit} className="grid gap-4">
+    <form onSubmit={submit} className="relative grid gap-4">
+     <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden"><label>Leave this field empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)} /></label></div>
      <div className="grid grid-cols-2 gap-2 rounded-xl bg-orange-100 p-1 dark:bg-slate-800">
       <button type="button" onClick={()=>setType('client')} aria-pressed={type==='client'} className={'rounded-lg px-3 py-3 text-sm font-bold '+(type==='client'?'bg-white text-[#C2410C] shadow dark:bg-slate-700 dark:text-orange-300':'text-slate-600 dark:text-slate-300')}>Online Traveler / B2C</button>
       <button type="button" onClick={()=>setType('agent')} aria-pressed={type==='agent'} className={'rounded-lg px-3 py-3 text-sm font-bold '+(type==='agent'?'bg-white text-[#C2410C] shadow dark:bg-slate-700 dark:text-orange-300':'text-slate-600 dark:text-slate-300')}>Travel Agent / B2B</button>
