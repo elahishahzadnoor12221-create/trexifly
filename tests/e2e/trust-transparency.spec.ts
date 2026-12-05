@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-test('new visitors see the dark theme and clearly labelled sample vehicle data', async ({ page }) => {
+test('new visitors see the current dark-theme homepage and transparent partner trust information', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByText('Example', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('note')).toContainText(/Every vehicle image, model, supplier label.*illustrative only/i)
-  await expect(page.getByRole('note')).toContainText(/These are not live quotes, partner-confirmed offers/i)
-  await expect(page.getByRole('heading', { name: 'Explore Travel Partner Services' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Explore provider options' })).toHaveCount(0)
-  const carSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Top Car Rental Destinations' }) }).first()
-  await expect(carSection).toHaveCSS('background-color', 'rgb(2, 6, 23)')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Trexifly trust benefits' })).toContainText('Trusted travel partners')
+  await expect(page.getByRole('region', { name: 'Trexifly trust benefits' })).toContainText('Clear booking handoff')
+  await expect(page.getByRole('navigation', { name: 'Travel categories' }).getByRole('link', { name: 'Airport Transfers' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Top Car Rental Destinations' })).toHaveCount(0)
+  await expect(page.getByText('Example', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('note')).toHaveCount(0)
 })
 
 test('account panel does not collect credentials while account service is unavailable', async ({ page }) => {

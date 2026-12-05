@@ -1,73 +1,78 @@
 import { expect, test } from '@playwright/test'
 
-test('header keeps the logo separate from category navigation and exposes Airport Transfers at 1280px', async ({ page }) => {
+function futureDate(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
+}
+
+test('header keeps the logo separate from the five-category navigation at desktop width', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   const logo = page.getByRole('banner').getByRole('link', { name: 'Trexifly home' })
   const nav = page.locator('.site-header nav[aria-label="Travel categories"]:visible')
   await expect(logo).toBeVisible()
   await expect(nav).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Stays' })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Airport Transfers' })).toBeVisible()
+  for (const label of ['Stays', 'Flights', 'Airport Transfers', 'Umrah & Hajj', 'Northern Areas Tours']) {
+    await expect(nav.getByRole('link', { name: label })).toBeVisible()
+  }
   const logoBox = await logo.boundingBox()
   const navBox = await nav.boundingBox()
   expect(logoBox).not.toBeNull()
   expect(navBox).not.toBeNull()
   expect(navBox!.y).toBeGreaterThanOrEqual(logoBox!.y + logoBox!.height - 1)
-  await page.screenshot({ path: 'artifacts/three-ui-fixes-preview-20261125/header-1280.png', fullPage: true })
 })
 
-test('results show the submitted search summary and provider cards for cars, activities and transfers', async ({ page }) => {
-  const cases = [
-    { url: '/results?type=cars&from=Dubai%20Airport&to=Abu%20Dhabi&out=2026-12-10&back=2026-12-12&pickupTime=10%3A00&dropTime=12%3A00&driverAge=35', expected: ['Dubai Airport', 'Abu Dhabi', '35'] },
-    { url: '/results?type=tours&to=Paris%2C%20France&out=2026-12-10&duration=Full-Day&pkg=Private', expected: ['Paris, France', 'Full-Day', 'Private'] },
-    { url: '/results?type=transfers&service=airport-transfer&from=Dubai%20Airport&to=Downtown%20Dubai&out=2026-12-10&pickupTime=11%3A30&passengers=3&luggage=2', expected: ['Dubai Airport', 'Downtown Dubai', '3', '2'] },
-  ]
-  for (const item of cases) {
-    await page.goto(item.url, { waitUntil: 'domcontentloaded' })
-    await expect(page.getByRole('region', { name: 'Your Trip Search Summary' })).toBeVisible()
-    for (const value of item.expected) await expect(page.getByRole('region', { name: 'Your Trip Search Summary' })).toContainText(value)
-    await expect(page.getByRole('heading', { name: 'Continue with a verified booking partner' })).toBeVisible()
-    await expect(page.locator('a[data-affiliate-partner]').first()).toBeVisible()
+test('transfer Results retain submitted search details and verified provider handoffs', async ({ page }) => {
+  const date = futureDate(10)
+  await page.goto('/results?type=transfers&service=airport-transfer&from=Dubai%20Airport&to=Downtown%20Dubai&out=' + date + '&back=' + date + '&pickupTime=11%3A30&passengers=3&luggage=2')
+  const summary = page.getByRole('region', { name: 'Your Trip Search Summary' })
+  await expect(summary).toBeVisible()
+  for (const value of ['Dubai Airport', 'Downtown Dubai', '3', '2']) await expect(summary).toContainText(value)
+  for (const id of ['kiwitaxi', 'gettransfer', 'intui']) {
+    const link = page.locator('a[data-affiliate-partner="' + id + '"]').first()
+    await expect(link).toBeVisible()
+    const url = new URL(await link.getAttribute('href') ?? '', page.url())
+    expect(url.pathname).toBe('/api/affiliates/link')
+    expect(url.searchParams.get('id')).toBe(id)
   }
-  await page.screenshot({ path: 'artifacts/three-ui-fixes-preview-20261125/transfers-results.png', fullPage: true })
+  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })
 
-test('hotel results show submitted stay details and verified partner links', async ({ page }) => {
-  await page.goto('/results?type=hotels&to=Dubai&out=2026-12-10&back=2026-12-14&adults=2&children=1&rooms=2&childAges=7', { waitUntil: 'domcontentloaded' })
+test('Stays Results show submitted details and the dynamic Trip.com partner handoff', async ({ page }) => {
+  const date = futureDate(10)
+  await page.goto('/results?type=hotels&to=Dubai&out=' + date + '&back=' + futureDate(14) + '&adults=2&children=1&rooms=2&childAges=7')
   const summary = page.getByRole('region', { name: 'Your Trip Search Summary' })
   await expect(summary).toBeVisible()
   await expect(summary).toContainText('Dubai')
   await expect(summary).toContainText('2 adults / 1 children / 2 rooms')
   await expect(summary).toContainText('7 years')
-  await expect(page.getByRole('heading', { name: 'Compare hotel booking partners' })).toBeVisible()
-  await expect(page.locator('a[data-affiliate-partner]').first()).toBeVisible()
-  await page.screenshot({ path: 'artifacts/three-ui-fixes-preview-20261125/hotels-results.png', fullPage: true })
+  await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
+  const link = page.getByRole('link', { name: 'Search stays on Trip.com' }).first()
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('data-affiliate-status', 'dynamic')
+  const redirect = new URL(await link.getAttribute('href') ?? '', page.url())
+  expect(redirect.pathname).toBe('/api/affiliates/link')
+  expect(redirect.searchParams.get('id')).toBe('trip')
+  await expect(page.locator('main article')).toHaveCount(3)
 })
 
-test('flights without an exact-date cached fare show Live Flight Search Ready route card', async ({ page }) => {
+test('Flights without a cached fare show the safe Aviasales and Trip.com partner fallback', async ({ page }) => {
+  const departure = futureDate(21)
   await page.route('**/api/flights/search?*', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ ok: true, cached: true, offers: [], flexibleOffers: [] }),
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, cached: true, offers: [] }),
   }))
   await page.route('**/api/flights/calendar?*', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ prices: [] }),
+    status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prices: [] }),
   }))
-  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=2026-12-10&back=2026-12-10&adults=2&children=1&infants=0&cabin=Economy', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('heading', { name: 'Live Flight Search Ready' })).toBeVisible()
-  const routeCard = page.getByRole('region', { name: 'Live Flight Search Ready' })
-  const themeToggle = page.getByRole('button', { name: /Switch to (dark|light) mode/ })
-  if ((await themeToggle.getAttribute('aria-pressed')) !== 'true') await themeToggle.click()
-  const routeCardStyle = await routeCard.evaluate(element => ({ backgroundColor: getComputedStyle(element).backgroundColor, backgroundImage: getComputedStyle(element).backgroundImage }))
-  expect(routeCardStyle.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
-  expect(routeCardStyle.backgroundImage).toBe('none')
-  await expect(routeCard).toContainText('Lahore (LHE) - Dubai (DXB)')
-  await expect(routeCard).toContainText(/Dec 10, 2026|10 Dec 2026/)
-  await expect(page.getByRole('region', { name: 'Your Trip Search Summary' })).toContainText('2 adults / 1 children / 0 infants')
-  const partner = page.getByRole('link', { name: /Continue with partner|Search pre-filled/ })
-  await expect(partner).toHaveAttribute('href', 'https://aviasales.tpx.lv/ZOqzJHaf')
-  await page.screenshot({ path: 'artifacts/three-ui-fixes-preview-20261125/flights-no-cached-fare.png', fullPage: true })
+  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + departure + '&tripType=one-way&adults=2&children=1&infants=0&cabin=Economy')
+  const fallback = page.getByRole('region', { name: 'Live flight search fallback' })
+  await expect(fallback).toBeVisible()
+  await expect(fallback.getByRole('heading', { name: 'No cached fares found for these exact dates' })).toBeVisible()
+  const partner = fallback.getByRole('link', { name: /Continue Search on Partner Portal/ })
+  await expect(partner).toHaveAttribute('href', /https:\/\/www\.aviasales\.com\/search\/.+marker=806576/)
+  await expect(fallback.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })

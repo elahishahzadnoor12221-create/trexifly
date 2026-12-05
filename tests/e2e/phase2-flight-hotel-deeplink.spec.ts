@@ -1,55 +1,60 @@
 import { test, expect } from '@playwright/test'
 
-const deepLink = 'https://flights.trexifly.com/?flightSearch=LHE1012DXB1412c211'
+function futureDate(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
+}
 
-test('Flights deep-link to Trexifly White Label with route, dates, cabin and every passenger', async ({ page }) => {
+test('Flights preserve route, dates, cabin and every passenger in the API request and partner handoff', async ({ page }) => {
   let requested: URL | undefined
+  const departure = futureDate(21)
+  const returning = futureDate(25)
   await page.route('**/api/flights/search?*', async route => {
     requested = new URL(route.request().url())
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ ok: true, searchUrl: 'https://aviasales.tpx.lv/should-not-be-used', deepLinkReady: true, offers: [{ id: 'test-flight-1', price: 100, currency: 'USD', airlineCode: 'EK', flightNumber: '204', departureAt: '2026-12-10T10:00:00Z', arrivalAt: '2026-12-10T12:00:00Z', stops: 0, durationMinutes: 120, bookingUrl: 'https://aviasales.tpx.lv/should-not-be-used', markerId: '806576' }], flexibleOffers: [] }),
+      body: JSON.stringify({ ok: true, markerId: '806576', offers: [{
+        id: 'test-flight-1', price: 100, currency: 'USD', airlineCode: 'EK', flightNumber: '204',
+        departureAt: departure + 'T10:00:00Z', arrivalAt: departure + 'T12:00:00Z',
+        stops: 0, durationMinutes: 120, bookingUrl: 'https://aviasales.tpx.lv/ZOqzJHaf',
+        trexiflyBookingUrl: 'https://flights.trexifly.com/?flightSearch=LHE' + departure.slice(8, 10) + departure.slice(5, 7) + 'DXB',
+        markerId: '806576',
+      }] }),
     })
   })
-  await page.route('**/api/flights/calendar?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prices: [] }) }))
-  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=2026-12-10&back=2026-12-14&adults=2&children=1&infants=1&pax=Business')
+  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + returning + '&adults=2&children=1&infants=1&cabin=Business&pax=Business')
   await expect.poll(() => requested?.searchParams.get('origin')).toBe('LHE')
   await expect.poll(() => requested?.searchParams.get('destination')).toBe('DXB')
-  await expect.poll(() => requested?.searchParams.get('departure_at')).toBe('2026-12-10')
-  await expect.poll(() => requested?.searchParams.get('return_at')).toBe('2026-12-14')
+  await expect.poll(() => requested?.searchParams.get('departure_at')).toBe(departure)
+  await expect.poll(() => requested?.searchParams.get('return_at')).toBe(returning)
   await expect.poll(() => requested?.searchParams.get('adults')).toBe('2')
   await expect.poll(() => requested?.searchParams.get('children')).toBe('1')
   await expect.poll(() => requested?.searchParams.get('infants')).toBe('1')
   await expect.poll(() => requested?.searchParams.get('trip_class')).toBe('C')
-  await expect(page.getByRole('region', { name: 'Live flight prices' }).getByText('Your origin, destination, dates, passenger count and cabin are pre-filled on Trexifly White Label.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'See live prices' })).toHaveAttribute('href', deepLink)
-  await expect(page.getByRole('link', { name: 'Search pre-filled' })).toHaveAttribute('href', deepLink)
-
-  const whatsapp = new URL(await page.getByRole('link', { name: /Book via WhatsApp/ }).getAttribute('href') ?? '')
-  const message = whatsapp.searchParams.get('text') ?? ''
-  expect(whatsapp.origin).toBe('https://wa.me')
-  expect(message).toContain('Origin: Lahore (LHE)')
-  expect(message).toContain('Destination: Dubai (DXB)')
-  expect(message).toContain('Passengers: 2 adults, 1 child, 1 infant')
-  expect(message).toContain('Cabin: Business')
+  const cards = page.getByRole('region', { name: 'Flight result cards' })
+  await expect(cards).toBeVisible()
+  await expect(cards.getByRole('link', { name: /Book on Aviasales/ })).toHaveAttribute('href', 'https://aviasales.tpx.lv/ZOqzJHaf')
+  await expect(cards.getByRole('link', { name: /Open on Trexifly/ })).toBeVisible()
+  await expect(cards.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 })
 
-test('Hotel and Umrah package result pages expose a WhatsApp booking fallback', async ({ page }) => {
-  await page.goto('/results?type=hotels&to=Makkah&out=2026-12-10&back=2026-12-14&adults=2&children=1&childAges=7&rooms=1')
-  let whatsapp = new URL(await page.getByRole('link', { name: /Book via WhatsApp/ }).getAttribute('href') ?? '')
-  let message = whatsapp.searchParams.get('text') ?? ''
-  expect(message).toContain('Destination: Makkah')
-  expect(message).toContain('Check-in: 2026-12-10')
-  expect(message).toContain('Check-out: 2026-12-14')
-  expect(message).toContain('Guests: 2 adults, 1 children')
-  expect(message).toContain('Rooms: 1')
-  expect(message).toContain('Child ages: 7')
+test('WhatsApp remains hidden on every Results route while Umrah and Northern Areas remain separate top-level pages', async ({ page }) => {
+  const departure = futureDate(21)
+  await page.goto('/results?type=hotels&to=Makkah&out=' + departure + '&back=' + futureDate(25) + '&adults=2&children=1&childAges=7&rooms=1')
+  await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
 
-  await page.goto('/results?type=tours&to=Makkah&out=2026-12-10&back=2026-12-14&duration=5-7%20days&pkg=Private')
-  whatsapp = new URL(await page.getByRole('link', { name: /Book via WhatsApp/ }).getAttribute('href') ?? '')
-  message = whatsapp.searchParams.get('text') ?? ''
-  expect(message).toContain('Umrah / tour package')
-  expect(message).toContain('Destination: Makkah')
-  expect(message).toContain('Package: Private')
+  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + departure + '&tripType=one-way')
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+
+  await page.goto('/umrah')
+  await expect(page.getByRole('heading', { name: 'Umrah & Hajj Packages' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Get Today's Rate on WhatsApp/ }).first()).toBeVisible()
+
+  await page.goto('/pakistan-tours')
+  await expect(page.getByRole('heading', { name: 'Pakistan Northern Areas Tours' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Customize & Book on WhatsApp/ }).first()).toBeVisible()
 })

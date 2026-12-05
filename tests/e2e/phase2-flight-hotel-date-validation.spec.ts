@@ -1,9 +1,9 @@
-import { test, expect } from '@playwright/test'
+﻿import { expect, test } from '@playwright/test'
 
 function localDateOffset(days: number) {
   const date = new Date()
   date.setDate(date.getDate() + days)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
 }
 
 test('Hotels block past check-in dates with the native date constraint', async ({ page }) => {
@@ -28,12 +28,18 @@ test('Hotels require check-out strictly after check-in', async ({ page }) => {
   expect(new URL(page.url()).pathname).toBe('/')
 })
 
-test('Flights require return strictly after departure', async ({ page }) => {
-  await page.route('**/api/flights/search?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, offers: [], flexibleOffers: [] }) }))
-  await page.route('**/api/flights/calendar?*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prices: [] }) }))
+test('Flights reject a return date equal to departure before navigation', async ({ page }) => {
   const sameDay = localDateOffset(10)
-  await page.goto(`/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=${sameDay}&back=${sameDay}&adults=2&children=0&infants=0&pax=Economy`)
+  await page.goto('/?tab=flights#search-widget')
+  const datePicker = page.locator('[data-search-field="Departure / Return"]')
+  await datePicker.locator('button').first().click()
+  const calendar = page.getByRole('dialog', { name: 'Flight price calendar' })
+  const sameDayButton = calendar.getByRole('button', { name: new RegExp('^' + sameDay) })
+  await expect(sameDayButton).toBeVisible()
+  await sameDayButton.click()
+  await sameDayButton.click()
+  await page.getByRole('button', { name: /Select for round-trip/ }).click()
   await page.locator('#search-widget form button[data-search-field="Search"]').click()
-  await expect(page.getByRole('alert')).toContainText('Return date must be after the departure date')
-  expect(new URL(page.url()).searchParams.get('back')).toBe(sameDay)
+  await expect(page.getByRole('alert')).toContainText('Return date must be after the departure date.')
+  expect(new URL(page.url()).pathname).toBe('/')
 })

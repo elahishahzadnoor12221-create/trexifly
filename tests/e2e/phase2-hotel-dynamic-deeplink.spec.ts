@@ -1,8 +1,11 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-test('Hotels send the complete selected stay search through the Trip.com affiliate redirect', async ({ page }) => {
+const stayLink = (page: import('@playwright/test').Page) => page.getByRole('link', { name: 'Search stays on Trip.com' }).first()
+
+test('Stays pass the complete selected search through the owner-supplied Trip.com affiliate redirect', async ({ page }) => {
   await page.goto('/results?type=hotels&to=Tokyo&out=2026-12-10&back=2026-12-14&adults=2&children=2&childAges=5%2C8&rooms=2&pax=2%20adults')
-  const link = page.getByRole('link', { name: 'Search hotels on Trip.com' })
+  await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
+  const link = stayLink(page)
   await expect(link).toBeVisible()
   const href = new URL(await link.getAttribute('href') ?? '', page.url())
   expect(href.pathname).toBe('/api/affiliates/link')
@@ -15,10 +18,15 @@ test('Hotels send the complete selected stay search through the Trip.com affilia
   expect(href.searchParams.get('childAges')).toBe('5,8')
   expect(href.searchParams.get('rooms')).toBe('2')
   await expect(link).toHaveAttribute('data-affiliate-status', 'dynamic')
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(page.locator('a[href="https://www.trip.com/t/SsY6ZaegIX2"]')).toHaveCount(0)
 })
 
-test('Hotel handoff exposes only the configured dynamic Trip.com provider', async ({ page }) => {
+test('Stays expose only the configured Trip.com partner handoff and no fabricated inventory', async ({ page }) => {
   await page.goto('/results?type=hotels&to=Dubai&out=2026-12-10&back=2026-12-14&adults=1&children=0&rooms=1')
-  await expect(page.getByRole('link', { name: 'Search hotels on Trip.com' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stays in Dubai' })).toBeVisible()
+  await expect(stayLink(page)).toBeVisible()
   await expect(page.getByRole('link', { name: /Search hotels on Klook|Search hotels on KKday/ })).toHaveCount(0)
+  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByText(/does not display live hotel listings or prices/i)).toBeVisible()
 })

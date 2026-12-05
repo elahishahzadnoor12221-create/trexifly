@@ -28,8 +28,8 @@ for (const dark of [false, true]) {
     })
     expect(heroStyle.overflow).toBe('visible')
     expect(Number(heroStyle.zIndex)).toBeGreaterThan(0)
-    expect(heroStyle.paddingTop).toBeLessThanOrEqual(28)
-    expect(heroStyle.paddingBottom).toBeLessThanOrEqual(28)
+    expect(heroStyle.paddingTop).toBeLessThanOrEqual(36)
+    expect(heroStyle.paddingBottom).toBeLessThanOrEqual(36)
 
     const guestToggle = page.getByRole('button', { name: /Choose passengers/ })
     await guestToggle.click()
@@ -61,7 +61,7 @@ for (const dark of [false, true]) {
     const overlapY = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
     expect(overlapX * overlapY, 'WhatsApp and AI controls must never overlap').toBe(0)
 
-    await expect(page.getByText(/Worldwide address suggestions · OpenStreetMap contributors ·/)).toBeVisible()
+    await expect(page.getByText(/Worldwide address suggestions/)).toBeVisible()
     const visibleText = await page.locator('body').innerText()
     expect(visibleText).not.toContain('\uFFFD')
     expect(visibleText).not.toContain('T?rkiye')

@@ -1,73 +1,46 @@
 import { expect, test } from '@playwright/test'
 
-const verifiedLinks = (page: import('@playwright/test').Page) => page.locator('a[data-affiliate-status="verified"]')
+function futureDate(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
+}
 
-test('car rental search uses verified partner handoffs instead of fabricated vehicles or prices', async ({ page }) => {
-  await page.goto('/results?type=cars&from=Heathrow%20Airport%2C%20London&to=Central%20London&out=2026-12-10&back=2026-12-14&pickupTime=09%3A30&dropTime=11%3A00&driverAge=35')
-  await expect(page.getByRole('heading', { name: 'Car rentals in Heathrow Airport, London' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Continue with a verified booking partner' })).toBeVisible()
-  const links = verifiedLinks(page)
-  await expect(links).toHaveCount(2)
-  const redirects = await links.evaluateAll(nodes => nodes.map(node => {
-    const anchor = node as HTMLAnchorElement
-    const url = new URL(anchor.href)
-    return { id: anchor.dataset.affiliatePartner, endpoint: url.pathname, fallback: anchor.dataset.affiliateFallback }
-  }))
-  expect(redirects).toEqual(expect.arrayContaining([
-    { id: 'autoeurope', endpoint: '/api/affiliates/link', fallback: 'https://autoeurope.tpx.lv/1NuZscel' },
-    { id: 'qeeq', endpoint: '/api/affiliates/link', fallback: 'https://qeeq.tpx.lv/n9oGqafJ' },
-  ]))
-  await expect(page.getByText(/Trexifly does not operate vehicles, tours or transfer services/i)).toBeVisible()
-  await expect(page.locator('main article')).toHaveCount(0)
-})
-
-test('airport transfers use verified GetTransfer/Intui/Kiwitaxi handoffs instead of generated vehicles or fares', async ({ page }) => {
-  await page.goto('/results?type=transfers&service=airport-transfer&from=Dubai%20International%20Airport&to=Dubai%20Marina&out=2026-12-10&back=2026-12-12&pickupTime=08%3A15&passengers=3&luggage=4')
-  await expect(page.getByRole('heading', { name: 'Airport transfers' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Continue with a verified booking partner' })).toBeVisible()
-  const links = verifiedLinks(page)
-  await expect(links).toHaveCount(3)
-  const redirects = await links.evaluateAll(nodes => nodes.map(node => {
-    const anchor = node as HTMLAnchorElement
-    const url = new URL(anchor.href)
-    return { id: anchor.dataset.affiliatePartner, endpoint: url.pathname, fallback: anchor.dataset.affiliateFallback }
-  }))
-  expect(redirects).toEqual(expect.arrayContaining([
-    { id: 'gettransfer', endpoint: '/api/affiliates/link', fallback: 'https://gettransfer.tpx.lv/yYXGNhMm' },
-    { id: 'intui', endpoint: '/api/affiliates/link', fallback: 'https://intui.tpx.lv/6QOOPhJd' },
-    { id: 'kiwitaxi', endpoint: '/api/affiliates/link', fallback: 'https://kiwitaxi.tpx.lv/wN8KUFkg' },
-  ]))
-  await expect(page.locator('a[data-affiliate-partner="kiwitaxi"]')).toHaveCount(1)
-  await expect(page.locator('main article')).toHaveCount(0)
-})
-
-test('activities destinations use the verified Tiqets handoff without fabricated attractions or prices', async ({ page }) => {
-  const hubs = [
-    'Dubai, United Arab Emirates',
-    'Makkah, Saudi Arabia',
-    'Madinah, Saudi Arabia',
-    'London, United Kingdom',
-    'Paris, France',
-    'Rome, Italy',
-    'New York, United States',
-    'Toronto, Canada',
-    'Sydney, Australia',
-    'Auckland, New Zealand',
-    'Nadi, Fiji',
-    'Hunza Valley, Pakistan',
-  ]
-  for (const destination of hubs) {
-    await page.goto('/results?type=tours&to=' + encodeURIComponent(destination) + '&out=2026-12-10', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByRole('heading', { name: 'Activities in ' + destination })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Continue with a verified booking partner' })).toBeVisible()
-    const links = verifiedLinks(page)
-    await expect(links).toHaveCount(1)
-    const redirect = await links.first().evaluate(node => {
-      const anchor = node as HTMLAnchorElement
-      const url = new URL(anchor.href)
-      return { id: anchor.dataset.affiliatePartner, endpoint: url.pathname, fallback: anchor.dataset.affiliateFallback }
-    })
-    expect(redirect).toEqual({ id: 'tiqets', endpoint: '/api/affiliates/link', fallback: 'https://tiqets.tpx.lv/sSYehXWU' })
-    await expect(page.locator('main article')).toHaveCount(0)
+test('Current navigation offers Stays, Flights, Airport Transfers, Umrah & Hajj and Northern Areas Tours only', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Travel categories' })
+  for (const label of ['Stays', 'Flights', 'Airport Transfers', 'Umrah & Hajj', 'Northern Areas Tours']) {
+    await expect(nav.getByRole('link', { name: label })).toBeVisible()
   }
+  await expect(nav.getByRole('link', { name: /Car rentals|Activities/ })).toHaveCount(0)
+})
+
+test('Airport transfers use all configured verified GetTransfer, Intui and Kiwitaxi handoffs', async ({ page }) => {
+  await page.goto('/results?type=transfers&service=airport-transfer&from=Dubai%20International%20Airport&to=Dubai%20Marina&out=' + futureDate(10) + '&back=' + futureDate(12) + '&pickupTime=08%3A15&passengers=3&luggage=4')
+  await expect(page.getByRole('heading', { name: 'Airport transfers' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Your Trip Search Summary' })).toContainText('Dubai International Airport')
+  await expect(page.getByRole('region', { name: 'Your Trip Search Summary' })).toContainText('Dubai Marina')
+  for (const id of ['gettransfer', 'intui', 'kiwitaxi']) {
+    const link = page.locator('a[data-affiliate-partner="' + id + '"]').first()
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('data-affiliate-status', 'verified')
+    const url = new URL(await link.getAttribute('href') ?? '', page.url())
+    expect(url.pathname).toBe('/api/affiliates/link')
+    expect(url.searchParams.get('id')).toBe(id)
+    expect(url.searchParams.get('from')).toBe('Dubai International Airport')
+    expect(url.searchParams.get('to')).toBe('Dubai Marina')
+  }
+  await expect(page.getByText(/confirm the final itinerary with the provider/i).first()).toBeVisible()
+  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+})
+
+test('Removed car rental and activities result pages never fabricate provider offers', async ({ page }) => {
+  await page.goto('/results?type=cars&from=Heathrow&to=London&out=' + futureDate(10) + '&back=' + futureDate(14))
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.locator('a[data-affiliate-partner="autoeurope"], a[data-affiliate-partner="qeeq"]')).toHaveCount(0)
+  await page.goto('/results?type=tours&to=Paris&out=' + futureDate(10))
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('a[data-affiliate-partner="tiqets"]')).toHaveCount(0)
 })

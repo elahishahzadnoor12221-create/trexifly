@@ -1,54 +1,38 @@
 import { test, expect } from '@playwright/test'
 
-function isoDate(offsetDays: number, from = new Date()) {
-  const date = new Date(from)
+function futureDate(offsetDays: number) {
+  const date = new Date()
   date.setDate(date.getDate() + offsetDays)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
 }
 
-async function blockGeocoding(page: import('@playwright/test').Page) {
-  await page.route(/^https:\/\/.*/, route => route.abort())
-}
-
-test('Car search blocks past pick-up dates', async ({ page }) => {
-  await blockGeocoding(page)
-  await page.goto('/?tab=cars', { waitUntil: 'domcontentloaded' })
-  const pickup = page.locator('[data-search-field="Pick-up date"] input')
-  await pickup.fill('2020-01-01')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  expect(await pickup.evaluate(element => (element as HTMLInputElement).validity.rangeUnderflow)).toBe(true)
-  await expect(page).not.toHaveURL(/\/results\?type=cars/)
-})
-
-test('Car search requires drop-off after pick-up, including same-day time order', async ({ page }) => {
-  await blockGeocoding(page)
-  await page.goto('/?tab=cars', { waitUntil: 'domcontentloaded' })
-  const date = isoDate(5)
-  await page.locator('[data-search-field="Pick-up date"] input').fill(date)
-  await page.locator('[data-search-field="Drop-off date"] input').fill(date)
-  await page.locator('[data-search-field="Time"] input').first().fill('10:00')
-  await page.locator('[data-search-field="Time"] input').nth(1).fill('10:00')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('drop-off time must be later')
-  await expect(page).not.toHaveURL(/\/results\?type=cars/)
-})
-
-test('Car partner handoffs remain tracked and disclose manual re-entry where provider URL parameters are unsupported', async ({ page }) => {
-  await page.goto('/results?type=cars&from=Dubai%20International%20Airport&to=Abu%20Dhabi&out=2026-12-10&back=2026-12-12&pickupTime=10%3A00&dropTime=12%3A00&driverAge=35')
-  await expect(page.getByRole('heading', { name: 'Continue with a verified booking partner' })).toBeVisible()
-  for (const id of ['autoeurope', 'qeeq']) {
-    const link = page.locator(`a[data-affiliate-partner="${id}"]`)
-    const url = new URL(await link.getAttribute('href') ?? '', page.url())
-    expect(url.pathname).toBe('/api/affiliates/link')
-    expect(url.searchParams.get('id')).toBe(id)
-    expect(url.searchParams.has('driverAge')).toBe(false)
+test('Homepage exposes the three native search controls and all five top-level travel categories', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('tablist', { name: 'Travel search type' })).toHaveCount(0)
+  const navigation = page.getByRole('navigation', { name: 'Travel categories' })
+  for (const name of ['Stays', 'Flights', 'Airport Transfers', 'Umrah & Hajj', 'Northern Areas Tours']) {
+    await expect(navigation.getByRole('link', { name })).toBeVisible()
   }
-  await expect(page.getByText(/Car dates, driver age.*may need to be entered again/i)).toBeVisible()
+  await expect(navigation.getByRole('link', { name: /Car|Activity/ })).toHaveCount(0)
 })
 
-test('Transfer route is carried to Kiwitaxi and unverified flight-tracking or guaranteed-price claims are absent', async ({ page }) => {
-  await page.goto('/results?type=transfers&service=airport-transfer&from=Dubai%20International%20Airport&to=Downtown%20Dubai&out=2026-12-10&back=2026-12-10&pickupTime=10%3A00&passengers=2&luggage=2')
-  const link = page.locator('a[data-affiliate-partner="kiwitaxi"]')
+test('Removed car-rental and activities tabs safely resolve to the current Stays homepage instead of legacy results', async ({ page }) => {
+  await page.goto('/?tab=cars')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Car rentals/ })).toHaveCount(0)
+  await page.goto('/?tab=tours')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Activities|Tours/ })).toHaveCount(0)
+  await page.goto('/results?type=cars&from=Heathrow&to=London&out=' + futureDate(10) + '&back=' + futureDate(14))
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+})
+
+test('Airport transfer route is carried to the Kiwitaxi handoff and unsupported flight-tracking or guaranteed-price claims stay absent', async ({ page }) => {
+  const date = futureDate(10)
+  await page.goto('/results?type=transfers&service=airport-transfer&from=Dubai%20International%20Airport&to=Downtown%20Dubai&out=' + date + '&back=' + date + '&pickupTime=10%3A00&passengers=2&luggage=2')
+  const link = page.locator('a[data-affiliate-partner="kiwitaxi"]').first()
+  await expect(link).toBeVisible()
   const url = new URL(await link.getAttribute('href') ?? '', page.url())
   expect(url.pathname).toBe('/api/affiliates/link')
   expect(url.searchParams.get('id')).toBe('kiwitaxi')
@@ -58,15 +42,25 @@ test('Transfer route is carried to Kiwitaxi and unverified flight-tracking or gu
   expect(text).not.toContain('flight tracking')
   expect(text).not.toContain('we monitor your flight')
   expect(text).not.toContain('guaranteed live price')
-  expect(text).toContain('airport transfer partners display their own options')
+  expect(text).toContain('continue to partner websites to review their own current options')
 })
 
-test('Tiqets activity handoff uses the safe tracked fallback when destination deep-link parameters are not verified', async ({ page }) => {
-  await page.goto('/results?type=tours&to=Paris%2C%20France&out=2026-12-10&back=2026-12-10')
-  const link = page.locator('a[data-affiliate-partner="tiqets"]')
-  const url = new URL(await link.getAttribute('href') ?? '', page.url())
-  expect(url.pathname).toBe('/api/affiliates/link')
-  expect(url.searchParams.get('id')).toBe('tiqets')
-  expect(url.searchParams.has('to')).toBe(false)
-  await expect(page.getByText(/activity dates.*may need to be entered again/i)).toBeVisible()
+test('Airport transfer handoffs expose Kiwitaxi, GetTransfer and Intui with verified tracked links', async ({ page }) => {
+  await page.goto('/results?type=transfers&service=airport-transfer&from=DXB&to=Dubai%20Marina&out=' + futureDate(10))
+  for (const id of ['kiwitaxi', 'gettransfer', 'intui']) {
+    const link = page.locator('a[data-affiliate-partner="' + id + '"]').first()
+    await expect(link).toBeVisible()
+    const url = new URL(await link.getAttribute('href') ?? '', page.url())
+    expect(url.pathname).toBe('/api/affiliates/link')
+    expect(url.searchParams.get('id')).toBe(id)
+  }
+  await expect(page.locator('main article')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+})
+
+test('Legacy activity result URLs do not display unsupported Tiqets inventory or activity cards', async ({ page }) => {
+  await page.goto('/results?type=tours&to=Paris%2C%20France&out=' + futureDate(10))
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { name: 'Find your next stay' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Tiqets|Check Availability/ })).toHaveCount(0)
 })
