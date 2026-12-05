@@ -326,6 +326,21 @@ export function Footer() {
         </div>}
       </div>
 
+      <div className="border-t border-gray-100 px-4 py-5">
+        <details className="mx-auto max-w-5xl text-xs text-gray-500">
+          <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[#F97316]">Image credits &amp; licences</summary>
+          <div className="mx-auto mt-3 max-w-4xl space-y-2 leading-relaxed">
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Kaaba,_Masjid_Al_Haram,_Mecca.jpg" target="_blank" rel="noopener noreferrer">Kaaba / Masjid al-Haram</a> - Photo by Shahin Olakara, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. Image file unmodified.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Makkah_Clock_tower.jpg" target="_blank" rel="noopener noreferrer">Makkah Clock Tower</a> - Photo by Shahidkarhi, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Attabad-Lake,_Pakistan.jpg" target="_blank" rel="noopener noreferrer">Attabad Lake</a> - Photo by Faiz.ali.6215, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Image file unmodified.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:The_Land_of_Giants,_Deosai.jpg" target="_blank" rel="noopener noreferrer">Deosai - The Land of Giants</a> - Photo by Qammer Wazir, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Image file unmodified.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Shangrila_Resorts.jpg" target="_blank" rel="noopener noreferrer">Shangrila / Lower Kachura Lake</a> - Photo by Zaeem Siddiq, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Image file unmodified.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:River_Swat_-_Swat_Valley_Pakistan.jpg" target="_blank" rel="noopener noreferrer">Swat Valley / Swat River</a> - Photo by Designer429, via Wikimedia Commons; <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Image file unmodified.</p>
+            <p>Other destination, accommodation-category and activity photographs are sourced from <a className="font-semibold underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash</a> under the Unsplash License, which permits commercial use without mandatory photographer attribution (subject to its restrictions).</p>
+          </div>
+        </details>
+      </div>
+
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
         <p>© {new Date().getFullYear()} Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>

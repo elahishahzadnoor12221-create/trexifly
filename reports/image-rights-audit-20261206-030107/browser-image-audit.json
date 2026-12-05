@@ -1,0 +1,47 @@
+{
+  "pages": [
+    {
+      "name": "home",
+      "status": 200,
+      "creditsVisible": true,
+      "creditLinks": 13,
+      "images": 10,
+      "loaded": 10,
+      "broken": []
+    },
+    {
+      "name": "umrah",
+      "status": 200,
+      "creditsVisible": true,
+      "creditLinks": 13,
+      "images": 16,
+      "loaded": 16,
+      "broken": []
+    },
+    {
+      "name": "pakistan-tours",
+      "status": 200,
+      "creditsVisible": true,
+      "creditLinks": 13,
+      "images": 16,
+      "loaded": 16,
+      "broken": []
+    },
+    {
+      "name": "stays",
+      "status": 200,
+      "creditsVisible": true,
+      "creditLinks": 13,
+      "images": 11,
+      "loaded": 11,
+      "broken": []
+    }
+  ],
+  "mobile": {
+    "summary": "Image credits & licences",
+    "opens": true
+  },
+  "total": 53,
+  "loaded": 53,
+  "broken": []
+}
