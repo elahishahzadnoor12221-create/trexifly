@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const INTERESTS=['Flights','Hotels','Umrah & Hajj','Car Rentals','Northern Pakistan Tours','B2B Portal Access']
+const INTERESTS=['Flights','Hotels','Umrah & Hajj','Umrah & Hajj','Northern Pakistan Tours','B2B Portal Access']
 export function AlertSubscriptionCard(){
  const [type,setType]=useState<'client'|'agent'>('client'),[name,setName]=useState(''),[agency,setAgency]=useState(''),[whatsapp,setWhatsapp]=useState(''),[email,setEmail]=useState(''),[city,setCity]=useState(''),[language,setLanguage]=useState(()=>{const l=navigator.language.toLowerCase();return l.startsWith('ur')?'ur':l.startsWith('ar')?'ar':'en'}),[interests,setInterests]=useState<string[]>([]),[emailConsent,setEmailConsent]=useState(false),[whatsappConsent,setWhatsappConsent]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[unsubscribeUrl,setUnsubscribeUrl]=useState('')
  const toggle=(v:string)=>setInterests(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])

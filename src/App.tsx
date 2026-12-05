@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router'
 
 import { Footer, Header, MobileTabBar } from './components/Chrome'
 import { PrefsProvider } from './lib/prefs'
@@ -13,6 +13,7 @@ import { TravelAssistant } from './components/TravelAssistant'
 import { AdminAlertsPage } from './pages/AdminAlertsPage'
 import { AdminAffiliatePage } from './pages/AdminAffiliatePage'
 import { StaysGuideArticle, StaysGuideIndex } from './pages/StaysGuides'
+import { UmrahPage, PakistanToursPage } from './pages/PakistanOfferings'
 
 const seoPages: LandingConfig[] = [
   {
@@ -63,18 +64,6 @@ const seoPages: LandingConfig[] = [
       { question: 'Do hotel rates include taxes?', answer: 'Tax and fee treatment varies by property and booking provider. Review the final price breakdown before confirming.' },
     ],
   },
-  {
-    path: '/tours/northern-areas-pakistan', title: 'Northern Areas Pakistan Tours | Hunza & Skardu Trips | Trexifly',
-    description: 'Explore tours in northern Pakistan, including Hunza Valley and Skardu. Compare trip styles, durations and booking options.',
-    eyebrow: 'Pakistan tours & experiences', heading: 'Tours in Northern Areas of Pakistan',
-    intro: 'Plan a northern Pakistan journey through Hunza, Skardu, the Karakoram landscapes and nearby valleys. Explore trip durations and group, family or private travel options.',
-    search: { type: 'tours', to: 'Hunza Valley' },
-    faqs: [
-      { question: 'Which destinations are popular in northern Pakistan?', answer: 'Hunza Valley, Skardu, Khunjerab Pass, Attabad Lake and the Shangrila area are among the well-known destinations.' },
-      { question: 'How many days are needed for a northern areas tour?', answer: 'Trip length depends on route, road conditions, weather and activities. Allow flexibility for mountain travel and local conditions.' },
-      { question: 'Are tours available as private or family trips?', answer: 'Tour formats vary by operator. Check the itinerary, inclusions, group size and cancellation terms with the provider.' },
-    ],
-  },
 ]
 
 function ScrollManager() {
@@ -87,6 +76,11 @@ function ScrollManager() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname, hash])
   return null
+}
+
+function ResultsRoute() {
+  const [params] = useSearchParams()
+  return params.get('type') === 'cars' || params.get('type') === 'tours' ? <Navigate to="/" replace /> : <Results />
 }
 
 function NotFound() {
@@ -107,7 +101,10 @@ export function App() {
       <Route index element={<Home />} />
       <Route path="admin/alerts" element={<AdminAlertsPage />} />
       <Route path="admin/affiliates" element={<AdminAffiliatePage />} />
-      <Route path="results" element={<Results />} />
+      <Route path="results" element={<ResultsRoute />} />
+      <Route path="umrah" element={<UmrahPage />} />
+      <Route path="pakistan-tours" element={<PakistanToursPage />} />
+      <Route path="tours/northern-areas-pakistan" element={<Navigate to="/pakistan-tours" replace />} />
       <Route path="my-trips" element={<MyTrips />} />
       <Route path="about" element={<LegalPage page="about" />} />
       <Route path="contact" element={<LegalPage page="contact" />} />

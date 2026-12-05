@@ -6,18 +6,14 @@ import { PromoDeals } from '../components/PromoDeals'
 import { AlertSubscriptionCard } from '../components/AlertSubscriptionCard'
 import { WorldGlobe } from '../components/WorldGlobe'
 import { Icon } from '../components/Icons'
-import { buildAffiliateUrl, getAffiliatePartners } from '../lib/affiliates'
-import { recordPartnerCheckout } from '../lib/trips'
-import { HOME_SHOWCASE_CARS, getInventoryVehicleVisual } from '../data/vehicleInventory'
+import { getInventoryVehicleVisual } from '../data/vehicleInventory'
+import { PakistanOfferingsHome } from './PakistanOfferings'
 // @ts-ignore — provider configuration is intentionally kept as plain JavaScript for easy editing.
 import { TRAVEL_PROVIDERS } from '../config/travelProviders.js'
 
-const CAR_DESTINATIONS=['Dubai','London','New York','Istanbul','Riyadh','Lahore','Auckland','Toronto']
 export function Home() {
   const navigate=useNavigate()
   const [confidenceOpen,setConfidenceOpen]=useState(false)
-  const [carDestination,setCarDestination]=useState('Dubai')
-  const trackCarCheckout=(partnerIndex:number)=>{const partner=getAffiliatePartners('cars')[partnerIndex%2];if(partner)recordPartnerCheckout({title:'Car rental in '+carDestination,category:'cars',origin:carDestination,destination:carDestination,departureDate:'',returnDate:'',partner:partner.name,partnerUrl:partner.url})}
   const openWorldwide=()=>{window.dispatchEvent(new CustomEvent('trexifly:open-worldwide'));document.getElementById('destinations')?.scrollIntoView({behavior:'smooth',block:'start'})}
   return <div className="home-page">
     <section className="trexifly-home-hero relative isolate overflow-visible pb-6 pt-5 sm:pb-6 sm:pt-7">
@@ -25,7 +21,7 @@ export function Home() {
         <div className="absolute -left-24 top-0 h-full w-48 rounded-full bg-white/90 blur-3xl" />
       </div>
       <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,.7fr)]">
-        <div className="min-w-0 max-w-4xl"><div className="mb-6 max-w-3xl text-white"><p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300"><span className="size-2 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"/> Global travel metasearch</p><h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Where to next, Explorer? <span className="text-amber-400">Go further.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Compare flights, stays, car rentals, tours and airport transfers — all in one place.</p></div><SearchWidget/></div>
+        <div className="min-w-0 max-w-4xl"><div className="mb-6 max-w-3xl text-white"><p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300"><span className="size-2 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"/> Global travel metasearch</p><h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Where to next, Explorer? <span className="text-amber-400">Go further.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Compare flights and stays, arrange airport transfers, explore Umrah & Hajj packages and discover Pakistan northern areas — all in one place.</p></div><SearchWidget/></div>
         <div className="relative hidden min-h-[430px] items-center justify-center lg:flex" aria-label="3D globe and airplane travel illustration">
           <WorldGlobe />
         </div>
@@ -37,17 +33,7 @@ export function Home() {
       <button type="button" onClick={()=>setConfidenceOpen(true)} className="group flex w-full items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FF5500] text-white shadow-md shadow-orange-200"><Icon name="shieldCheck" className="size-6" strokeWidth={2}/></span><span><span className="block text-sm font-bold text-[#172B4D]">Travel with confidence</span><span className="mt-1 block text-xs leading-5 text-slate-600">Check final prices and booking terms with providers.</span></span><Icon name="arrowRight" className="ml-auto size-4 text-[#FF5500]"/></button>
     </div></section>
     <Destinations/>
-    <section className="trexifly-car-discovery bg-[#FFF8F3] py-12">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">QEEQ-style car discovery</p><h2 className="trexifly-car-heading mt-2 text-2xl font-extrabold text-[#172B4D] sm:text-3xl">Top Car Rental Destinations</h2><p className="trexifly-car-copy mt-2 text-sm text-slate-600">Explore illustrative vehicle examples by destination, then compare partner offers.</p></div><a href={buildAffiliateUrl('cars',0)} onClick={()=>trackCarCheckout(0)} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="rounded-xl bg-[#FF5500] px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#E64A00]">Compare all car rentals →</a></div>
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">{CAR_DESTINATIONS.map(city=><button key={city} type="button" onClick={()=>setCarDestination(city)} aria-pressed={carDestination===city} className={'trexifly-car-destination shrink-0 rounded-full px-4 py-2.5 text-xs font-bold transition '+(carDestination===city?'bg-[#172B4D] text-white shadow':'border border-orange-200 bg-white text-slate-700 hover:border-[#FF5500]')}>{city}</button>)}</div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {HOME_SHOWCASE_CARS.map((car,index)=><article key={car.name} className="trexifly-car-card overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div className="trexifly-car-image relative flex h-44 items-center justify-center bg-gradient-to-br from-white to-slate-100 p-3"><img src={getInventoryVehicleVisual(car.name,car.category).src} alt={car.name+' rental car'} loading="lazy" className="h-full w-full object-contain"/><span className="trexifly-car-supplier absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#172B4D]">{car.supplier}</span><span className="trexifly-car-sample absolute right-3 top-3 rounded-full bg-[#172B4D]/90 px-2.5 py-1 text-[10px] font-bold text-white">Example</span></div><div className="p-4"><h3 className="trexifly-car-title font-extrabold text-[#172B4D]">{car.name}</h3><p className="trexifly-car-muted mt-1 text-xs text-slate-500">{car.category} → {carDestination}</p><div className="mt-4 flex items-end justify-between gap-2"><div><p className="text-[10px] text-slate-500">From</p><p className="text-xl font-black text-[#FF5500]">From US$ {car.price}/day</p></div><a href={buildAffiliateUrl('cars',index%2)} onClick={()=>trackCarCheckout(index%2)} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="rounded-lg border border-orange-200 px-3 py-2 text-[11px] font-bold text-[#D94700] hover:bg-orange-50">Check rates →</a></div><p className="trexifly-car-muted mt-3 text-[10px] text-slate-500">Illustrative partner rates • verify live availability</p></div></article>)}
-          <a href={buildAffiliateUrl('cars',1)} onClick={()=>trackCarCheckout(1)} data-affiliate-status="verified" target="_blank" rel="noopener noreferrer sponsored" className="trexifly-car-more-card flex min-h-[290px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#FF9A65] bg-white p-6 text-center transition hover:border-[#FF5500] hover:bg-orange-50"><span className="grid size-14 place-items-center rounded-2xl bg-orange-100 text-[#FF5500]"><Icon name="car" className="size-7"/></span><h3 className="trexifly-car-title mt-4 text-lg font-extrabold text-[#172B4D]">Compare All Cars</h3><p className="trexifly-car-copy mt-2 text-xs leading-5 text-slate-600">View more vehicle classes and partner offers in {carDestination}.</p><span className="mt-5 rounded-xl bg-[#FF5500] px-4 py-3 text-xs font-bold text-white">View more cars →</span><span className="mt-3 text-[10px] text-slate-500">QEEQ • AutoEurope</span></a>
-        </div>
-        <div role="note" className="mt-4 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3 text-xs font-semibold leading-5 text-amber-950 shadow-sm"><p className="font-extrabold uppercase tracking-wide">Important price disclaimer</p><p className="mt-1">Every vehicle image, model, supplier label and “From US$ …/day” amount on this page is illustrative only. These are not live quotes, partner-confirmed offers, or guaranteed prices or availability. Actual vehicle, rate, taxes, deposit, insurance, age restrictions and rental terms are confirmed by AutoEurope, QEEQ or the selected provider after you continue.</p></div>
-      </div>
-    </section>
+    <PakistanOfferingsHome />
     <PromoDeals />
     <AlertSubscriptionCard />
 {TRAVEL_PROVIDERS.demoOffers.length > 0 && (
@@ -70,7 +56,7 @@ export function Home() {
     <section className="bg-white py-12"><div className="mx-auto max-w-[1280px] px-4 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Plan with confidence</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-bold text-[#172B4D]">Popular Travel Guides &amp; Route Insights</h2><p className="mt-2 text-sm text-slate-600">Practical advice for routes, seasons, car hire and airport pickups.</p></div><Link to="/guides" className="text-sm font-bold text-[#FF5500]">All travel guides →</Link></div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['/guides#hunza-skardu-guide','Hunza & Skardu Valley Travel Planning & Best Season Guide'],['/guides#cheap-flights-pakistan-dubai-jeddah-london','How to Find Cheap Flights from Pakistan to Dubai, Jeddah & London'],['/guides#europe-uae-car-rental-guide','Europe & UAE Car Rental Guide: Comparing AutoEurope & QEEQ'],['/guides#airport-transfers-istanbul-dubai-saudi','Hassle-Free Airport Transfers in Istanbul, Dubai & Saudi Arabia']].map(([href,title])=><Link key={href} to={href} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm hover:border-[#FF5500] hover:shadow-lg"><h3 className="font-bold leading-6 text-[#172B4D]">{title}</h3><span className="mt-4 inline-block text-xs font-bold text-[#FF5500]">Read guide →</span></Link>)}</div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['/guides#hunza-skardu-guide','Hunza & Skardu Valley Travel Planning & Best Season Guide'],['/guides#cheap-flights-pakistan-dubai-jeddah-london','How to Find Cheap Flights from Pakistan to Dubai, Jeddah & London'],['/umrah','Umrah & Hajj Packages: Economy, Family & VIP Options'],['/guides#airport-transfers-istanbul-dubai-saudi','Hassle-Free Airport Transfers in Istanbul, Dubai & Saudi Arabia']].map(([href,title])=><Link key={href} to={href} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm hover:border-[#FF5500] hover:shadow-lg"><h3 className="font-bold leading-6 text-[#172B4D]">{title}</h3><span className="mt-4 inline-block text-xs font-bold text-[#FF5500]">Read guide →</span></Link>)}</div>
     </div></section>    <section className="bg-[#FFF7F2] py-12">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Explore Pakistan and beyond</p>
@@ -81,7 +67,7 @@ export function Home() {
             ['/flights/islamabad-to-london','Flights from Islamabad to London','Explore direct and connecting journeys.'],
             ['/hotels/hunza-valley','Hotels in Hunza Valley','Find a stay for your mountain escape.'],
             ['/hotels/skardu','Hotels in Skardu','Explore accommodation around Skardu.'],
-            ['/tours/northern-areas-pakistan','Northern Areas Pakistan tours','Plan a trip through Hunza and Skardu.'],
+            ['/pakistan-tours','Pakistan Northern Areas Tours','Plan a trip through Hunza, Skardu and Swat.'],
           ].map(([href,title,desc])=><Link key={href} to={href} className="group rounded-xl border border-orange-100 bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#FF5500] hover:shadow-lg hover:shadow-orange-100"><h3 className="font-bold text-[#172B4D] group-hover:text-[#FF5500]">{title}</h3><p className="mt-2 text-sm text-slate-600">{desc}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#FF5500]">Explore <Icon name="arrowRight" className="size-4"/></span></Link>)}
         </div>
       </div>

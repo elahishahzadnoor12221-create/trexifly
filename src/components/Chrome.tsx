@@ -10,8 +10,8 @@ type NavItem = { key: string; to: string; icon: IconName; short: string }
 const NAV: NavItem[] = [
   { key: 'hotels', to: '/?tab=hotels#search-widget', icon: 'bed', short: 'Stays' },
   { key: 'flights', to: '/?tab=flights#search-widget', icon: 'plane', short: 'Flights' },
-  { key: 'cars', to: '/?tab=cars#search-widget', icon: 'car', short: 'Car Rental' },
-  { key: 'tours', to: '/?tab=tours#search-widget', icon: 'compass', short: 'Activities' },
+  { key: 'umrah', to: '/umrah', icon: 'compass', short: 'Umrah & Hajj' },
+  { key: 'northern', to: '/pakistan-tours', icon: 'mapPin', short: 'Northern Areas Tours' },
   { key: 'transfers', to: '/?tab=transfers#search-widget', icon: 'car', short: 'Airport Transfers' },
 ]
 
@@ -226,7 +226,7 @@ export function Header() {
   useEffect(() => { const openAccount = () => setAuthMode('signin'); window.addEventListener('trexifly:open-account', openAccount); return () => window.removeEventListener('trexifly:open-account', openAccount) }, [])
   const { theme, setTheme } = usePrefs()
   const activeTab = params.get('tab') ?? (params.get('service') === 'airport-transfer' ? 'transfers' : params.get('type') === 'hotels' ? 'hotels' : params.get('type') === 'cars' ? 'cars' : params.get('type') === 'tours' ? 'tours' : 'hotels')
-  const isActive = (key: string) => pathname === '/' ? activeTab === key : (params.get('type') === key || (key === 'transfers' && params.get('service') === 'airport-transfer'))
+  const isActive = (key: string) => key === 'umrah' ? pathname === '/umrah' : key === 'northern' ? pathname === '/pakistan-tours' : pathname === '/' ? activeTab === key : (params.get('type') === key || (key === 'transfers' && params.get('service') === 'airport-transfer'))
   return (
     <header className="site-header relative z-50 border-b border-slate-200 bg-[#FFFFFF] text-slate-900">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 2xl:max-w-[1600px]">
@@ -277,7 +277,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-gray-600">
-            Compare flight fare estimates and explore partner options for stays, car rentals, tours and airport transfers.
+            Compare flights and stays, arrange airport transfers, and explore Umrah & Hajj packages and Pakistan northern areas tours.
           </p>
 
         </div>
@@ -288,8 +288,8 @@ export function Footer() {
             <li><Link to="/" className="transition hover:text-[#FF5500]">Home</Link></li>
             <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[#FF5500]">Stays</Link></li>
             <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[#FF5500]">Flights</Link></li>
-            <li><Link to="/?tab=cars#search-widget" className="transition hover:text-[#FF5500]">Car Rental</Link></li>
-            <li><Link to="/?tab=tours#search-widget" className="transition hover:text-[#FF5500]">Activities</Link></li>
+            <li><Link to="/umrah" className="transition hover:text-[#FF5500]">Umrah & Hajj Packages</Link></li>
+            <li><Link to="/pakistan-tours" className="transition hover:text-[#FF5500]">Pakistan Northern Areas Tours</Link></li>
             <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[#FF5500]">Airport Transfers</Link></li>
             <li><Link to="/my-trips" className="transition hover:text-[#FF5500]">My Trips / Booking Tracker</Link></li>
             <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[#FF5500]">Account</button></li>

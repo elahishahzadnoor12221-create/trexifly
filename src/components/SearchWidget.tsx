@@ -10,8 +10,6 @@ type Tab = 'hotels' | 'flights' | 'cars' | 'tours' | 'transfers'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'hotels', label: 'Stays', icon: 'bed' },
   { id: 'flights', label: 'Flights', icon: 'plane' },
-  { id: 'cars', label: 'Car Rental', icon: 'car' },
-  { id: 'tours', label: 'Activities', icon: 'compass' },
   { id: 'transfers', label: 'Airport Transfers', icon: 'car' },
 ]
 const AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`)
@@ -306,12 +304,14 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
 
   const tabNav = <div role="tablist" aria-label="Travel search type" className="flex flex-wrap gap-2">
     {TABS.map(item => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => { setGuestOpen(false); setTab(item.id); if (!compact) { const next = new URLSearchParams(params); next.set('tab', item.id); setParams(next, { replace: true }) } }} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition ${compact ? (tab === item.id ? 'border-[#FF5500] bg-orange-50 text-[#FF5500] shadow-sm' : 'border-orange-100 bg-white text-slate-700 hover:border-[#FF5500] hover:bg-orange-50') : (tab === item.id ? 'border-[#FF5500] bg-[#FF5500] text-white shadow-[0_8px_20px_rgba(255,85,0,.28)]' : 'border-orange-100 bg-white text-slate-800 shadow-[0_5px_16px_rgba(15,23,42,.08)] hover:border-[#FF5500] hover:bg-orange-50')}`}><Icon name={item.icon} className={`size-4 ${compact ? (tab === item.id ? 'text-[#FF5500]' : 'text-[#D97706]') : (tab === item.id ? 'text-white' : 'text-[#FF5500]')}`} />{item.label}</button>)}
+    <button type="button" onClick={() => navigate('/umrah')} className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-[#FF5500] hover:bg-orange-50"><Icon name="compass" className="size-4 text-[#FF5500]"/>Umrah & Hajj</button>
+    <button type="button" onClick={() => navigate('/pakistan-tours')} className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-[#FF5500] hover:bg-orange-50"><Icon name="mapPin" className="size-4 text-[#FF5500]"/>Northern Areas Tours</button>
   </div>
 
   return <section id="search-widget" className={compact ? 'w-full' : 'w-full'}>
     {!compact && <div className="mb-5 text-[#111111]"><h1 className="max-w-3xl text-3xl font-extrabold uppercase leading-tight tracking-tight text-[#111111] sm:text-4xl lg:text-[2.8rem]">{tab === 'flights' ? <>Search <span className="text-[#FF5500] underline decoration-orange-300 decoration-2 underline-offset-4">hundreds of flight sites</span> at once.</> : tab === 'hotels' ? <>Find your <span className="text-[#FF5500]">next stay</span></> : tab === 'cars' ? <>Car rentals for <span className="text-[#FF5500]">any kind of trip</span></> : tab === 'tours' ? <>Attractions, activities, and <span className="text-[#FF5500]">experiences</span></> : <>Book your <span className="text-[#FF5500]">airport transfer</span></>}</h1><p className="mt-2 max-w-2xl text-sm font-medium text-slate-700 sm:text-base">{copy[1]}</p></div>}
 
-    {compact && !hideCategoryTabs && <div className="mb-3">{tabNav}</div>}
+    {!hideCategoryTabs && <div className="mb-3">{tabNav}</div>}
     <form onSubmit={submit} className={'rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-orange-50' + (highlight ? ' search-flash' : '')}>
       {flightValidationError && tab === 'flights' && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{flightValidationError}</p>}
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
