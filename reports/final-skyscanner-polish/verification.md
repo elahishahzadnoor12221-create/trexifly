@@ -94,5 +94,7 @@ Review the screenshots and report. **Stop here** until the exact phrase "Approve
 - The fallback URL includes Marker 806576 as requested. Travelpayouts' current help guidance says a destination deep link should be generated through its link-creation flow to attach the partner ID; the direct marker URL is the immediate resilience handoff, but final click attribution should still be confirmed in the Travelpayouts account/link tools. No API token or affiliate credentials were exposed.
 
 ### Deployment state
-- Local changes only. No commit, push, merge, or deployment.
-- Ready for user review and exact deployment approval. Production remains unchanged.
+- Commit `587927a` was fast-forward merged to `main` and pushed to `origin/main`.
+- Vercel Production deployment reported `Ready` for `trexifly-upload-1`.
+- Re-ran the 16-check Playwright fallback suite against `https://trexifly.com` with a simulated API HTTP 502: all 16/16 checks passed, including the exact Trip.com URL, Aviasales marker, and WhatsApp-hidden checks on Flights and `/results`.
+- Production URL: `https://trexifly.com`.
