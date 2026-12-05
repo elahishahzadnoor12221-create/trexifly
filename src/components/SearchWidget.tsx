@@ -208,7 +208,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   } as Record<Tab, string[]>)[tab], [tab])
 
   const guestSelector = (showRooms: boolean, showCabin: boolean) => (
-    <div ref={guestSelectorRef} data-search-field="Travellers" className={cell + ' trexifly-guest-selector relative z-[60] min-w-[175px] lg:min-w-[150px] lg:w-[160px] lg:flex-[0_0_160px]'}>
+    <div ref={guestSelectorRef} data-search-field="Travellers" className={cell + ' trexifly-guest-selector relative z-[60] min-w-[175px] lg:min-w-[210px] lg:w-[220px] lg:flex-[0_0_220px]'}>
       <span className={label}>Travellers{showRooms ? ' & rooms' : ''}</span>
       <button type="button" aria-expanded={guestOpen} aria-label="Choose passengers, child ages, rooms and cabin class" onClick={() => setGuestOpen(open => !open)} className="trexifly-guest-toggle relative w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-left text-sm font-semibold text-slate-800 hover:border-[#FF5500]">
         <span className="block min-w-0 truncate pr-6 text-gray-900 dark:text-white">{adults} {adults === 1 ? 'Adult' : 'Adults'}, {children} {children === 1 ? 'Child' : 'Children'}{showCabin ? ', ' + infants + (infants === 1 ? ' Infant' : ' Infants') : ''}{showRooms ? ' \u2022 ' + roomCount + (roomCount === 1 ? ' Room' : ' Rooms') : ''}{showCabin ? ' \u2022 ' + cabinClass : ''}</span>
@@ -321,11 +321,11 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     {!compact && <div className="mb-5 text-[#111111]"><h1 className="max-w-3xl text-3xl font-extrabold uppercase leading-tight tracking-tight text-[#111111] sm:text-4xl lg:text-[2.8rem]">{tab === 'flights' ? <>Search <span className="text-[#FF5500] underline decoration-orange-300 decoration-2 underline-offset-4">hundreds of flight sites</span> at once.</> : tab === 'hotels' ? <>Find your <span className="text-[#FF5500]">next stay</span></> : tab === 'cars' ? <>Car rentals for <span className="text-[#FF5500]">any kind of trip</span></> : tab === 'tours' ? <>Attractions, activities, and <span className="text-[#FF5500]">experiences</span></> : <>Book your <span className="text-[#FF5500]">airport transfer</span></>}</h1><p className="mt-2 max-w-2xl text-sm font-medium text-slate-700 sm:text-base">{copy[1]}</p></div>}
 
     {!hideCategoryTabs && <div className="mb-3">{tabNav}</div>}
-    <form onSubmit={submit} className={'min-h-[320px] [overflow-anchor:none] rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-orange-50' + (highlight ? ' search-flash' : '')}>
+    <form onSubmit={submit} className={'min-h-0 [overflow-anchor:none] rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-orange-50' + (highlight ? ' search-flash' : '')}>
       {flightValidationError && tab === 'flights' && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{flightValidationError}</p>}
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[#FF5500]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[#FF5500]"/>I'm traveling for work</Check></div>}
-      {tab === 'hotels' && <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
+      {tab === 'hotels' && <div className="trexifly-search-row trexifly-stays-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={setDestination} placeholder="Search worldwide cities and destinations" options={LOCATIONS} />
         <TextField title="Check-in" value={depart} onChange={setDepart} placeholder="Check-in" type="date" min={todayIsoDate()} />
         <TextField title="Check-out" value={back} onChange={setBack} placeholder="Check-out" type="date" min={nextIsoDate(depart)} />
@@ -333,7 +333,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <button className="m-1 rounded-xl bg-[#FF5500] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-orange-200 hover:bg-[#E64A00]">Search</button>
       </div>}
 
-      {tab === 'flights' && <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-stretch">
+      {tab === 'flights' && <div className="trexifly-search-row trexifly-flights-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <SelectField title="Trip type" value={trip} onChange={value => { setTrip(value); setFlightValidationError('') }} options={['Round-trip','One-way','Multi-city']} />
         {trip !== 'Multi-city' ? <>
           <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={FLIGHT_LOCATIONS} />
@@ -358,7 +358,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <TextField title="Dates" value={activityDate} onChange={setActivityDate} placeholder="Select dates" type="date" />
         <button className="m-1 rounded-xl bg-[#FF5500] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-orange-200 hover:bg-[#E64A00]">Search</button>
       </div>}
-      {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[#FF5500]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => setTransferType('Return')} className="accent-[#FF5500]" />Return</label></div><div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
+      {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[#FF5500]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => setTransferType('Return')} className="accent-[#FF5500]" />Return</label></div><div className="trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city or address worldwide" options={LOCATIONS} />
         <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={setDropoff} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
