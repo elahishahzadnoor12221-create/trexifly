@@ -971,7 +971,6 @@ body:not(:has(.home-page)) small { font-size: 14px; }
 /* Phase 2: homepage hero, search panel and trust cards. */
 .trexifly-home-hero {
   background-color: var(--primary-green-dark) !important;
-  background-image: none !important;
   padding-top: 1.75rem !important;
   padding-bottom: 1.75rem !important;
 }
