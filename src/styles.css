@@ -1300,6 +1300,28 @@ html[data-theme="dark"] #main #search-widget form .trexifly-search-row [data-sea
 
 
 /* Transfer passenger selector: keep the full option readable on compact desktop widths. */
+
+/* Phase 3A: mint destination section with consistent white travel cards. */
+.trexifly-home-destinations {
+  background-color: var(--bg-mint) !important;
+}
+.trexifly-home-destinations .trexifly-destination-card {
+  border: 1px solid var(--border-light) !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgb(13 56 41 / .08) !important;
+}
+html[data-theme="dark"] .trexifly-home-destinations {
+  background-color: #142520 !important;
+  border: 1px solid #24382F;
+}
+html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card {
+  background: #FFFFFF !important;
+  border-color: #E2ECE8 !important;
+  color: #1A2421 !important;
+}
+html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card strong { color: #1A2421 !important; }
+html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card span.text-\[var\(--text-muted\)\] { color: #5C6B66 !important; }
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] select {
     font-size: 13px;
