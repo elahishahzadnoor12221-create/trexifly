@@ -1166,7 +1166,7 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
 }
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr);
     gap: 12px !important;
   }
   #search-widget form .trexifly-transfer-fields > button { grid-column: auto; }
@@ -1224,7 +1224,7 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
   #search-widget form .trexifly-flights-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #search-widget form .trexifly-cars-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   #search-widget form .trexifly-tours-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #search-widget form .trexifly-transfer-fields { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #search-widget form .trexifly-transfer-fields { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr); }
   #search-widget form .trexifly-search-row > button { grid-column: auto; }
 }
 @supports not selector(input::-webkit-calendar-picker-indicator) {
@@ -1300,7 +1300,7 @@ html[data-theme="dark"] #main #search-widget form .trexifly-search-row [data-sea
 
 
 /* Transfer passenger selector: keep the full option readable on compact desktop widths. */
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] select {
     font-size: 13px;
     padding-right: 1.4rem;

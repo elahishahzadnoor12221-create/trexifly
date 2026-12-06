@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Icon } from './Icons'
 
 type PriceDay = { date: string; price: number; currency: string }
 type Props = {
@@ -138,10 +139,10 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
 
   return <div data-search-field="Departure / Return" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[175px] lg:flex-[1_1_190px] dark:border-slate-700">
     <span className="mb-1 block text-[11px] font-semibold text-slate-500">Departure</span>
-    <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800">{value || 'Choose departure date'} <span className="float-right text-slate-400">▦</span></button>
+    <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{value || 'Choose departure date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
     {tripType === 'Round-trip' && <>
       <span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span>
-      <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800">{returnValue || 'Choose return date'} <span className="float-right text-slate-400">▦</span></button>
+      <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{returnValue || 'Choose return date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
     </>}
     {open && <div role="dialog" aria-label="Flight price calendar" className="absolute bottom-full -left-6 top-auto z-[100] mb-2 box-border h-auto max-h-[min(72vh,640px)] w-[min(94vw,760px)] overflow-y-auto overscroll-contain rounded-2xl sm:bottom-auto sm:left-auto sm:mb-0 sm:top-full border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:left-auto sm:right-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
