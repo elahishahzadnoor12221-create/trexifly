@@ -74,11 +74,11 @@ export function CookieConsent() {
     <aside aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-orange-200 bg-white p-4 text-slate-900 shadow-[0_18px_60px_rgba(20,20,20,.22)] sm:inset-x-5 sm:bottom-5 sm:flex sm:items-center sm:gap-5 sm:p-5">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-extrabold">Your privacy choices</p>
-        <p className="mt-1 text-xs leading-5 text-slate-600">Trexifly uses essential storage for site preferences. Optional analytics are off unless you allow them. Partner websites may use their own cookies when you follow a booking link. <a href="/privacy-policy" className="font-semibold text-[#D94700] underline">Privacy policy</a>.</p>
+        <p className="mt-1 text-xs leading-5 text-slate-600">Trexifly uses essential storage for site preferences. Optional analytics are off unless you allow them. Partner websites may use their own cookies when you follow a booking link. <a href="/privacy-policy" className="font-semibold text-[#134E3A] underline">Privacy policy</a>.</p>
       </div>
       <div className="mt-3 flex shrink-0 flex-wrap gap-2 sm:mt-0">
         <button type="button" onClick={() => save(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Reject optional</button>
-        <button type="button" onClick={() => save(Boolean(measurementId))} className="rounded-lg bg-[#FF5500] px-3 py-2 text-xs font-bold text-white hover:bg-[#E64A00] disabled:cursor-not-allowed disabled:opacity-60">{measurementId ? 'Allow analytics' : 'Save preferences'}</button>
+        <button type="button" onClick={() => save(Boolean(measurementId))} className="rounded-lg bg-[#134E3A] px-3 py-2 text-xs font-bold text-white hover:bg-[#0D3829] disabled:cursor-not-allowed disabled:opacity-60">{measurementId ? 'Allow analytics' : 'Save preferences'}</button>
       </div>
     </aside>
   )
