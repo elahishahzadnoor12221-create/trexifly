@@ -1249,6 +1249,47 @@ html[data-theme="dark"] #main #search-widget form .trexifly-search-row [data-sea
   }
 }
 
+/* Mobile header: keep all controls in view without changing navigation behavior. */
+@media (max-width: 639px) {
+  .site-header .trexifly-header-main {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .site-header .trexifly-header-main > .trexifly-wordmark {
+    font-size: 1.35rem !important;
+  }
+  .site-header .trexifly-header-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px !important;
+    min-width: 0;
+    white-space: normal;
+  }
+  .site-header .trexifly-header-actions > * { flex: 0 0 auto; }
+  .site-header .trexifly-header-actions > div button[aria-haspopup="dialog"] {
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .site-header .trexifly-header-actions > button[aria-label^="Switch to"] {
+    width: 36px;
+    height: 36px;
+  }
+  .site-header .trexifly-whatsapp-link {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .site-header .trexifly-whatsapp-link svg { width: 18px; height: 18px; }
+  .site-header .trexifly-header-actions > button:last-child { padding: 8px 10px; }
+  .site-header nav[aria-label="Travel categories"] { max-width: 100%; }
+  .site-header nav[aria-label="Travel categories"] a[href="/my-trips"] { color: #134E3A !important; }
+}
+
 
 
 

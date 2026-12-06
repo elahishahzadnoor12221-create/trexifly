@@ -77,7 +77,7 @@ function PrefsMenu() {
         <span className="text-[#FFB800]">{symbol}</span>
         <span>{currency}</span>
         <span className="text-slate-400">·</span>
-        <span className="hidden text-slate-500 sm:inline">{short}</span>
+        <span className="text-[#134E3A]">{short}</span>
         <Icon name="chevronDown" className={cx('size-3.5 text-faint transition', open && 'rotate-180')} />
       </button>
 
@@ -219,15 +219,15 @@ export function Header() {
   return (
     <header className="site-header relative z-50 border-b border-slate-200 bg-[#FFFFFF] text-slate-900">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 2xl:max-w-[1600px]">
-        <div className="flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
+        <div className="trexifly-header-main flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
           <Logo />
                   <nav aria-label="Travel categories" className="hidden min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap 2xl:flex">
           {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#F97316] bg-[#F97316] text-white shadow-[0_5px_16px_rgba(249,115,22,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#F97316]')} />{item.short}</Link>)}
         </nav>
-          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
+          <div className="trexifly-header-actions flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
             <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-[#F97316] hover:text-[#F97316]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
             <PrefsMenu />
-            <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
+            <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="trexifly-whatsapp-link inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
             <Link to="/my-trips" className="hidden rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#C2410C] hover:bg-orange-50 2xl:inline-flex">My Trips</Link>
             <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
           </div>
