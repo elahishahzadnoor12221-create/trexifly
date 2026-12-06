@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Icon, type IconName } from './Icons'
-import { isoIn, type SearchQuery, PLACES, type AirportRecord, setAirportDirectory, resolveFlightLocationCode } from '../lib/data'
+import { getAirportDisplayRegion, isoIn, type SearchQuery, PLACES, type AirportRecord, setAirportDirectory, resolveFlightLocationCode } from '../lib/data'
 import { imgFallback } from '../lib/imageFallback'
 import { FlightDatePicker } from './FlightDatePicker'
 import { buildWhiteLabelSearchCode } from '../lib/whiteLabel'
@@ -123,7 +123,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     fetch('/data/airport-directory-all.json').then((response) => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> }).then((data) => {
       if (!active || !Array.isArray(data.airports)) return
       setAirportDirectory(data.airports)
-      setFlightLocations([...data.airports.map((airport) => `${airport.city} (${airport.code}) - ${airport.name}, ${airport.country}${airport.flightable ? '' : ' ? no scheduled service'}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
+      setFlightLocations([...data.airports.map((airport) => `${airport.city} (${airport.code}) - ${airport.name}, ${getAirportDisplayRegion(airport)}${airport.flightable ? '' : ' ? no scheduled service'}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
     }).catch(() => { /* Curated airport fallback remains available. */ })
     return () => { active = false }
   }, [])

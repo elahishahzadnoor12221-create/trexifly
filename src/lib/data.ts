@@ -30,6 +30,29 @@ export type SearchQuery = {
 export type Place = { city: string; code?: string; airport?: string; country: string }
 export type AirportRecord = { code: string; name: string; cityCode: string | null; city: string; countryCode: string; country: string; timeZone: string | null; latitude: number | null; longitude: number | null; flightable: boolean; type: string }
 export type CountryRecord = { code: string; name: string; currency: string | null }
+
+/** User-facing geography labels for reviewed source-country conflicts. Raw countryCode/country values remain unchanged for provider and booking compatibility. */
+export const AIRPORT_DISPLAY_REGION_OVERRIDES: Record<string, string> = {
+  LYR: 'Svalbard',
+  EUX: 'Sint Eustatius',
+  KHC: 'Crimea (geographic region)',
+  ECN: 'Ercan area (Cyprus)',
+  VIL: 'Western Sahara (geographic region)',
+  SIP: 'Crimea (geographic region)',
+  SBH: 'Saint Barth?lemy',
+  SUI: 'Abkhazia (geographic region)',
+  BSL: 'EuroAirport (France-Switzerland cross-border)',
+  MDV: 'Medouneu area (country assignment unverified)',
+  MHQ: 'Aland Islands',
+  AUT: 'Atauro Island (Timor-Leste)',
+  UKS: 'Crimea (geographic region)',
+  ACI: 'Alderney',
+  SMW: 'Western Sahara (geographic region)',
+}
+
+export function getAirportDisplayRegion(airport: Pick<AirportRecord, 'code' | 'country'>): string {
+  return AIRPORT_DISPLAY_REGION_OVERRIDES[airport.code] ?? airport.country
+}
 let airportDirectory: AirportRecord[] = []
 let airportsByCode = new Map<string, AirportRecord>()
 export function setAirportDirectory(records: AirportRecord[]): void {
