@@ -961,5 +961,135 @@ body:not(:has(.home-page)) h2 { font-size: 28px; }
 body:not(:has(.home-page)) [class*="card"] h3 { font-size: 18px; }
 body:not(:has(.home-page)) small { font-size: 14px; }
 
+/* Phase 2: homepage hero, search panel and trust cards. */
+.trexifly-home-hero {
+  background-color: var(--primary-green-dark) !important;
+  background-image: none !important;
+  padding-top: 1.75rem !important;
+  padding-bottom: 1.75rem !important;
+}
+.trexifly-home-hero #search-widget { position: relative; z-index: 2; }
+.trexifly-home-hero #search-widget form {
+  position: relative;
+  z-index: 2;
+  transform: translateY(22px);
+  margin-bottom: -22px;
+  border: 1px solid var(--border-light) !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 18px 42px rgb(13 56 41 / .18) !important;
+}
+#search-widget form label { color: var(--text-muted); }
+#search-widget form input:not([type="checkbox"]):not([type="radio"]),
+#search-widget form select,
+#search-widget form button[aria-haspopup="dialog"] {
+  color: var(--text-dark) !important;
+  -webkit-text-fill-color: var(--text-dark) !important;
+}
+#search-widget form input::placeholder { color: #7A8983 !important; -webkit-text-fill-color: #7A8983 !important; }
+#search-widget form input[type="checkbox"],
+#search-widget form input[type="radio"] { accent-color: var(--primary-green) !important; }
+#search-widget form button:not([type="button"]):not(.trexifly-guest-toggle) {
+  border-color: var(--primary-green) !important;
+  border-radius: 10px !important;
+  background: var(--primary-green) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+#search-widget form button:not([type="button"]):not(.trexifly-guest-toggle):hover {
+  background: var(--primary-green-dark) !important;
+  border-color: var(--primary-green-dark) !important;
+}
+#search-widget [role="tablist"] button {
+  border-color: var(--border-light) !important;
+  color: var(--primary-green) !important;
+}
+#search-widget [role="tablist"] button[role="tab"][aria-selected="true"] {
+  background: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgb(19 78 58 / .18) !important;
+}
+#search-widget [role="tablist"] button[role="tab"][aria-selected="true"] svg { color: var(--accent-gold) !important; }
+#search-widget [role="tablist"] button:hover {
+  border-color: var(--primary-green) !important;
+  background: var(--bg-mint) !important;
+}
+#search-widget [role="tablist"] button[role="tab"][aria-selected="true"]:hover {
+  background: var(--primary-green-dark) !important;
+  color: #FFFFFF !important;
+}
+#search-widget [class*="border-orange-"],
+#search-widget [class*="border-blue-"] { border-color: var(--border-light) !important; }
+#search-widget [class*="bg-orange-"] { background-color: var(--bg-mint) !important; }
+#search-widget [class*="text-[#FF5500]"],
+#search-widget [class*="text-[#FFB800]"],
+#search-widget [class*="text-[#1F4FD1]"],
+#search-widget [class*="text-[#D97706]"] { color: var(--primary-green) !important; }
+#search-widget [class*="hover:bg-orange-"]:hover { background-color: var(--bg-mint) !important; }
+#search-widget [class*="hover:border-[#FF5500]"]:hover { border-color: var(--primary-green) !important; }
+#search-widget [role="listbox"] { border-color: var(--border-light) !important; }
+#search-widget [role="option"]:hover { background: var(--bg-mint) !important; }
+.trexifly-trust-section { padding-top: 1.5rem; }
+.trexifly-trust-card {
+  min-height: 88px;
+  border-color: var(--accent-gold) !important;
+  border-width: 1px !important;
+  border-radius: 16px !important;
+  background: var(--primary-green) !important;
+  color: #FFFFFF !important;
+}
+.trexifly-trust-card strong,
+.trexifly-trust-card > span:last-child,
+.trexifly-trust-card > span:last-child span { color: #FFFFFF !important; }
+.trexifly-trust-icon {
+  background: rgb(212 175 55 / .14);
+  color: var(--accent-gold) !important;
+}
+.trexifly-trust-icon svg { color: var(--accent-gold) !important; }
+html[data-theme="dark"] .trexifly-trust-section { background: #0E1714 !important; border-color: #24382F !important; }
+html[data-theme="dark"] .trexifly-trust-card { background: var(--primary-green) !important; }
+html[data-theme="dark"] #main .home-page .trexifly-trust-section .trexifly-trust-card strong,
+html[data-theme="dark"] #main .home-page .trexifly-trust-section .trexifly-trust-card > span:last-child,
+html[data-theme="dark"] #main .home-page .trexifly-trust-section .trexifly-trust-card > span:last-child span { color: #FFFFFF !important; }
+#search-widget form .trexifly-guest-toggle span {
+  color: var(--text-dark) !important;
+  -webkit-text-fill-color: var(--text-dark) !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-guest-toggle span {
+  color: var(--text-dark) !important;
+  -webkit-text-fill-color: var(--text-dark) !important;
+}
+html[data-theme="dark"] #search-widget form {
+  background: #FFFFFF !important;
+  border-color: var(--border-light) !important;
+}
+html[data-theme="dark"] #search-widget form label { color: var(--text-muted) !important; }
+html[data-theme="dark"] #search-widget form input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] #search-widget form select,
+html[data-theme="dark"] #search-widget form button[aria-haspopup="dialog"] {
+  color: var(--text-dark) !important;
+  -webkit-text-fill-color: var(--text-dark) !important;
+  color-scheme: light;
+}
+html[data-theme="dark"] #search-widget form input::placeholder {
+  color: #7A8983 !important;
+  -webkit-text-fill-color: #7A8983 !important;
+}
+@media (max-width: 639px) {
+  .trexifly-home-hero { padding-top: 1.25rem !important; padding-bottom: 1.25rem !important; }
+  .trexifly-home-hero > div:first-child > div:first-child { margin-bottom: 1rem; }
+  #search-widget form .trexifly-search-row { flex-direction: column !important; align-items: stretch !important; }
+  #search-widget form .trexifly-search-row > [data-search-field] { width: 100%; min-width: 0; }
+  #search-widget form .trexifly-search-row > button:not([type="button"]):not(.trexifly-guest-toggle) {
+    width: calc(100% - 8px);
+    min-width: 0;
+    align-self: stretch;
+    margin: 4px;
+  }
+  .trexifly-trust-section { padding-top: 1.5rem; }
+}
+
+
 
 

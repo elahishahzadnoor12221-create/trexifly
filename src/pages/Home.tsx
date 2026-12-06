@@ -51,21 +51,21 @@ export function Home() {
     document.getElementById('search-widget')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
   return <div className="home-page min-h-screen bg-[#F5F8FF]">
-    <section className="trexifly-home-hero bg-[#0C162D] pb-7 pt-7 sm:pb-9 sm:pt-9">
+    <section className="trexifly-home-hero bg-[var(--primary-green-dark)] pb-7 pt-7 sm:pb-9 sm:pt-9">
       <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
         <div className="mb-5 max-w-3xl text-white">
-          <p className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.16em] text-sky-300"><span className="size-2 rounded-full bg-emerald-400" /> Travel search, simplified</p>
+          <p className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.16em] text-white"><span className="size-2 rounded-full bg-[var(--accent-gold)]" /> Travel search, simplified</p>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Compare trusted travel options, choose what works for you, and book directly with our partners.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/90">Compare trusted travel options, choose what works for you, and book directly with our partners.</p>
         </div>
         <SearchWidget compact hideCategoryTabs />
       </div>
     </section>
-    <section aria-label="Trexifly trust benefits" className="border-b border-slate-200 bg-white">
+    <section aria-label="Trexifly trust benefits" className="trexifly-trust-section border-b border-slate-200 bg-white">
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-3 sm:px-6">
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#1F4FD1]"><Icon name="shieldCheck" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Trusted travel partners</strong><span className="text-xs text-slate-500 dark:text-slate-300">Continue with established booking providers</span></span></div>
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#1F4FD1]"><Icon name="search" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Compare in one place</strong><span className="text-xs text-slate-500 dark:text-slate-300">Review routes, stays and transfer choices</span></span></div>
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600"><Icon name="check" className="size-5" /></span><span><strong className="block text-sm text-[#0C162D] dark:text-white">Clear booking handoff</strong><span className="text-xs text-slate-500 dark:text-slate-300">Final prices and terms confirmed by providers</span></span></div>
+        <div className="trexifly-trust-card flex items-center gap-3 rounded-2xl border p-4"><span className="trexifly-trust-icon grid size-10 shrink-0 place-items-center rounded-full"><Icon name="shieldCheck" className="size-5" /></span><span><strong className="block text-sm">24+ Years Expertise</strong><span className="text-xs">Travel industry experience</span></span></div>
+        <div className="trexifly-trust-card flex items-center gap-3 rounded-2xl border p-4"><span className="trexifly-trust-icon grid size-10 shrink-0 place-items-center rounded-full"><Icon name="search" className="size-5" /></span><span><strong className="block text-sm">15+ Global Partners</strong><span className="text-xs">Airlines and hospitality</span></span></div>
+        <div className="trexifly-trust-card flex items-center gap-3 rounded-2xl border p-4"><span className="trexifly-trust-icon grid size-10 shrink-0 place-items-center rounded-full"><Icon name="check" className="size-5" /></span><span><strong className="block text-sm">24/7 Support</strong><span className="text-xs">Dedicated travel desk</span></span></div>
       </div>
     </section>
     <section className="mx-auto max-w-[1180px] px-4 py-7 sm:px-6 sm:py-9">
