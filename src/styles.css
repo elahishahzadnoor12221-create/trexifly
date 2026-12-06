@@ -843,7 +843,7 @@ html[data-theme="dark"] #main .offering-trust-badges > div { background-color: #
   #search-widget form .trexifly-transfer-fields > [data-search-field="Destination"] { flex: 1.5 1 190px; min-width: 150px; }
   #search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up date"] { flex: 0 0 142px; min-width: 142px; }
   #search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] { flex: 0 0 126px; min-width: 126px; }
-  #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] { flex: 0 0 128px; min-width: 128px; }
+  #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] { flex: 0 0 176px; min-width: 176px; }
   #search-widget form .trexifly-transfer-fields > [data-search-field="Luggage"] { flex: 0 0 112px; min-width: 112px; }
 }
 /* Keep the global header in document flow: no sticky overlap over destination photography. */
@@ -1298,3 +1298,11 @@ html[data-theme="dark"] #main #search-widget form .trexifly-search-row [data-sea
 
 
 
+
+/* Transfer passenger selector: keep the full option readable on compact desktop widths. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] select {
+    font-size: 13px;
+    padding-right: 1.4rem;
+  }
+}
