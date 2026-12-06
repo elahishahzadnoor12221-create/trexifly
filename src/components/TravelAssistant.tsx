@@ -58,21 +58,21 @@ export function TravelAssistant() {
   return (
     <div className="fixed bottom-5 right-5 z-[75] flex flex-col items-end gap-3">
       {open && <section aria-label="Trexifly AI travel assistant" className="flex h-[min(76vh,620px)] max-h-[calc(100vh-7rem)] w-[min(92vw,390px)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-orange-200 bg-white shadow-[0_24px_80px_rgba(40,20,5,.24)]">
-        <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#FF5500] to-[#E64A00] px-4 py-4 text-white">
+        <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#134E3A] to-[#0D3829] px-4 py-4 text-white">
           <div><p className="text-xs font-bold uppercase tracking-[.14em] text-orange-100">Trexifly AI</p><h2 className="text-base font-extrabold">Travel assistant</h2><p className="mt-0.5 text-[11px] text-orange-50">Multilingual AI travel advisor</p></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close travel assistant" className="rounded-full bg-white/15 px-3 py-2 text-sm font-bold hover:bg-white/25">×</button>
         </header>
-        <div className="flex-1 space-y-3 overflow-y-auto bg-[#FFFAF7] p-3" aria-live="polite">
-          {messages.map((item, index) => <div key={index} className={item.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-[#FF5500] px-3 py-2.5 text-sm leading-6 text-white' : 'mr-5 rounded-2xl rounded-bl-sm border border-orange-100 bg-white px-3 py-2.5 text-sm leading-6 text-slate-700'}>{item.content}{item.provider && <span className="mt-1 block text-[10px] text-slate-400">{item.provider === 'gemini' ? 'Gemini AI' : item.provider === 'openrouter-free' ? 'Free model' : 'AI assistant'}</span>}</div>)}
+        <div className="flex-1 space-y-3 overflow-y-auto bg-[#F4F8F6] p-3" aria-live="polite">
+          {messages.map((item, index) => <div key={index} className={item.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-[#134E3A] px-3 py-2.5 text-sm leading-6 text-white' : 'mr-5 rounded-2xl rounded-bl-sm border border-[#E2ECE8] bg-white px-3 py-2.5 text-sm leading-6 text-slate-700'}>{item.content}{item.provider && <span className="mt-1 block text-[10px] text-slate-400">{item.provider === 'gemini' ? 'Gemini AI' : item.provider === 'openrouter-free' ? 'Free model' : 'AI assistant'}</span>}</div>)}
           {busy && <p className="mr-8 rounded-2xl bg-white px-3 py-2.5 text-xs text-slate-500">Thinking…</p>}
         </div>
-        <form onSubmit={sendMessage} className="flex items-end gap-2 border-t border-orange-100 bg-white p-3">
+        <form onSubmit={sendMessage} className="flex items-end gap-2 border-t border-[#E2ECE8] bg-white p-3">
           <label className="sr-only" htmlFor="trexifly-ai-message">Ask a travel question</label>
-          <textarea id="trexifly-ai-message" rows={2} maxLength={2000} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about your next trip…" className="max-h-28 min-h-11 flex-1 resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#FF5500]" />
-          <button type="submit" disabled={busy || !input.trim()} className="rounded-xl bg-[#FF5500] px-4 py-3 text-sm font-bold text-white hover:bg-[#E64A00] disabled:cursor-not-allowed disabled:opacity-50">Send</button>
+          <textarea id="trexifly-ai-message" rows={2} maxLength={2000} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about your next trip…" className="max-h-28 min-h-11 flex-1 resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#134E3A]" />
+          <button type="submit" disabled={busy || !input.trim()} className="rounded-xl bg-[#134E3A] px-4 py-3 text-sm font-bold text-white hover:bg-[#0D3829] disabled:cursor-not-allowed disabled:opacity-50">Send</button>
         </form>
       </section>}
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? 'Close AI travel assistant' : 'Open AI travel assistant'} className="flex items-center gap-2 rounded-full bg-[#FF5500] px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_32px_rgba(255,85,0,.35)] transition hover:-translate-y-0.5 hover:bg-[#E64A00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5500]"><span aria-hidden="true">✦</span> AI Travel Assistant</button>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? 'Close AI travel assistant' : 'Open AI travel assistant'} className="flex items-center gap-2 rounded-full bg-[#D4AF37] px-5 py-3.5 text-sm font-extrabold text-[#0D3829] shadow-[0_12px_32px_rgba(19,78,58,.25)] transition hover:-translate-y-0.5 hover:bg-[#C59B27] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#134E3A]"><span aria-hidden="true">✦</span> AI Travel Assistant</button>
     </div>
   )
 }

@@ -16,22 +16,11 @@ const NAV: NavItem[] = [
 ]
 
 export function Logo({ className }: { className?: string }) {
-  return <Link to="/" aria-label="Trexifly home" className={cx('flex shrink-0 items-center', className)}>
-    <img
-      src="/trexifly-logo.png"
-      alt="Trexifly — Worldwide travel discovery"
-      className="trexifly-logo-light h-8 w-auto object-contain sm:h-12 md:h-14"
-      width={500}
-      height={140}
-    />
-    <img
-      src="/trexifly-logo-dark.png"
-      alt=""
-      aria-hidden="true"
-      className="trexifly-logo-dark h-8 w-auto object-contain sm:h-12 md:h-14"
-      width={500}
-      height={140}
-    />
+  return <Link to="/" aria-label="Trexifly home" className={cx('trexifly-wordmark flex shrink-0 items-center gap-1.5 font-extrabold tracking-tight', className)}>
+    <span>Trexifly</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-[#D4AF37]" fill="currentColor">
+      <path d="M21.7 2.3c-.4-.4-1.1-.4-1.6-.1L3.2 12.1c-.8.5-.6 1.7.3 1.9l6.1 1.5 1.5 6.1c.2.9 1.4 1.1 1.9.3L22 3.9c.3-.5.1-1.2-.3-1.6ZM11 13l6.4-6.4-5.1 8.9-.8-2.5L9 12.2 11 13Z" />
+    </svg>
   </Link>
 }
 
@@ -238,9 +227,9 @@ export function Header() {
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
             <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-[#F97316] hover:text-[#F97316]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
             <PrefsMenu />
+            <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
             <Link to="/my-trips" className="hidden rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#C2410C] hover:bg-orange-50 2xl:inline-flex">My Trips</Link>
-            <button onClick={() => setAuthMode('register')} className="hidden rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-orange-50 sm:inline-flex">Register (coming soon)</button>
-            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#F97316] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#EA580C] sm:px-3">Account</button>
+            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">
@@ -274,11 +263,13 @@ export function Footer() {
   const showTourWhatsApp = location.pathname === '/umrah' || location.pathname === '/pakistan-tours'
 
   return (
-    <footer id="help" className="mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
+    <footer id="help" className="trexifly-footer mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
         <div>
           <Logo />
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-gray-600">
+          <p className="mt-2 text-sm text-white">Email: <a className="underline" href="mailto:info@trexifly.com">info@trexifly.com</a></p>
+          <p className="mt-1 text-sm text-white">WhatsApp: <a className="underline" href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer">+92 324 4921494</a></p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
             Compare flights and stays, arrange airport transfers, and explore Umrah & Hajj packages and Pakistan northern areas tours.
           </p>
 
@@ -346,7 +337,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
-        <p>© {new Date().getFullYear()} Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
+        <p>© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>
       </div>
     </footer>
