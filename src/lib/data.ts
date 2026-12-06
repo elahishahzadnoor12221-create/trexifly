@@ -39,7 +39,7 @@ export const AIRPORT_DISPLAY_REGION_OVERRIDES: Record<string, string> = {
   ECN: 'Ercan area (Cyprus)',
   VIL: 'Western Sahara (geographic region)',
   SIP: 'Crimea (geographic region)',
-  SBH: 'Saint Barth?lemy',
+  SBH: 'Saint Barthelemy',
   SUI: 'Abkhazia (geographic region)',
   BSL: 'EuroAirport (France-Switzerland cross-border)',
   MDV: 'Medouneu area (country assignment unverified)',
