@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 import { SearchWidget } from '../components/SearchWidget'
-import { readQuery, dealsFor, PLACES, type Deal, type SearchQuery } from '../lib/data'
+import { readQuery, dealsFor, resolveFlightLocationCode, setAirportDirectory, type AirportRecord, type Deal, type SearchQuery } from '../lib/data'
 import { generateHotelInventory, type HotelListing } from '../lib/hotels'
 import { getAffiliatePartners } from '../lib/affiliates'
 import { buildHotelProviderLinks } from '../lib/hotelLinks'
@@ -162,12 +162,7 @@ function OfferCard({ deal }: { deal: Deal }) {
   </article>
 }
 
-function flightAirportCode(value: string): string {
-  const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1] ?? value.trim().match(/^([A-Z]{3})$/i)?.[1]
-  if (explicit) return explicit.toUpperCase()
-  const normalized = value.toLowerCase()
-  return PLACES.find(place => place.code && (normalized.includes(place.city.toLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLowerCase()))))?.code ?? ''
-}
+function flightAirportCode(value: string): string { return resolveFlightLocationCode(value) }
 
 function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady, flightApiProbeUrl }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean; flightApiProbeUrl: string }) {
   const [savedNotice, setSavedNotice] = useState('')
@@ -236,6 +231,12 @@ function buildPartnerRedirectUrl(partner: ReturnType<typeof getAffiliatePartners
 }
 export function Results() {
   const [params, setParams] = useSearchParams()
+  const [, setAirportDirectoryReady] = useState(false)
+  useEffect(() => {
+    let active = true
+    fetch('/data/airport-directory-all.json').then((response) => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> }).then((data) => { if (active && Array.isArray(data.airports)) { setAirportDirectory(data.airports); setAirportDirectoryReady(true) } }).catch(() => { /* Curated routes remain supported if the directory is unavailable. */ })
+    return () => { active = false }
+  }, [])
   const baseQuery = readQuery(params)
   const parsedFlightSearch = useMemo(() => params.get('flightSearch') ? parseWhiteLabelSearchCode(params.get('flightSearch')!) : null, [params])
   const flightQuerySnapshot = useRef<SearchQuery | null>(null)

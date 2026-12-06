@@ -1,4 +1,4 @@
-﻿import { buildAffiliateUrl } from './affiliates'
+import { buildAffiliateUrl } from './affiliates'
 
 export type TripType = 'flights' | 'hotels' | 'cars' | 'tours'
 
@@ -28,6 +28,32 @@ export type SearchQuery = {
 }
 
 export type Place = { city: string; code?: string; airport?: string; country: string }
+export type AirportRecord = { code: string; name: string; cityCode: string | null; city: string; countryCode: string; country: string; timeZone: string | null; latitude: number | null; longitude: number | null; flightable: boolean; type: string }
+export type CountryRecord = { code: string; name: string; currency: string | null }
+let airportDirectory: AirportRecord[] = []
+let airportsByCode = new Map<string, AirportRecord>()
+export function setAirportDirectory(records: AirportRecord[]): void {
+  airportDirectory = records.filter((airport) => airport.type === 'airport' && /^[A-Z]{3}$/.test(airport.code))
+  airportsByCode = new Map(airportDirectory.map((airport) => [airport.code, airport]))
+}
+/** Resolve a known airport code, airport name, city name, or IATA city code. */
+export function resolveFlightLocationCode(value: string): string {
+  const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1] ?? value.trim().match(/^([A-Z]{3})$/i)?.[1]
+  if (explicit) {
+    const code = explicit.toUpperCase()
+    if (airportsByCode.has(code) || airportDirectory.some((airport) => airport.cityCode === code)) return code
+    return PLACES.find((place) => place.code === code)?.code ?? ''
+  }
+  const normalized = value.trim().toLocaleLowerCase()
+  if (!normalized) return ''
+  const airport = airportDirectory.find((item) => item.name.toLocaleLowerCase() === normalized)
+  if (airport) return airport.code
+  const cityMatches = airportDirectory.filter((item) => item.city.toLocaleLowerCase() === normalized)
+  if (cityMatches.length) return cityMatches[0].cityCode ?? cityMatches[0].code
+  const partial = airportDirectory.find((item) => item.name.toLocaleLowerCase().includes(normalized) || item.city.toLocaleLowerCase().includes(normalized))
+  if (partial) return partial.cityCode ?? partial.code
+  return PLACES.find((place) => place.code && (normalized.includes(place.city.toLocaleLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLocaleLowerCase()))))?.code ?? ''
+}
 
 export const PLACES: Place[] = [
   // Pakistan Airports

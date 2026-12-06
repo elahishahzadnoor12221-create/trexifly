@@ -1,0 +1,27 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const airportData=JSON.parse(fs.readFileSync(new URL('../public/data/airport-directory-all.json',import.meta.url),'utf8'))
+const countryData=JSON.parse(fs.readFileSync(new URL('../public/data/country-directory.json',import.meta.url),'utf8'))
+const flightableData=JSON.parse(fs.readFileSync(new URL('../public/data/flightable-airports.json',import.meta.url),'utf8'))
+const airports=airportData.airports
+const countries=new Map(countryData.countries.map(c=>[c.code,c]))
+assert.equal(airports.length,airportData.count,'airport count metadata mismatch')
+assert.equal(countryData.countries.length,countryData.count,'country count metadata mismatch')
+assert.ok(airports.length>=9600,'expected merged worldwide airport IATA directory')
+assert.ok(countryData.countries.length>200,'expected worldwide country/territory directory')
+assert.equal(new Set(airports.map(a=>a.code)).size,airports.length,'duplicate airport IATA codes')
+assert.ok(airports.every(a=>/^[A-Z]{3}$/.test(a.code)),'invalid airport code format')
+assert.ok(airports.every(a=>/^[A-Z]{2}$/.test(a.countryCode)),'invalid ISO alpha-2 country code format')
+assert.ok(airports.every(a=>countries.has(a.countryCode)),'airport has country code without country directory entry')
+assert.ok(airports.every(a=>typeof a.flightable==='boolean'),'flightable flag missing')
+for(const code of ['LHE','ISB','KHI','DXB','JED','LHR','IST','SIN','BKK','JFK','UTK','OCA']) assert.ok(airports.some(a=>a.code===code), 'required airport missing: '+code)
+const flightable=flightableData.airports
+assert.equal(flightable.length,flightableData.count,'flightable count metadata mismatch')
+assert.equal(new Set(flightable.map(a=>a.code)).size,flightable.length,'duplicate flightable airport codes')
+assert.ok(flightable.every(a=>a.flightable),'non-flightable airport included in flightable list')
+assert.ok(airports.every(a=>a.type==='airport'),'non-airport transport location included in airport directory')
+assert.ok(flightable.every(a=>a.type==='airport'),'non-airport transport location included in flightable list')
+assert.ok(flightable.length>4000,'flightable airport set unexpectedly small')
+assert.ok(flightable.every(a=>airports.some(all=>all.code===a.code)),'flightable airport missing from master directory')
+assert.ok(airportData.sources?.some(source=>source.includes('OurAirports')),'OurAirports provenance missing')
+console.log(JSON.stringify({status:'PASS',airportRecords:airports.length,flightableAirports:flightable.length,nonFlightableAirports:airports.length-flightable.length,countriesAndTerritories:countryData.countries.length,uniqueCodes:true,allCountryMappingsPresent:true,requiredCodes:['LHE','ISB','KHI','DXB','JED','LHR','IST','SIN','BKK','JFK']},null,2))

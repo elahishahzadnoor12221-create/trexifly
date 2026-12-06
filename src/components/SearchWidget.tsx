@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Icon, type IconName } from './Icons'
-import {  isoIn, type SearchQuery , PLACES } from '../lib/data'
+import { isoIn, type SearchQuery, PLACES, type AirportRecord, setAirportDirectory, resolveFlightLocationCode } from '../lib/data'
 import { imgFallback } from '../lib/imageFallback'
 import { FlightDatePicker } from './FlightDatePicker'
 import { buildWhiteLabelSearchCode } from '../lib/whiteLabel'
@@ -12,23 +12,9 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'flights', label: 'Flights', icon: 'plane' },
   { id: 'transfers', label: 'Airport Transfers', icon: 'car' },
 ]
-const AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`)
-const FLIGHT_LOCATIONS = [...AIRPORTS, 'Hunza, Pakistan', 'Swat, Pakistan']
-function flightIataCode(value: string): string {
-  const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1] ?? value.trim().match(/^([A-Z]{3})$/i)?.[1]
-  if (explicit) return explicit.toUpperCase()
-  const normalized = value.toLowerCase()
-  return PLACES.find(place => place.code && (normalized.includes(place.city.toLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLowerCase()))))?.code ?? ''
-}
-function isValidFlightAirport(value: string): boolean {
-  const normalized = value.trim().toLowerCase()
-  if (!normalized) return false
-  return PLACES.some(place => Boolean(place.code) && (
-    normalized === place.code!.toLowerCase() ||
-    normalized.includes(`(${place.code!.toLowerCase()})`) ||
-    normalized === place.city.toLowerCase()
-  ))
-}
+const CURATED_AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ", " : ""}${p.country}`)
+function flightIataCode(value: string): string { return resolveFlightLocationCode(value) }
+function isValidFlightAirport(value: string): boolean { return Boolean(resolveFlightLocationCode(value)) }
 const WORLD_DESTINATIONS = ["Dubai, United Arab Emirates","Abu Dhabi, United Arab Emirates","Doha, Qatar","Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia","Muscat, Oman","Istanbul, Türkiye","Antalya, Türkiye","London, United Kingdom","Manchester, United Kingdom","Paris, France","Nice, France","Amsterdam, Netherlands","Rome, Italy","Milan, Italy","Barcelona, Spain","Madrid, Spain","Zurich, Switzerland","Geneva, Switzerland","Berlin, Germany","Munich, Germany","Vienna, Austria","Prague, Czechia","Athens, Greece","New York, United States","Los Angeles, United States","San Francisco, United States","Miami, United States","Orlando, United States","Toronto, Canada","Vancouver, Canada","Montreal, Canada","Mexico City, Mexico","Cancun, Mexico","São Paulo, Brazil","Rio de Janeiro, Brazil","Buenos Aires, Argentina","Lahore, Pakistan","Islamabad, Pakistan","Karachi, Pakistan","Hunza Valley, Pakistan","Hunza, Pakistan","Swat, Pakistan","Kalam, Pakistan","Skardu, Pakistan","Bangkok, Thailand","Phuket, Thailand","Singapore","Kuala Lumpur, Malaysia","Bali, Indonesia","Jakarta, Indonesia","Hong Kong","Tokyo, Japan","Osaka, Japan","Seoul, South Korea","Shanghai, China","Beijing, China","Delhi, India","Mumbai, India","Goa, India","Colombo, Sri Lanka","Kathmandu, Nepal","Maldives","Sydney, Australia","Melbourne, Australia","Auckland, New Zealand","Cairo, Egypt","Cape Town, South Africa","Johannesburg, South Africa","Nairobi, Kenya","Marrakech, Morocco","Tbilisi, Georgia","Baku, Azerbaijan"]
 const GLOBAL_STAYS_DESTINATIONS = [
   'Dublin, Ireland','Cork, Ireland','Galway, Ireland','Belfast, Northern Ireland',
@@ -48,7 +34,7 @@ const WORLD_LANDMARKS = [
   'Pearl Continental Lahore, Lahore, Pakistan','Serena Hotel Islamabad, Islamabad, Pakistan','Marriott Karachi, Karachi, Pakistan','Gulberg, Lahore, Pakistan','F-7, Islamabad, Pakistan','Clifton, Karachi, Pakistan',
   'Taksim Square, Istanbul, Turkey','Central London, United Kingdom','Heathrow Airport, London, United Kingdom','Hunza Valley, Pakistan','Skardu, Pakistan','Swat Valley, Pakistan','Kalam, Swat, Pakistan','Cappadocia, Turkey'
 ]
-const LOCATIONS = [...new Set([...AIRPORTS.map(a => a.replace(/ \([A-Z]{3}\)$/, ' Airport')), ...WORLD_DESTINATIONS, ...GLOBAL_STAYS_DESTINATIONS, ...WORLD_LANDMARKS])]
+const LOCATIONS = [...new Set([...CURATED_AIRPORTS.map(a => a.replace(/ \([A-Z]{3}\)/, ' Airport')), ...WORLD_DESTINATIONS, ...GLOBAL_STAYS_DESTINATIONS, ...WORLD_LANDMARKS])]
 const field = 'min-w-0 w-full border-0 bg-transparent px-3 py-3 text-sm text-[#0F172A] outline-none placeholder:text-slate-500 dark:text-white'
 const label = 'mb-1 block text-[11px] font-semibold text-slate-500'
 const cell = 'min-w-0 flex-1 border-b border-slate-200 px-2 py-1 sm:border-b-0 sm:border-r last:border-0'
@@ -131,6 +117,16 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [searching, setSearching] = useState(false)
+  const [flightLocations, setFlightLocations] = useState<string[]>(() => [...PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
+  useEffect(() => {
+    let active = true
+    fetch('/data/airport-directory-all.json').then((response) => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> }).then((data) => {
+      if (!active || !Array.isArray(data.airports)) return
+      setAirportDirectory(data.airports)
+      setFlightLocations([...data.airports.map((airport) => `${airport.city} (${airport.code}) - ${airport.name}, ${airport.country}${airport.flightable ? '' : ' ? no scheduled service'}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
+    }).catch(() => { /* Curated airport fallback remains available. */ })
+    return () => { active = false }
+  }, [])
   const [flightValidationError, setFlightValidationError] = useState('')
   const [dateValidationError, setDateValidationError] = useState('')
   const fromUrl = params.get('tab')
@@ -336,10 +332,10 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       {tab === 'flights' && <div className="trexifly-search-row trexifly-flights-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <SelectField title="Trip type" value={trip} onChange={value => { setTrip(value); setFlightValidationError('') }} options={['Round-trip','One-way','Multi-city']} />
         {trip !== 'Multi-city' ? <>
-          <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={FLIGHT_LOCATIONS} />
-          <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={FLIGHT_LOCATIONS.filter(a => a !== from)} />
+          <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={flightLocations} />
+          <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={flightLocations.filter(a => a !== from)} />
           <FlightDatePicker value={depart} onChange={setDepart} returnValue={back} onReturnChange={setBack} origin={from} destination={to} tripType={trip} onTripTypeChange={setTrip} />
-        </> : <div className="min-w-0 flex-1 px-2 py-2"><div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-500">Multi-city flight legs (2–4)</span><button type="button" disabled={multiLegs.length >= 4} onClick={() => setMultiLegs(current => [...current, { from: current[current.length - 1]?.to ?? 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(35) }])} className="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-[#1F4FD1] disabled:opacity-40">+ Add leg</button></div><div className="space-y-2">{multiLegs.map((leg,index) => <div key={index} className="grid gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_auto] sm:items-end"><LocationField fieldId={'multi-from-'+index} title={'Leg '+(index+1)+' · From'} value={leg.from} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,from:value}:item))} placeholder="Origin airport" options={FLIGHT_LOCATIONS}/><LocationField fieldId={'multi-to-'+index} title="To" value={leg.to} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,to:value}:item))} placeholder="Destination airport" options={FLIGHT_LOCATIONS}/><TextField title="Departure" value={leg.date} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,date:value}:item))} placeholder="Date" type="date" min={todayIsoDate()}/><button type="button" disabled={multiLegs.length <= 2} onClick={() => setMultiLegs(current => current.filter((_,i)=>i!==index))} className="mb-1 rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 disabled:opacity-30">Remove</button></div>)}</div></div>}
+        </> : <div className="min-w-0 flex-1 px-2 py-2"><div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-500">Multi-city flight legs (2–4)</span><button type="button" disabled={multiLegs.length >= 4} onClick={() => setMultiLegs(current => [...current, { from: current[current.length - 1]?.to ?? 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(35) }])} className="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-[#1F4FD1] disabled:opacity-40">+ Add leg</button></div><div className="space-y-2">{multiLegs.map((leg,index) => <div key={index} className="grid gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_auto] sm:items-end"><LocationField fieldId={'multi-from-'+index} title={'Leg '+(index+1)+' · From'} value={leg.from} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,from:value}:item))} placeholder="Origin airport" options={flightLocations}/><LocationField fieldId={'multi-to-'+index} title="To" value={leg.to} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,to:value}:item))} placeholder="Destination airport" options={flightLocations}/><TextField title="Departure" value={leg.date} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,date:value}:item))} placeholder="Date" type="date" min={todayIsoDate()}/><button type="button" disabled={multiLegs.length <= 2} onClick={() => setMultiLegs(current => current.filter((_,i)=>i!==index))} className="mb-1 rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 disabled:opacity-30">Remove</button></div>)}</div></div>}
         {guestSelector(false, true)}
         <button data-search-field="Search" className="m-1 rounded-xl bg-[#FF5500] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-orange-200 hover:bg-[#E64A00] lg:flex-[0_0_104px] lg:px-3 lg:whitespace-nowrap">Search</button>
       </div>}
