@@ -122,9 +122,9 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
           const isSelected = isDeparture || isReturn
           const isCheapest = !!fare && cheapest !== null && fare.price === cheapest
           const cellStyle = isSelected
-            ? 'border-[#FF5500] bg-orange-50 text-orange-900 ring-2 ring-orange-200 dark:bg-orange-950/50 dark:text-orange-100'
+            ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white ring-2 ring-[var(--primary-green)]/30 dark:bg-[var(--primary-green-dark)] dark:text-white'
             : isRangeMiddle
-              ? 'border-orange-100 bg-orange-50/80 text-orange-900 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-100'
+              ? 'border-[var(--primary-green)]/20 bg-[var(--bg-mint)] text-[var(--text-dark)] dark:border-[var(--primary-green)]/30 dark:bg-[var(--primary-green-dark)]/30 dark:text-white'
               : isCheapest
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200'
                 : 'border-transparent text-slate-700 hover:border-slate-200 hover:bg-slate-50 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800'
@@ -139,10 +139,10 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
 
   return <div data-search-field="Departure / Return" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[175px] lg:flex-[1_1_190px] dark:border-slate-700">
     <span className="mb-1 block text-[11px] font-semibold text-slate-500">Departure</span>
-    <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{value || 'Choose departure date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
+    <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{value || 'Choose departure date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
     {tripType === 'Round-trip' && <>
       <span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span>
-      <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{returnValue || 'Choose return date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
+      <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{returnValue || 'Choose return date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
     </>}
     {open && <div role="dialog" aria-label="Flight price calendar" className="absolute bottom-full -left-6 top-auto z-[100] mb-2 box-border h-auto max-h-[min(72vh,640px)] w-[min(94vw,760px)] overflow-y-auto overscroll-contain rounded-2xl sm:bottom-auto sm:left-auto sm:mb-0 sm:top-full border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:left-auto sm:right-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -167,7 +167,7 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
         <p className="min-w-0 break-words text-[10px] text-slate-500">Green = cheapest date with cached fare. Orange = selected trip range. Prices are indicative and may change.</p>
         {loading && <span role="status" className="text-[10px] text-slate-500">Loading fares…</span>}
       </div>
-      {calendarNotice && <p role="status" className="mt-2 min-w-0 break-words text-xs text-amber-700 dark:text-amber-300">{calendarNotice}</p>}
+      {calendarNotice && <p role="status" className="mt-2 min-w-0 break-words text-xs text-slate-700 dark:text-slate-300">{calendarNotice}</p>}
       <button type="button" disabled={!value || value < today || !roundTripReady} onClick={() => setOpen(false)} className="mt-3 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">Select for {tripType === 'One-way' ? 'one-way trip' : 'round-trip'}{displayFare ? ' — from ' + money(displayFare, displayCurrency) : ''}</button>
     </div>}
   </div>
