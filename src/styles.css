@@ -1333,6 +1333,34 @@ html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card {
 }
 html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card strong { color: #1A2421 !important; }
 html[data-theme="dark"] .trexifly-home-destinations .trexifly-destination-card span.text-\[var\(--text-muted\)\] { color: #5C6B66 !important; }
+/* Phase 3B: white deal cards and accessible emerald/gold homepage sections. */
+.trexifly-promo-deals .trexifly-promo-card { border-radius: 16px; background: #FFFFFF; }
+.trexifly-benefit-card, .trexifly-service-card { border-radius: 16px; }
+.trexifly-service-card:focus-visible { outline: 3px solid var(--primary-green); outline-offset: 4px; }
+.trexifly-b2b-section a:focus-visible,
+.trexifly-promo-deals a:focus-visible,
+.trexifly-promo-deals button:focus-visible { outline: 3px solid var(--primary-green); outline-offset: 3px; }
+html[data-theme="dark"] .home-page .trexifly-promo-deals,
+html[data-theme="dark"] .home-page .trexifly-why-section { background: #0B0F19 !important; }
+html[data-theme="dark"] .results-page .trexifly-deal-card { background: #FFFFFF !important; border-color: #E2ECE8 !important; color: #1A2421 !important; }
+html[data-theme="dark"] .trexifly-promo-deals .trexifly-promo-card,
+html[data-theme="dark"] .trexifly-benefit-card,
+html[data-theme="dark"] .trexifly-service-card { background: #FFFFFF !important; border-color: #E2ECE8 !important; color: #1A2421 !important; }
+html[data-theme="dark"] .trexifly-promo-deals h2,
+html[data-theme="dark"] .trexifly-promo-deals h3,
+html[data-theme="dark"] .trexifly-benefit-card h3,
+html[data-theme="dark"] .trexifly-service-card h3 { color: #0D3829 !important; }
+html[data-theme="dark"] .trexifly-promo-deals .trexifly-promo-card p,
+html[data-theme="dark"] .trexifly-benefit-card p,
+html[data-theme="dark"] .trexifly-service-card p { color: #5C6B66 !important; }
+html[data-theme="dark"] .trexifly-services-section,
+html[data-theme="dark"] .trexifly-b2b-section { background: #142520 !important; }
+html[data-theme="dark"] .trexifly-services-section h2,
+html[data-theme="dark"] .trexifly-b2b-section h2 { color: #FFFFFF !important; }
+html[data-theme="dark"] .trexifly-b2b-section > div { background: #1B3028 !important; border-color: #345246 !important; }
+html[data-theme="dark"] .trexifly-b2b-section p { color: #D3E1DA !important; }
+html[data-theme="dark"] .trexifly-b2b-section p:first-child { color: #A9D3BE !important; }
+
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] select {
     font-size: 13px;
