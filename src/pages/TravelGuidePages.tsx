@@ -55,7 +55,7 @@ function ArticleShell({ title, description, children, path }: { title: string; d
         {children}
         <div className="not-prose mt-10 rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-5 sm:p-6">
           <h2 className="text-xl font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[var(--text-dark)]">Plan with current information</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-700">Trexifly helps you explore travel options. Confirm final availability, conditions and any booking directly with the relevant provider or official authority.</p>
+          <p className="mt-2 text-sm leading-6 text-[var(--text-dark)]">Trexifly helps you explore travel options. Confirm final availability, conditions and any booking directly with the relevant provider or official authority.</p>
           <Link to="/guides" className="mt-4 inline-flex font-bold text-[var(--primary-green)] underline underline-offset-4">Explore all Trexifly travel guides</Link>
         </div>
       </article>
@@ -140,7 +140,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
     </ol>
     <div className="not-prose mt-8 rounded-2xl bg-[var(--bg-mint)] p-5">
       <h2 className="text-xl font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[var(--text-dark)]">Compare flights online</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">Search your route and dates, then confirm current availability and all fare conditions with the booking provider.</p>
+      <p className="mt-2 text-sm leading-6 text-[var(--text-dark)]">Search your route and dates, then confirm current availability and all fare conditions with the booking provider.</p>
       <Link to="/?tab=flights#search-widget" className="mt-4 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Search Flights on Trexifly</Link>
     </div>
 
