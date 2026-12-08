@@ -67,28 +67,28 @@ export function GuideIndexEnhancements() {
   return <><Seo title="Travel Guides & Route Insights | Trexifly" description="Read practical travel guides on airport transfers, comparing flights, baggage rules, Hunza and Skardu seasons, and safe road travel in northern Pakistan." path="/guides" /><section className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
     <div className="grid gap-4 md:grid-cols-2">
       <Link to={guides.transfers.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Airport transfers</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Airport transfers</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">International Airport Transfers: Step-by-Step Guide</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare flight details, find the right drop-off address and check provider terms before you travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
       </Link>
       <Link to={guides.northern.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Northern Pakistan</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Northern Pakistan</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Best Time to Visit Hunza &amp; Skardu</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Understand seasonal variation, mountain access, flight weather and practical preparation.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
       </Link>
       <Link to={guides.flights.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Flight planning</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Flight planning</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Compare International &amp; Domestic Flights</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Compare dates, connections, baggage rules and booking conditions before checkout.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
       </Link>
       <Link to={guides.road.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Mountain road safety</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Mountain road safety</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Northern Pakistan Road Travel &amp; Packing</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare your vehicle, check weather and route advisories, and pack for mountain travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
       </Link>
     </div>
   </section></>

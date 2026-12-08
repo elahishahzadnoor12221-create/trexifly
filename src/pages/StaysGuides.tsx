@@ -63,10 +63,10 @@ const guides: Record<GuideId, { path: string; title: string; description: string
 
 export function StaysGuideIndex() {
   return <section aria-label="Original hotel destination guides" className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
-    <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--primary-green)]">Stays destination guides</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">Plan where to stay around the world</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Original neighbourhood and accommodation planning notes for major travel hubs.</p></div>
+    <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Stays destination guides</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">Plan where to stay around the world</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Original neighbourhood and accommodation planning notes for major travel hubs.</p></div>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {(Object.entries(guides) as [GuideId, typeof guides[GuideId]][]).map(([id, guide]) => <Link key={id} to={guide.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Destination stay guide</p><h3 className="mt-2 text-lg font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">{guide.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{guide.description}</p><span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Destination stay guide</p><h3 className="mt-2 text-lg font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">{guide.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{guide.description}</p><span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
       </Link>)}
     </div>
   </section>
