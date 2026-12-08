@@ -71,7 +71,7 @@ export function CookieConsent() {
   if (consent === undefined || consent !== null) return null
 
   return (
-    <aside aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-orange-200 bg-white p-4 text-slate-900 shadow-[0_18px_60px_rgba(20,20,20,.22)] sm:inset-x-5 sm:bottom-5 sm:flex sm:items-center sm:gap-5 sm:p-5">
+    <aside aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-[var(--primary-green)] bg-white p-4 text-slate-900 shadow-[0_18px_60px_rgba(20,20,20,.22)] sm:inset-x-5 sm:bottom-5 sm:flex sm:items-center sm:gap-5 sm:p-5">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-extrabold">Your privacy choices</p>
         <p className="mt-1 text-xs leading-5 text-slate-600">Trexifly uses essential storage for site preferences. Optional analytics are off unless you allow them. Partner websites may use their own cookies when you follow a booking link. <a href="/privacy-policy" className="font-semibold text-[#134E3A] underline">Privacy policy</a>.</p>
