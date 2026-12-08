@@ -18,7 +18,7 @@ const NAV: NavItem[] = [
 export function Logo({ className }: { className?: string }) {
   return <Link to="/" aria-label="Trexifly home" className={cx('trexifly-wordmark flex shrink-0 items-center gap-1.5 font-extrabold tracking-tight', className)}>
     <span>Trexifly</span>
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-[#D4AF37]" fill="currentColor">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-[var(--primary-green)]" fill="currentColor">
       <path d="M21.7 2.3c-.4-.4-1.1-.4-1.6-.1L3.2 12.1c-.8.5-.6 1.7.3 1.9l6.1 1.5 1.5 6.1c.2.9 1.4 1.1 1.9.3L22 3.9c.3-.5.1-1.2-.3-1.6ZM11 13l6.4-6.4-5.1 8.9-.8-2.5L9 12.2 11 13Z" />
     </svg>
   </Link>
@@ -72,9 +72,9 @@ function PrefsMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-1.5 rounded-full border border-orange-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[#F36B16] hover:bg-orange-50 sm:px-3"
+        className="flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[var(--primary-green)] hover:bg-[var(--bg-mint)] sm:px-3"
       >
-        <span className="text-[#FFB800]">{symbol}</span>
+        <span className="text-[var(--primary-green)]">{symbol}</span>
         <span>{currency}</span>
         <span className="text-slate-400">·</span>
         <span className="text-[#134E3A]">{short}</span>
@@ -124,14 +124,14 @@ function PrefsMenu() {
                       aria-pressed={option.code === currency}
                       className={cx(
                         'flex min-h-[58px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition',
-                        option.code === currency ? 'border-[#FFB800] bg-amber-50' : 'border-slate-200 bg-white hover:border-amber-400',
+                        option.code === currency ? 'border-[var(--primary-green)] bg-[var(--bg-mint)]' : 'border-slate-200 bg-white hover:border-[var(--primary-green)]',
                       )}
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold text-slate-900">{option.name}</span>
                         <span className="mt-0.5 block text-[10px] text-slate-500">{option.code}</span>
                       </span>
-                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-amber-600" />}
+                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-[var(--primary-green)]" />}
                     </button>
                   ))}
                 </div>
@@ -186,7 +186,7 @@ function PrefsMenu() {
                   aria-pressed={option.id === lang}
                   className={cx(
                     'rounded-lg border px-2 py-2 text-xs transition',
-                    option.id === lang ? 'border-[#FFB800] bg-amber-50 font-semibold text-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50',
+                    option.id === lang ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] font-semibold text-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50',
                   )}
                 >
                   {option.label}
@@ -225,28 +225,28 @@ export function Header() {
           {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
         </nav>
           <div className="trexifly-header-actions flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
-            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
+            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green-dark)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
             <PrefsMenu />
             <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="trexifly-whatsapp-link inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
-            <Link to="/my-trips" className="hidden rounded-lg border border-[var(--border-light)] px-3 py-2 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] 2xl:inline-flex">My Trips</Link>
+            <Link to="/my-trips" className="hidden rounded-lg border border-[var(--border-light)] px-3 py-2 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white 2xl:inline-flex">My Trips</Link>
             <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">
           {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
-          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-light)] px-3.5 py-2.5 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)]">My Trips</Link>
+          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-light)] px-3.5 py-2.5 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white">My Trips</Link>
         </nav>
       </div>
-      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[#F97316] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
+      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[var(--primary-green)] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
       {authMode && <div role="dialog" aria-modal="true" aria-labelledby="trexifly-auth-title" className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" onClick={()=>setAuthMode(null)}>
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_90px_rgba(80,25,0,.35)]" onClick={e=>e.stopPropagation()}>
-          <div className="bg-gradient-to-br from-[#F97316] via-[#EA580C] to-[#B93600] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-100">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-orange-50">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
+          <div className="bg-[var(--primary-green-dark)] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-white">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-white">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
           <div className="p-6">
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-bold text-amber-950">Sign-in and registration are not connected yet.</p>
-              <p className="mt-2 text-xs leading-5 text-amber-900">Do not enter a password here. This panel does not create or authenticate accounts. Saved trips remain on this browser only.</p>
+            <div className="rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4">
+              <p className="text-sm font-bold text-[var(--text-dark)]">Sign-in and registration are not connected yet.</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-dark)]">Do not enter a password here. This panel does not create or authenticate accounts. Saved trips remain on this browser only.</p>
             </div>
-            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#F97316] px-4 py-3 text-sm font-bold text-white hover:bg-[#EA580C]">Open My Trips</Link>
+            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[var(--primary-green)] px-4 py-3 text-sm font-bold text-white hover:bg-[var(--primary-green-dark)]">Open My Trips</Link>
             <button type="button" onClick={() => setAuthMode(null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
           </div>
         </div>
@@ -278,27 +278,27 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/" className="transition hover:text-[#F97316]">Home</Link></li>
-            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[#F97316]">Stays</Link></li>
-            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[#F97316]">Flights</Link></li>
-            <li><Link to="/umrah" className="transition hover:text-[#F97316]">Umrah & Hajj Packages</Link></li>
-            <li><Link to="/pakistan-tours" className="transition hover:text-[#F97316]">Pakistan Northern Areas Tours</Link></li>
-            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[#F97316]">Airport Transfers</Link></li>
-            <li><Link to="/my-trips" className="transition hover:text-[#F97316]">My Trips / Booking Tracker</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[#F97316]">Account</button></li>
-            <li><Link to="/guides" className="transition hover:text-[#F97316]">Travel Guides</Link></li>
-            <li><Link to="/about" className="transition hover:text-[#F97316]">About Us</Link></li>
-            <li><Link to="/contact" className="transition hover:text-[#F97316]">Contact Support</Link></li>
+            <li><Link to="/" className="transition hover:text-[var(--accent-gold)]">Home</Link></li>
+            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
+            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
+            <li><Link to="/umrah" className="transition hover:text-[var(--accent-gold)]">Umrah & Hajj Packages</Link></li>
+            <li><Link to="/pakistan-tours" className="transition hover:text-[var(--accent-gold)]">Pakistan Northern Areas Tours</Link></li>
+            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
+            <li><Link to="/my-trips" className="transition hover:text-[var(--accent-gold)]">My Trips / Booking Tracker</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[var(--accent-gold)]">Account</button></li>
+            <li><Link to="/guides" className="transition hover:text-[var(--accent-gold)]">Travel Guides</Link></li>
+            <li><Link to="/about" className="transition hover:text-[var(--accent-gold)]">About Us</Link></li>
+            <li><Link to="/contact" className="transition hover:text-[var(--accent-gold)]">Contact Support</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy-policy" className="transition hover:text-[#F97316]">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="transition hover:text-[#F97316]">Terms &amp; Conditions</Link></li>
-            <li><Link to="/affiliate-disclosure" className="transition hover:text-[#F97316]">Affiliate Disclosure</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[#F97316]">Cookie Preferences</button></li>
+            <li><Link to="/privacy-policy" className="transition hover:text-[var(--accent-gold)]">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="transition hover:text-[var(--accent-gold)]">Terms &amp; Conditions</Link></li>
+            <li><Link to="/affiliate-disclosure" className="transition hover:text-[var(--accent-gold)]">Affiliate Disclosure</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[var(--accent-gold)]">Cookie Preferences</button></li>
           </ul>
         </div>
 
@@ -319,7 +319,7 @@ export function Footer() {
 
       <div className="border-t border-gray-100 px-4 py-5">
         <details className="mx-auto max-w-5xl text-xs text-gray-500">
-          <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[#F97316]">Image credits &amp; licences</summary>
+          <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[var(--accent-gold)]">Image credits &amp; licences</summary>
           <div className="mx-auto mt-3 max-w-4xl space-y-2 leading-relaxed">
             <p><a className="font-semibold underline" href="https://unsplash.com/photos/badshahi-mosque-in-lahore-nsl053jtAek" target="_blank" rel="noopener noreferrer">Lahore / Badshahi Mosque</a> - Photo by Syawish Rehman; cropped and served locally as <code>/images/destinations/lahore.webp</code> under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
             <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Faisal_Mosque,Islamabad.jpg" target="_blank" rel="noopener noreferrer">Islamabad / Faisal Mosque</a> - Photo by Aqkh; cropped and served locally as <code>/images/destinations/islamabad.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (crop is an adaptation).</p>

@@ -184,7 +184,7 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
     saveTrip({ title: multiCity ? 'Multi-city flight itinerary' : query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
     setSavedNotice('Itinerary saved to My Trips on this device.')
   }
-  return <div className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 [body:has(&)_#root>footer_a]:!text-white [body:has(&)_#root>footer_button]:!text-white [html[data-theme=dark]_body:has(&)_#root>header_a]:!text-white [body:has(&)_#root>header_.trexifly-whatsapp-link]:!text-[var(--primary-green-dark)] [html[data-theme=dark]_body:has(&)_#root>header_.trexifly-whatsapp-link]:!text-[var(--primary-green-dark)]">
+  return <div className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
     <div className="mx-auto max-w-7xl px-3 sm:px-5">
       <div className="mb-2 flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-700">
         <Link to="/?tab=flights#search-widget" className="inline-flex items-center rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">← Back to Search</Link>
