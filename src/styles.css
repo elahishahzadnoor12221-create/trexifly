@@ -272,7 +272,7 @@
   &:focus-within { border-color:var(--primary-green); box-shadow:0 0 0 3px rgba(13,56,41,0.25); }
 }
 @utility text-gradient {
-  background:linear-gradient(100deg,#E63946 0%,#DC2626 45%,#D99400 100%);
+  background:linear-gradient(100deg, var(--primary-green), var(--primary-green-dark));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 @layer components {
@@ -283,7 +283,7 @@
   .site-header .bg-white\/10 { background:rgb(255 255 255 / .12); }
   .site-header .border-white\/12 { border-color:rgb(255 255 255 / .2); }
   .site-header .text-jade { color:var(--primary-green); }
-  .price-range { background:linear-gradient(90deg,#E63946 0%,#FFB703 100%); }
+  .price-range { background:linear-gradient(90deg, var(--primary-green), var(--primary-green-dark)); }
   .price-range::-webkit-slider-thumb { border-color:var(--primary-green); }
   .price-range::-moz-range-thumb { border-color:var(--primary-green); }
 }
@@ -362,11 +362,11 @@ html,body { background:#FFFFFF; color:#242424; }
 #search-widget h1 span { color:var(--primary-green) !important; }
 #search-widget > div:first-child p { color:#FFFFFF !important; }
 #search-widget form { border-color:var(--primary-green) !important; background:#FFFFFF; box-shadow:0 14px 38px rgba(13,56,41,0.25),0 8px 24px rgb(0 0 0 / .08); }
-#search-widget form button[type=submit] { background:linear-gradient(135deg,#F97316,#EA580C) !important; color:#FFFFFF !important; }
+#search-widget form button[type=submit] { background:linear-gradient(135deg, var(--primary-green), var(--primary-green-dark)) !important; color:#FFFFFF !important; }
 #search-widget form button[type=submit]:hover { background:var(--primary-green-dark) !important; }
 #search-widget form [role=listbox] { border-color:var(--border-light); }
 #search-widget form [role=option]:hover { background:var(--bg-mint); }
-.price-range { background:linear-gradient(90deg,#FF5500,#FFB800); }
+.price-range { background:linear-gradient(90deg, var(--primary-green), var(--primary-green-dark)); }
 .price-range::-webkit-slider-thumb,.price-range::-moz-range-thumb { border-color:var(--primary-green); }
 @keyframes trexifly-logo-float {
   0%, 100% { transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(-3deg); }
@@ -390,22 +390,20 @@ html,body { background:#FFFFFF; color:#242424; }
 /* Stitch-inspired Trexifly landing system: amber signal, crimson route accents, midnight hero. */
 .trexifly-home-hero {
   background:
-    radial-gradient(ellipse at 82% 26%, rgb(245 158 11 / .18), transparent 34%),
-    radial-gradient(ellipse at 58% 100%, rgb(186 0 53 / .18), transparent 42%),
-    linear-gradient(118deg, #101827 0%, #17243a 58%, #101827 100%);
+    linear-gradient(118deg, var(--primary-green-dark), var(--primary-green));
   color: #f8fafc;
 }
 .trexifly-home-hero > div:first-child { display: none; }
 .trexifly-home-hero #search-widget h1 { color: #f8fafc !important; }
 .trexifly-home-hero #search-widget > div:first-child p { color: #FFFFFF !important; }
 .trexifly-home-hero #search-widget form {
-  border: 1px solid rgb(245 158 11 / .48) !important;
+  border: 1px solid var(--primary-green) !important;
   border-radius: 18px;
   box-shadow: 0 22px 55px rgb(0 0 0 / .28), 0 0 0 1px rgb(255 255 255 / .06);
 }
 .trexifly-home-hero #search-widget [role="tab"][aria-selected="true"] {
-  background: #17243a !important;
-  border-color: var(--accent-gold) !important;
+  background: var(--primary-green-dark) !important;
+  border-color: var(--primary-green) !important;
   color: #fff !important;
 }
 .trexifly-home-hero #search-widget [role="tab"][aria-selected="false"] {
