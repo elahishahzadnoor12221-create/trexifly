@@ -431,7 +431,7 @@ html[data-theme="dark"] .site-header {
 html[data-theme="dark"] .site-header [class~="text-slate-700"],
 html[data-theme="dark"] .site-header [class~="text-slate-900"],
 html[data-theme="dark"] .site-header [class~="text-gray-900"] { color: #e5e7eb !important; }
-html[data-theme="dark"] .site-header button:not([class*="bg-[#FF5500]"]) {
+html[data-theme="dark"] .site-header button {
   border-color: #344155;
 }
 html[data-theme="dark"] .home-page,
@@ -443,12 +443,6 @@ html[data-theme="dark"] .results-page [class~="bg-white"],
 html[data-theme="dark"] .landing-page [class~="bg-white"] {
   background-color: #151e2d !important;
   border-color: #2c394c !important;
-}
-html[data-theme="dark"] .home-page [class~="bg-orange-50"],
-html[data-theme="dark"] .results-page [class~="bg-orange-50"],
-html[data-theme="dark"] .landing-page [class~="bg-orange-50"],
-html[data-theme="dark"] .home-page [class~="bg-[#FFF7F2]"] {
-  background-color: #1c2637 !important;
 }
 html[data-theme="dark"] .home-page [class~="text-[#172B4D]"],
 html[data-theme="dark"] .home-page [class~="text-[#242424]"],
@@ -466,8 +460,6 @@ html[data-theme="dark"] .results-page [class~="text-slate-500"],
 html[data-theme="dark"] .landing-page [class~="text-muted"] {
   color: #aab6c7 !important;
 }
-html[data-theme="dark"] .home-page [class*="border-orange-"],
-html[data-theme="dark"] .results-page [class*="border-orange-"],
 html[data-theme="dark"] .landing-page [class*="border-slate-"] {
   border-color: #334155 !important;
 }
@@ -695,7 +687,7 @@ html[data-theme="dark"] #search-widget select option { color: #FFFFFF !important
 #smart-travel-alerts h2,
 #smart-travel-alerts label,
 #smart-travel-alerts legend { color: #0F172A !important; }
-#smart-travel-alerts p:not(.text-\\[\\#FF5500\\]) { color: #334155; }
+#smart-travel-alerts p { color: #334155; }
 #smart-travel-alerts span.rounded-full { color: #334155 !important; border-color: #FDBA74; background: #FFFFFF; }
 #smart-travel-alerts input:not([type="checkbox"]),
 #smart-travel-alerts select {
@@ -946,34 +938,8 @@ html[data-theme="dark"] .site-header [aria-label="Select your currency and langu
 
 
 /* Recolor legacy utility classes on non-home routes; Phase 2 owns the homepage hero and cards. */
-body:not(:has(.home-page)) [class*="bg-[#FF5500]"],
-body:not(:has(.home-page)) [class*="bg-[#F97316]"],
-body:not(:has(.home-page)) [class*="bg-[#EA580C]"],
-body:not(:has(.home-page)) [class*="bg-[#E64A00]"] {
-  background-color: var(--primary-green) !important;
-  color: #FFFFFF !important;
-}
-body:not(:has(.home-page)) [class*="hover:bg-[#E64A00]"]:hover,
-body:not(:has(.home-page)) [class*="hover:bg-[#EA580C]"]:hover {
-  background-color: var(--primary-green-dark) !important;
-}
-body:not(:has(.home-page)) [class*="bg-[#FFF0E8]"],
-body:not(:has(.home-page)) [class*="bg-[#F5F8FF]"] { background-color: var(--bg-mint) !important; }
-body:not(:has(.home-page)) [class*="text-[#FF5500]"],
-body:not(:has(.home-page)) [class*="text-[#E64A00]"],
-body:not(:has(.home-page)) [class*="text-[#F97316]"],
-body:not(:has(.home-page)) [class*="text-[#C2410C]"],
-body:not(:has(.home-page)) [class*="text-[#1F4FD1]"],
-body:not(:has(.home-page)) [class*="text-[#006CE4]"] { color: var(--primary-green) !important; }
-body:not(:has(.home-page)) [class*="text-[#0C162D]"],
-body:not(:has(.home-page)) [class*="text-[#0F172A]"] { color: var(--primary-green-dark) !important; }
 body:not(:has(.home-page)) [class*="text-[#242424]"] { color: var(--text-dark) !important; }
 body:not(:has(.home-page)) [class*="text-[#626262]"] { color: var(--text-muted) !important; }
-body:not(:has(.home-page)) [class*="border-[#FF5500]"],
-body:not(:has(.home-page)) [class*="border-[#F97316]"],
-body:not(:has(.home-page)) [class*="border-[#E64A00]"] { border-color: var(--primary-green) !important; }
-body:not(:has(.home-page)) [class*="text-[#FFB800]"],
-body:not(:has(.home-page)) [class*="text-[#FEBA02]"] { color: var(--primary-green) !important; }
 body:not(:has(.home-page)) { font-size: 16px; }
 body:not(:has(.home-page)) h2 { font-size: 28px; }
 body:not(:has(.home-page)) [class*="card"] h3 { font-size: 18px; }
@@ -1040,15 +1006,6 @@ body:not(:has(.home-page)) small { font-size: 14px; }
   background: var(--primary-green-dark) !important;
   color: #FFFFFF !important;
 }
-#search-widget [class*="border-orange-"],
-#search-widget [class*="border-blue-"] { border-color: var(--border-light) !important; }
-#search-widget [class*="bg-orange-"] { background-color: var(--bg-mint) !important; }
-#search-widget [class*="text-[#FF5500]"],
-#search-widget [class*="text-[#FFB800]"],
-#search-widget [class*="text-[#1F4FD1]"],
-#search-widget [class*="text-[#D97706]"] { color: var(--primary-green) !important; }
-#search-widget [class*="hover:bg-orange-"]:hover { background-color: var(--bg-mint) !important; }
-#search-widget [class*="hover:border-[#FF5500]"]:hover { border-color: var(--primary-green) !important; }
 #search-widget [role="listbox"] { border-color: var(--border-light) !important; }
 #search-widget [role="option"]:hover { background: var(--bg-mint) !important; }
 .trexifly-trust-section { padding-top: 1.5rem; }
