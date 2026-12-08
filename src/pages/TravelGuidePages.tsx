@@ -44,7 +44,7 @@ function ArticleShell({ title, description, children, path }: { title: string; d
   return <>
     <Seo title={title + ' | Trexifly'} description={description} path={path} />
     <div className="min-h-[65vh] bg-white">
-      <header className="bg-[#FF5500] px-4 py-12 text-white sm:py-16">
+      <header className="bg-[var(--primary-green)] px-4 py-12 text-white sm:py-16">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-white/85">Trexifly travel guide</p>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
@@ -53,10 +53,10 @@ function ArticleShell({ title, description, children, path }: { title: string; d
       </header>
       <article className="prose prose-slate mx-auto max-w-4xl px-4 py-10 sm:px-6">
         {children}
-        <div className="not-prose mt-10 rounded-2xl border border-orange-200 bg-orange-50 p-5 sm:p-6">
-          <h2 className="text-xl font-extrabold text-slate-900">Plan with current information</h2>
+        <div className="not-prose mt-10 rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-5 sm:p-6">
+          <h2 className="text-xl font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[var(--text-dark)]">Plan with current information</h2>
           <p className="mt-2 text-sm leading-6 text-slate-700">Trexifly helps you explore travel options. Confirm final availability, conditions and any booking directly with the relevant provider or official authority.</p>
-          <Link to="/guides" className="mt-4 inline-flex font-bold text-[#D94700] underline underline-offset-4">Explore all Trexifly travel guides</Link>
+          <Link to="/guides" className="mt-4 inline-flex font-bold text-[var(--primary-green)] underline underline-offset-4">Explore all Trexifly travel guides</Link>
         </div>
       </article>
     </div>
@@ -66,29 +66,29 @@ function ArticleShell({ title, description, children, path }: { title: string; d
 export function GuideIndexEnhancements() {
   return <><Seo title="Travel Guides & Route Insights | Trexifly" description="Read practical travel guides on airport transfers, comparing flights, baggage rules, Hunza and Skardu seasons, and safe road travel in northern Pakistan." path="/guides" /><section className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
     <div className="grid gap-4 md:grid-cols-2">
-      <Link to={guides.transfers.path} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#FF5500]">Airport transfers</p>
-        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[#D94700]">International Airport Transfers: Step-by-Step Guide</h2>
+      <Link to={guides.transfers.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Airport transfers</p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">International Airport Transfers: Step-by-Step Guide</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare flight details, find the right drop-off address and check provider terms before you travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[#D94700]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
       </Link>
-      <Link to={guides.northern.path} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#FF5500]">Northern Pakistan</p>
-        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[#D94700]">Best Time to Visit Hunza &amp; Skardu</h2>
+      <Link to={guides.northern.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Northern Pakistan</p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Best Time to Visit Hunza &amp; Skardu</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Understand seasonal variation, mountain access, flight weather and practical preparation.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[#D94700]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
       </Link>
-      <Link to={guides.flights.path} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#FF5500]">Flight planning</p>
-        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[#D94700]">Compare International &amp; Domestic Flights</h2>
+      <Link to={guides.flights.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Flight planning</p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Compare International &amp; Domestic Flights</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Compare dates, connections, baggage rules and booking conditions before checkout.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[#D94700]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
       </Link>
-      <Link to={guides.road.path} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#FF5500]">Mountain road safety</p>
-        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[#D94700]">Northern Pakistan Road Travel &amp; Packing</h2>
+      <Link to={guides.road.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Mountain road safety</p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Northern Pakistan Road Travel &amp; Packing</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare your vehicle, check weather and route advisories, and pack for mountain travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[#D94700]">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
       </Link>
     </div>
   </section></>
@@ -138,10 +138,10 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
       <li>Compare the options shown, paying attention to airports, stopovers, total journey time and fare conditions—not just the headline result.</li>
       <li>Open the airline or partner booking page and verify the live fare, baggage allowance for every segment, taxes, seat and change options before completing payment.</li>
     </ol>
-    <div className="not-prose mt-8 rounded-2xl bg-orange-50 p-5">
-      <h2 className="text-xl font-extrabold text-slate-900">Compare flights online</h2>
+    <div className="not-prose mt-8 rounded-2xl bg-[var(--bg-mint)] p-5">
+      <h2 className="text-xl font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[var(--text-dark)]">Compare flights online</h2>
       <p className="mt-2 text-sm leading-6 text-slate-700">Search your route and dates, then confirm current availability and all fare conditions with the booking provider.</p>
-      <Link to="/?tab=flights#search-widget" className="mt-4 inline-flex rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#E64A00]">Search Flights on Trexifly</Link>
+      <Link to="/?tab=flights#search-widget" className="mt-4 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Search Flights on Trexifly</Link>
     </div>
 
     <h2>Flight booking checklist</h2>
@@ -209,7 +209,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
 
     <h2>Plan a custom northern Pakistan trip</h2>
     <p>For general trip-planning guidance, send Trexifly your intended travel month, route (such as Naran, Hunza or Skardu), group size and any mobility or itinerary considerations. Our WhatsApp contact is an enquiry and consultation channel only. It is not a direct tour contract and does not guarantee a driver, vehicle, accommodation, road access or package availability.</p>
-    <a href={WA + '?text=' + encodeURIComponent('Hello Trexifly, I am planning a road trip in northern Pakistan. My intended month is [month], route is [Naran / Hunza / Skardu], and group size is [number]. Please share general seasonal route-safety and packing guidance, and advise which official weather and road updates I should check before departure.')} target="_blank" rel="noreferrer" className="not-prose mt-2 inline-flex rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#E64A00]">Plan Your Custom Trip on WhatsApp</a>
+    <a href={WA + '?text=' + encodeURIComponent('Hello Trexifly, I am planning a road trip in northern Pakistan. My intended month is [month], route is [Naran / Hunza / Skardu], and group size is [number]. Please share general seasonal route-safety and packing guidance, and advise which official weather and road updates I should check before departure.')} target="_blank" rel="noreferrer" className="not-prose mt-2 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Plan Your Custom Trip on WhatsApp</a>
 
     <h2>Official sources and final checks</h2>
     <ul>
@@ -257,10 +257,10 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
       <li>Save the provider's support contact and booking reference.</li>
     </ul>
 
-    <div className="not-prose mt-8 rounded-2xl bg-orange-50 p-5">
+    <div className="not-prose mt-8 rounded-2xl bg-[var(--bg-mint)] p-5">
       <h2 className="text-xl font-extrabold text-slate-900">Compare airport transfers online</h2>
       <p className="mt-2 text-sm leading-6 text-slate-700">Start with your arrival airport and exact destination, then review current provider offers and conditions.</p>
-      <Link to="/?tab=transfers#search-widget" className="mt-4 inline-flex rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#E64A00]">Search Airport Transfers</Link>
+      <Link to="/?tab=transfers#search-widget" className="mt-4 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Search Airport Transfers</Link>
     </div>
 
     <h2>Sources and verification</h2>
@@ -313,7 +313,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
 
     <h2>Plan a custom Hunza or Skardu trip</h2>
     <p>Share your intended month, destination, group size and preferred travel style. Trexifly can receive your enquiry for general trip-planning guidance through WhatsApp. This is a consultation flow—not a direct tour contract, confirmed package or guarantee of transport, accommodation or attraction access.</p>
-    <a href={WA + '?text=' + encodeURIComponent(northernMessage)} target="_blank" rel="noreferrer" className="not-prose mt-2 inline-flex rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#E64A00]">Plan Your Custom Trip on WhatsApp</a>
+    <a href={WA + '?text=' + encodeURIComponent(northernMessage)} target="_blank" rel="noreferrer" className="not-prose mt-2 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Plan Your Custom Trip on WhatsApp</a>
 
     <h2>Official sources</h2>
     <ul>

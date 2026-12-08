@@ -63,10 +63,10 @@ const guides: Record<GuideId, { path: string; title: string; description: string
 
 export function StaysGuideIndex() {
   return <section aria-label="Original hotel destination guides" className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
-    <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#FF5500]">Stays destination guides</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">Plan where to stay around the world</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Original neighbourhood and accommodation planning notes for major travel hubs.</p></div>
+    <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--primary-green)]">Stays destination guides</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">Plan where to stay around the world</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Original neighbourhood and accommodation planning notes for major travel hubs.</p></div>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {(Object.entries(guides) as [GuideId, typeof guides[GuideId]][]).map(([id, guide]) => <Link key={id} to={guide.path} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#FF5500]">Destination stay guide</p><h3 className="mt-2 text-lg font-extrabold text-slate-900 group-hover:text-[#D94700]">{guide.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{guide.description}</p><span className="mt-4 inline-block text-sm font-bold text-[#D94700]">Read guide →</span>
+      {(Object.entries(guides) as [GuideId, typeof guides[GuideId]][]).map(([id, guide]) => <Link key={id} to={guide.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)]">Destination stay guide</p><h3 className="mt-2 text-lg font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">{guide.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{guide.description}</p><span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)]">Read guide →</span>
       </Link>)}
     </div>
   </section>
@@ -85,13 +85,13 @@ export function StaysGuideArticle({ guide }: { guide: GuideId }) {
     canonical.href = 'https://trexifly.com' + item.path
   }, [item, location.pathname])
   return <div className="min-h-[65vh] bg-white">
-    <header className="bg-[#FF5500] px-4 py-12 text-white sm:py-16"><div className="mx-auto max-w-4xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-white/85">Trexifly original destination guide</p><h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{item.title}</h1><p className="mt-4 max-w-3xl text-sm leading-7 text-white/95 sm:text-base">{item.description}</p></div></header>
+    <header className="bg-[var(--primary-green)] px-4 py-12 text-white sm:py-16"><div className="mx-auto max-w-4xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-white/85">Trexifly original destination guide</p><h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{item.title}</h1><p className="mt-4 max-w-3xl text-sm leading-7 text-white/95 sm:text-base">{item.description}</p></div></header>
     <article className="prose prose-slate mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <p>{item.intro}</p>
       {item.sections.map(section => <section key={section.heading}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>}</section>)}
       <h2>Hotel comparison checklist</h2><ul><li>Use matching check-in and check-out dates, guest counts and room counts across providers.</li><li>Confirm the exact property address, room category, bed type and occupancy rules.</li><li>Compare taxes, service fees, breakfast, deposits, payment currency and cancellation deadlines.</li><li>Check transport links, accessibility, check-in hours and property contact details.</li><li>Reconfirm live availability and the final payable amount on the booking provider's website.</li></ul>
       <p><strong>Editorial note:</strong> This guide is original general travel-planning information, not a live property review, weather forecast, local authority notice or guarantee of accommodation availability.</p>
-      <div className="not-prose mt-8 rounded-2xl border border-orange-200 bg-orange-50 p-5"><h2 className="text-xl font-extrabold text-slate-900">Compare stays on Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-700">Enter your destination, dates and guest details to open matching hotel searches with multiple booking providers.</p><Link to="/?tab=hotels#search-widget" className="mt-4 inline-flex rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white">Search Stays</Link></div>
+      <div className="not-prose mt-8 rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-5"><h2 className="text-xl font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[var(--text-dark)]">Compare stays on Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-700">Enter your destination, dates and guest details to open matching hotel searches with multiple booking providers.</p><Link to="/?tab=hotels#search-widget" className="mt-4 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white">Search Stays</Link></div>
     </article>
   </div>
 }
