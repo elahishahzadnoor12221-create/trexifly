@@ -76,7 +76,7 @@ function PrefsMenu() {
       >
         <span className="text-[var(--primary-green)]">{symbol}</span>
         <span>{currency}</span>
-        <span className="text-slate-400">·</span>
+        <span className="text-[var(--primary-green-dark)]">·</span>
         <span className="text-[#134E3A]">{short}</span>
         <Icon name="chevronDown" className={cx('size-3.5 text-faint transition', open && 'rotate-180')} />
       </button>
