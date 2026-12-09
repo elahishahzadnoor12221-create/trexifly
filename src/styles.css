@@ -892,7 +892,7 @@ html, body { background: var(--bg-mint); color: var(--text-dark); font-family: v
 body, .results-page { font-family: var(--font-sans); }
 h1, h2, h3, .font-display { font-family: var(--font-display); }
 .site-header {
-  position: sticky !important; top: 0 !important; z-index: 50;
+  position: sticky !important; top: 0 !important; z-index: 120;
   background: var(--bg-white) !important; color: var(--text-dark) !important;
   border-bottom: 1px solid var(--border-light) !important;
   box-shadow: 0 1px 8px rgb(19 78 58 / .06) !important;
