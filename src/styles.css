@@ -954,10 +954,11 @@ body:not(:has(.home-page)) small { font-size: 14px; }
   padding-bottom: 1.75rem !important;
 }
 .trexifly-home-hero #search-widget { position: relative; z-index: 2; }
+.trexifly-home-hero #search-widget:has([role='dialog'][aria-label='Flight price calendar']) { z-index: 110; }
 .trexifly-home-hero #search-widget form {
   position: relative;
   z-index: 2;
-  transform: translateY(22px);
+  top: 22px;
   margin-bottom: -22px;
   border: 1px solid var(--border-light) !important;
   border-radius: 16px !important;
