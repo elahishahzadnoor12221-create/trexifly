@@ -37,7 +37,9 @@ test('transfer Results retain submitted search details and verified provider han
     expect(url.searchParams.get('id')).toBe(id)
   }
   await expect(page.locator('main article')).toHaveCount(6)
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
 
 test('Stays Results show submitted details and the dynamic Trip.com partner handoff', async ({ page }) => {
@@ -74,5 +76,7 @@ test('Flights without a cached fare show the safe Aviasales and Trip.com partner
   const partner = fallback.getByRole('link', { name: /Continue Search on Partner Portal/ })
   await expect(partner).toHaveAttribute('href', /https:\/\/www\.aviasales\.com\/search\/.+marker=806576/)
   await expect(fallback.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
