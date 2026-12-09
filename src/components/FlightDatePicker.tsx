@@ -144,7 +144,13 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
       <span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span>
       <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800"><span>{returnValue || 'Choose return date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
     </>}
-    {open && <div role="dialog" aria-label="Flight price calendar" className="absolute bottom-full -left-6 top-auto z-[100] mb-2 box-border h-auto max-h-[min(72vh,640px)] w-[min(94vw,760px)] overflow-y-auto overscroll-contain rounded-2xl sm:bottom-auto sm:left-auto sm:mb-0 sm:top-full border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:left-auto sm:right-0">
+    {open && <div role="dialog" aria-label="Flight price calendar" className="fixed inset-x-3 bottom-3 mx-auto box-border flex h-auto max-h-[min(72dvh,640px)] w-auto max-w-[760px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl z-[100] min-[1200px]:absolute min-[1200px]:inset-x-auto min-[1200px]:bottom-auto min-[1200px]:left-auto min-[1200px]:mb-0 min-[1200px]:top-full min-[1200px]:right-0 min-[1200px]:mx-0 min-[1200px]:w-[min(94vw,760px)] min-[1200px]:max-w-none dark:border-slate-700 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 justify-end min-[1200px]:hidden">
+        <button type="button" aria-label="Close calendar" onClick={() => setOpen(false)} className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 [html[data-theme=dark]_&]:bg-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] focus-visible:ring-offset-2 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-900">
+          <Icon name="close" className="pointer-events-none size-5" />
+        </button>
+      </div>
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-base font-extrabold text-slate-900 dark:text-white">Flexible flight dates</h2><p className="text-[11px] text-slate-500">Daily cached lowest fares · rolling 12-month window</p></div>
         <div className="flex flex-wrap items-center gap-2">
@@ -168,7 +174,10 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
         {loading && <span role="status" className="text-[10px] text-slate-500">Loading fares…</span>}
       </div>
       {calendarNotice && <p role="status" className="mt-2 min-w-0 break-words text-xs text-slate-700 dark:text-slate-300">{calendarNotice}</p>}
-      <button type="button" disabled={!value || value < today || !roundTripReady} onClick={() => setOpen(false)} className="mt-3 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">Select for {tripType === 'One-way' ? 'one-way trip' : 'round-trip'}{displayFare ? ' — from ' + money(displayFare, displayCurrency) : ''}</button>
+      </div>
+      <div className="mt-4 shrink-0 border-t border-slate-100 pt-4 dark:border-slate-700">
+        <button type="button" disabled={!value || value < today || !roundTripReady} onClick={() => setOpen(false)} className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">Select for {tripType === 'One-way' ? 'one-way trip' : 'round-trip'}{displayFare ? ' — from ' + money(displayFare, displayCurrency) : ''}</button>
+      </div>
     </div>}
   </div>
 }
