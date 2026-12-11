@@ -46,7 +46,7 @@ function PackageCards({ packages, cta }: { packages: Package[]; cta: string }) {
       <div className="my-5 h-px bg-white/20" />
       <p className="text-[10px] font-bold uppercase tracking-[.16em] text-white">Package includes</p>
       <ul className="mt-3 flex-1 space-y-2.5 text-sm leading-5 text-white/90">{item.includes.map(line => <li key={line} className="flex gap-2"><span className="mt-0.5 text-[#FFD27A]">✓</span><span>{line}</span></li>)}</ul>
-      <a href={whatsapp(item.title)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#07C369] px-4 py-3 text-center text-sm font-extrabold text-[#062B18] shadow-lg shadow-black/15 transition hover:bg-[#05A85A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{cta}</a>
+      <a href={whatsapp(item.title)} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--primary-green)] px-4 py-3 text-center text-sm font-extrabold text-white shadow-lg shadow-black/15 transition hover:bg-[var(--primary-green-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{cta}</a>
       <p className="mt-3 text-center text-[10px] leading-4 text-white/65">Rates and availability are confirmed by our travel team before booking.</p>
     </article>)}
   </div>
