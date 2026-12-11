@@ -85,12 +85,12 @@ function PrefsMenu() {
         <div
           role="dialog"
           aria-label="Select your currency and language"
-          className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-[min(23rem,calc(100vw-1.5rem))] animate-fade rounded-card p-4 shadow-2xl sm:p-5"
+          className="glass !whitespace-normal absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[calc(100dvh-5rem)] w-[min(23rem,calc(100vw-1.5rem))] min-w-0 flex-col overflow-x-hidden overflow-y-auto rounded-card p-4 shadow-2xl sm:p-5 max-[639px]:fixed max-[639px]:inset-x-2 max-[639px]:top-2 max-[639px]:w-auto max-[639px]:max-h-[calc(100dvh-1rem)]"
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="font-display text-base font-semibold text-ink">Select your currency</h2>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-base font-semibold text-ink [html[data-theme=dark]_&]:!text-[#E8F0EC]">Select your currency</h2>
+              <p className="mt-1 min-w-0 break-words text-[11px] leading-relaxed text-muted [html[data-theme=dark]_&]:!text-[#A9BDB4]">
                 Where applicable, prices will be converted to—and shown in—the currency you select. The currency you pay in may differ based on your reservation, and a service fee may also apply.
               </p>
             </div>
@@ -99,22 +99,22 @@ function PrefsMenu() {
             </button>
           </div>
 
-          <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-rose">
-            <Icon name="search" className="size-4 shrink-0 text-slate-400" />
+          <label className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-rose [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
+            <Icon name="search" className="size-4 shrink-0 text-slate-400 [html[data-theme=dark]_&]:!text-[#A9BDB4]" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search currency or code"
               aria-label="Search currency or code"
-              className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              className="min-w-0 w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:placeholder:!text-[#A9BDB4]"
             />
           </label>
 
-          <div className="mt-4 max-h-[min(56vh,26rem)] space-y-4 overflow-y-auto pr-1">
+          <div className="mt-4 min-h-0 min-w-0 w-full space-y-4 overflow-x-hidden overflow-y-auto pr-1">
             {!query.trim() && (
               <section>
-                <p className="eyebrow text-faint">Suggested for you</p>
+                <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">Suggested for you</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {suggested.map((option) => (
                     <button
@@ -123,15 +123,15 @@ function PrefsMenu() {
                       onClick={() => chooseCurrency(option.code)}
                       aria-pressed={option.code === currency}
                       className={cx(
-                        'flex min-h-[58px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition',
-                        option.code === currency ? 'border-[var(--primary-green)] bg-[var(--bg-mint)]' : 'border-slate-200 bg-white hover:border-[var(--primary-green)]',
+                        'flex min-h-[58px] min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition [html[data-theme=dark]_&]:!text-[#E8F0EC]',
+                        option.code === currency ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!border-[var(--accent-gold)] [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-slate-200 bg-white hover:border-[var(--primary-green)] [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520] [html[data-theme=dark]_&]:hover:!border-[var(--accent-gold)]',
                       )}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-slate-900">{option.name}</span>
-                        <span className="mt-0.5 block text-[10px] text-slate-500">{option.code}</span>
+                        <span className="block min-w-0 whitespace-normal break-words text-xs font-semibold text-slate-900 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{option.name}</span>
+                        <span className="mt-0.5 block text-[10px] text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{option.code}</span>
                       </span>
-                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-[var(--primary-green)]" />}
+                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white" />}
                     </button>
                   ))}
                 </div>
@@ -139,7 +139,7 @@ function PrefsMenu() {
             )}
 
             <section>
-              <p className="eyebrow text-faint">{query.trim() ? 'Search results' : 'All currencies'}</p>
+              <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">{query.trim() ? 'Search results' : 'All currencies'}</p>
               <div className="mt-2 divide-y divide-slate-100">
                 {filteredCurrencies.map((option) => (
                   <button
@@ -147,54 +147,54 @@ function PrefsMenu() {
                     type="button"
                     onClick={() => chooseCurrency(option.code)}
                     aria-pressed={option.code === currency}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 text-left transition hover:bg-slate-50"
+                    className={cx('flex w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-2.5 py-2.5 text-left transition [html[data-theme=dark]_&]:!text-[#E8F0EC]', option.code === currency ? 'border-[var(--accent-gold)] bg-[var(--primary-green-dark)] text-white [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-transparent hover:bg-slate-50 [html[data-theme=dark]_&]:hover:!bg-[#142520]')}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-slate-800">{option.name}</span>
-                      <span className="block text-[10px] tracking-wide text-slate-500">{option.code}</span>
+                      <span className="block min-w-0 whitespace-normal break-words text-sm font-medium text-slate-800 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{option.name}</span>
+                      <span className="block text-[10px] tracking-wide text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{option.code}</span>
                     </span>
                     {option.code === currency
-                      ? <Icon name="check" className="size-4 shrink-0 text-rose" />
-                      : <span className="text-xs text-slate-400">{new Intl.NumberFormat('en', { style: 'currency', currency: option.code, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find((part) => part.type === 'currency')?.value ?? option.code}</span>}
+                      ? <Icon name="check" className="size-4 shrink-0 text-white" />
+                      : <span className="text-xs text-slate-600">{new Intl.NumberFormat('en', { style: 'currency', currency: option.code, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find((part) => part.type === 'currency')?.value ?? option.code}</span>}
                   </button>
                 ))}
-                {filteredCurrencies.length === 0 && <p className="px-2.5 py-5 text-center text-sm text-slate-500">No matching currency found.</p>}
+                {filteredCurrencies.length === 0 && <p className="px-2.5 py-5 text-center text-sm text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">No matching currency found.</p>}
               </div>
             </section>
 
             {!query.trim() && (
-              <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-3">
+              <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-3 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Property's currency</span>
-                  <span className="text-sm font-semibold text-slate-500">€ $ £</span>
+                  <span className="text-xs font-semibold text-slate-700 [html[data-theme=dark]_&]:!text-[#E8F0EC]">Property's currency</span>
+                  <span className="text-sm font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">€ $ £</span>
                 </div>
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">
                   Original property currency will be shown when the booking partner provides it.
                 </p>
               </section>
             )}
           </div>
 
-          <div className="mt-3 border-t border-slate-200 pt-3">
-            <p className="eyebrow text-faint">Language</p>
+          <div className="mt-3 border-t border-slate-200 pt-3 [html[data-theme=dark]_&]:!border-[#24382F]">
+            <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">Language</p>
             <div className="mt-2 grid grid-cols-3 gap-1.5">
               {LANGUAGES.map((option) => (
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => setLang(option.id)}
+                  onClick={() => { setLang(option.id); setOpen(false) }}
                   aria-pressed={option.id === lang}
                   className={cx(
                     'rounded-lg border px-2 py-2 text-xs transition',
-                    option.id === lang ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] font-semibold text-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50',
+                    option.id === lang ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] font-semibold text-slate-900 [html[data-theme=dark]_&]:!border-[var(--accent-gold)] [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:hover:!bg-[#142520]',
                   )}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">Only selected interface labels are translated. Some pages and partner content remain in English.</p>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Only selected interface labels are translated. Some pages and partner content remain in English.</p>
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">
               {fxMessage}{fxUpdatedAt ? ' Last update: ' + new Date(fxUpdatedAt).toLocaleString() + '.' : ''}
             </p>
           </div>
