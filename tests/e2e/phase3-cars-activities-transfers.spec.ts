@@ -55,7 +55,9 @@ test('Airport transfer handoffs expose Kiwitaxi, GetTransfer and Intui with veri
     expect(url.searchParams.get('id')).toBe(id)
   }
   await expect(page.locator('main article')).toHaveCount(6)
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
 
 test('Legacy activity result URLs do not display unsupported Tiqets inventory or activity cards', async ({ page }) => {

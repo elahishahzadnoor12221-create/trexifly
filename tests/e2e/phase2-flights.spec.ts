@@ -45,7 +45,9 @@ test('flight result cards show the cached fare, route, transparent caveat and al
   await expect(page.getByRole('link', { name: /Book on Aviasales/ })).toHaveAttribute('href', 'https://aviasales.tpx.lv/ZOqzJHaf')
   await expect(page.getByRole('link', { name: /Open on Trexifly/ })).toHaveAttribute('href', 'https://flights.trexifly.com/?flightSearch=' + flightCode(departure))
   await expect(page.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
-  await expect(page.locator('a[href*="wa.me"], a[href*="whatsapp.com"], button[aria-label*="WhatsApp"]')).toHaveCount(0)
+  await expect(page.locator('main a[href*="wa.me"], main a[href*="whatsapp.com"], main button[aria-label*="WhatsApp"]')).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
 
 test('no exact-date cached fare shows a clearly labelled partner fallback without fabricated flexible prices', async ({ page }) => {
@@ -124,5 +126,7 @@ test('uses nearby-date cached fares as full flight cards when exact-date offers 
   await expect(cards.getByRole('link', { name: /Open on Trexifly/ })).toHaveAttribute('href', nearbyOffer.trexiflyBookingUrl)
   await expect(cards.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
   await expect(page.getByRole('heading', { name: 'No cached fares found for these exact dates' })).toHaveCount(0)
-  await expect(page.locator('a[href*="wa.me"], a[href*="whatsapp.com"], button[aria-label*="WhatsApp"]')).toHaveCount(0)
+  await expect(page.locator('main a[href*="wa.me"], main a[href*="whatsapp.com"], main button[aria-label*="WhatsApp"]')).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })

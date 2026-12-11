@@ -27,7 +27,9 @@ test('Flights render native Trexifly fare cards and never expose WhatsApp or an 
   await expect(cards.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
   await expect(cards.locator('a[data-affiliate-marker="806576"]')).toHaveCount(2)
   await expect(page.locator('#tpwl-search, #tpwl-tickets, script#tpwl-widget-main, iframe')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
   await expect(page.locator('body')).not.toContainText('806576')
 })
 
@@ -41,7 +43,9 @@ test('Homepage Flights search navigates to branded Results in the same tab', asy
   await expect(page).toHaveURL(/\/results\?type=flights/)
   await expect(page.getByRole('region', { name: 'Flight result cards' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Available flight fares' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
 
 test('Invalid airport input keeps the validation alert and does not navigate', async ({ page }) => {
