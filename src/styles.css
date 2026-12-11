@@ -550,6 +550,21 @@ html[data-theme="dark"] .trexifly-guest-menu select {
   overscroll-behavior: contain;
 }
 
+@media (max-width: 639px) {
+  .trexifly-home-hero #search-widget .trexifly-guest-menu {
+    position: fixed;
+    inset-inline: 8px;
+    top: auto;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+    max-height: min(70dvh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* Trexifly traveller dropdown contrast: the theme switch uses data-theme, not a .dark root class. */
 html[data-theme="dark"] .trexifly-guest-toggle {
   background-color: #151e2d !important;
@@ -954,7 +969,8 @@ body:not(:has(.home-page)) small { font-size: 14px; }
   padding-bottom: 1.75rem !important;
 }
 .trexifly-home-hero #search-widget { position: relative; z-index: 2; }
-.trexifly-home-hero #search-widget:has([role='dialog'][aria-label='Flight price calendar']) { z-index: 110; }
+.trexifly-home-hero #search-widget:has([role='dialog'][aria-label='Flight price calendar']),
+.trexifly-home-hero #search-widget:has(.trexifly-guest-menu) { z-index: 110; }
 .trexifly-home-hero #search-widget form {
   position: relative;
   z-index: 2;
