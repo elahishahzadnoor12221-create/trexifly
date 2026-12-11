@@ -8,9 +8,9 @@ import { Icon, type IconName } from './Icons'
 type NavItem = { key: string; to: string; icon: IconName; short: string }
 
 const NAV: NavItem[] = [
-  { key: 'hotels', to: '/?tab=hotels#search-widget', icon: 'bed', short: 'Stays' },
-  { key: 'flights', to: '/?tab=flights#search-widget', icon: 'plane', short: 'Flights' },
-  { key: 'transfers', to: '/?tab=transfers#search-widget', icon: 'car', short: 'Airport Transfers' },
+  { key: 'hotels', to: '/?tab=hotels', icon: 'bed', short: 'Stays' },
+  { key: 'flights', to: '/?tab=flights', icon: 'plane', short: 'Flights' },
+  { key: 'transfers', to: '/?tab=transfers', icon: 'car', short: 'Airport Transfers' },
   { key: 'umrah', to: '/umrah', icon: 'compass', short: 'Umrah & Hajj' },
   { key: 'northern', to: '/pakistan-tours', icon: 'mapPin', short: 'Northern Areas Tours' },
 ]
@@ -222,7 +222,7 @@ export function Header() {
         <div className="trexifly-header-main flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
           <Logo />
                   <nav aria-label="Travel categories" className="hidden min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap 2xl:flex">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
+          {NAV.map(item => <Link key={item.key} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
         </nav>
           <div className="trexifly-header-actions flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
             <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green-dark)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
@@ -233,7 +233,7 @@ export function Header() {
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
+          {NAV.map(item => <Link key={item.key} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
           <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-light)] px-3.5 py-2.5 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white">My Trips</Link>
         </nav>
       </div>
@@ -279,11 +279,11 @@ export function Footer() {
           <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
           <ul className="space-y-2 text-sm">
             <li><Link to="/" className="transition hover:text-[var(--accent-gold)]">Home</Link></li>
-            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
-            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
+            <li><Link to="/?tab=hotels" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
+            <li><Link to="/?tab=flights" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
             <li><Link to="/umrah" className="transition hover:text-[var(--accent-gold)]">Umrah & Hajj Packages</Link></li>
             <li><Link to="/pakistan-tours" className="transition hover:text-[var(--accent-gold)]">Pakistan Northern Areas Tours</Link></li>
-            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
+            <li><Link to="/?tab=transfers" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
             <li><Link to="/my-trips" className="transition hover:text-[var(--accent-gold)]">My Trips / Booking Tracker</Link></li>
             <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[var(--accent-gold)]">Account</button></li>
             <li><Link to="/guides" className="transition hover:text-[var(--accent-gold)]">Travel Guides</Link></li>
