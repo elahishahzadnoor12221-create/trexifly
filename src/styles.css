@@ -1339,3 +1339,35 @@ html[data-theme="dark"] .trexifly-b2b-section p:first-child { color: #A9D3BE !im
     padding-right: 1.4rem;
   }
 }
+
+/* Shared location suggestion list contrast: Stays, Flights and Airport Transfers. */
+html[data-theme="dark"] #search-widget [role="listbox"] {
+  color-scheme: dark;
+  background-color: #142520 !important;
+  color: #E8F0EC !important;
+  border-color: #24382F !important;
+  scrollbar-color: #52645D #142520;
+}
+html[data-theme="dark"] #search-widget [role="listbox"] [role="option"] {
+  color: #E8F0EC !important;
+  background-color: transparent !important;
+}
+html[data-theme="dark"] #search-widget [role="listbox"] [role="option"]:hover,
+html[data-theme="dark"] #search-widget [role="listbox"] [role="option"]:focus-visible {
+  color: #FFFFFF !important;
+  background-color: var(--primary-green-dark) !important;
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -2px;
+}
+html[data-theme="dark"] #search-widget [role="listbox"] [role="option"][aria-selected="true"] {
+  color: #FFFFFF !important;
+  background-color: var(--primary-green-dark) !important;
+  box-shadow: inset 3px 0 0 var(--accent-gold);
+}
+html[data-theme="dark"] #search-widget [role="listbox"] [role="option"] > span:first-child {
+  color: #E8F0EC !important;
+  background-color: #1B3B30 !important;
+}
+html[data-theme="dark"] #search-widget [role="listbox"] p {
+  color: #A9BDB4 !important;
+}
