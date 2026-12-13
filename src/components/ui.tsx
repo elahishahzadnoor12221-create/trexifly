@@ -15,7 +15,7 @@ export function Button({
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-pill px-5 py-3 text-sm font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50',
         variant === 'gold'
-          ? 'bg-[linear-gradient(100deg,#f7dda8,#f2c879_46%,#e0aa58)] text-[#0b1020] shadow-gold hover:brightness-105'
+          ? 'bg-[linear-gradient(100deg,#f7dda8,#f2c879_46%,#e0aa58)] text-[#0D3829] shadow-gold hover:brightness-105'
           : 'border border-white/15 bg-white/[0.04] text-ink hover:bg-white/[0.09]',
         className,
       )}

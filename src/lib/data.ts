@@ -28,8 +28,9 @@ export type SearchQuery = {
 }
 
 export type Place = { city: string; code?: string; airport?: string; country: string }
-export type AirportRecord = { code: string; name: string; cityCode: string | null; city: string; countryCode: string; country: string; timeZone: string | null; latitude: number | null; longitude: number | null; flightable: boolean; type: string }
-export type CountryRecord = { code: string; name: string; currency: string | null }
+export type AirportRecord = { code: string; name: string; cityCode: string | null; city: string; countryCode: string; countryCode3?: string | null; country: string; timeZone: string | null; latitude: number | null; longitude: number | null; flightable: boolean; type: string }
+export type CityRecord = { code: string; name: string; countryCode: string; countryCode3: string | null; country: string; timeZone: string | null; latitude: number | null; longitude: number | null; hasFlightableAirport: boolean }
+export type CountryRecord = { code: string; code3?: string | null; name: string; currency: string | null }
 
 /** User-facing geography labels for reviewed source-country conflicts. Raw countryCode/country values remain unchanged for provider and booking compatibility. */
 export const AIRPORT_DISPLAY_REGION_OVERRIDES: Record<string, string> = {
@@ -55,27 +56,89 @@ export function getAirportDisplayRegion(airport: Pick<AirportRecord, 'code' | 'c
 }
 let airportDirectory: AirportRecord[] = []
 let airportsByCode = new Map<string, AirportRecord>()
+let cityDirectory: CityRecord[] = []
+let citiesByCode = new Map<string, CityRecord>()
 export function setAirportDirectory(records: AirportRecord[]): void {
   airportDirectory = records.filter((airport) => airport.type === 'airport' && /^[A-Z]{3}$/.test(airport.code))
   airportsByCode = new Map(airportDirectory.map((airport) => [airport.code, airport]))
 }
-/** Resolve a known airport code, airport name, city name, or IATA city code. */
+export function setCityDirectory(records: CityRecord[]): void {
+  cityDirectory = records.filter((city) => /^[A-Z]{3}$/.test(city.code))
+  citiesByCode = new Map(cityDirectory.map((city) => [city.code, city]))
+}
+const normalizeIataSearch = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase()
+const formatAirportSuggestion = (airport: AirportRecord): string => {
+  const cityCode = airport.cityCode && airport.cityCode !== airport.code ? ` (${airport.cityCode})` : ''
+  const countryCode = airport.countryCode3 ? ` (${airport.countryCode3})` : ''
+  return `${airport.name} (${airport.code}) · ${airport.city}${cityCode}, ${airport.country}${countryCode}`
+}
+const formatCitySuggestion = (city: CityRecord): string => {
+  const countryCode = city.countryCode3 ? ` (${city.countryCode3})` : ''
+  return `${city.name} (${city.code}) · ${city.country}${countryCode}`
+}
+/** Return true when the query exactly identifies a known airport, airport code, city, or city code. */
+export function hasExactIataLocationMatch(value: string): boolean {
+  const term = value.trim()
+  if (!term) return false
+  const upper = term.toUpperCase()
+  if (/^[A-Z]{3}$/.test(upper)) return airportsByCode.has(upper) || citiesByCode.has(upper) || airportDirectory.some(item => item.cityCode === upper)
+  const normalized = normalizeIataSearch(term)
+  return airportDirectory.some(item => normalizeIataSearch(item.name) === normalized || normalizeIataSearch(item.city) === normalized) || cityDirectory.some(item => normalizeIataSearch(item.name) === normalized)
+}
+/** Search IATA airport and city codes before falling back to general geocoding. */
+export function getIataLocationSuggestions(value: string, limit = 12): string[] {
+  const term = value.trim()
+  if (!term) return []
+  const upper = term.toUpperCase()
+  if (/^[A-Z]{3}$/.test(upper)) {
+    const airport = airportsByCode.get(upper)
+    if (airport) return [formatAirportSuggestion(airport)]
+    const city = citiesByCode.get(upper)
+    if (city) {
+      const related = airportDirectory.filter(item => item.cityCode === city.code).slice(0, 8).map(formatAirportSuggestion)
+      return [formatCitySuggestion(city), ...related].slice(0, limit)
+    }
+    const cityAirports = airportDirectory.filter(item => item.cityCode === upper)
+    if (cityAirports.length) {
+      const first = cityAirports[0]
+      const countryCode = first.countryCode3 ? ` (${first.countryCode3})` : ''
+      return [`${first.city} (${upper}) · ${first.country}${countryCode}`, ...cityAirports.slice(0, 8).map(formatAirportSuggestion)].slice(0, limit)
+    }
+    return []
+  }
+  const normalized = normalizeIataSearch(term)
+  const exactCities = cityDirectory.filter(city => normalizeIataSearch(city.name) === normalized)
+  const exactAirports = airportDirectory.filter(airport => normalizeIataSearch(airport.name) === normalized || normalizeIataSearch(airport.city) === normalized)
+  const prefixCities = cityDirectory.filter(city => normalizeIataSearch(city.name).startsWith(normalized)).slice(0, 4)
+  const partialAirports = airportDirectory.filter(airport => normalizeIataSearch(airport.name).includes(normalized) || normalizeIataSearch(airport.city).includes(normalized)).slice(0, 6)
+  return [...new Set([
+    ...exactCities.map(formatCitySuggestion),
+    ...exactAirports.map(formatAirportSuggestion),
+    ...prefixCities.map(formatCitySuggestion),
+    ...partialAirports.map(formatAirportSuggestion),
+  ])].slice(0, limit)
+}
+/** Resolve an exact airport or city IATA code before attempting name-based matching. */
 export function resolveFlightLocationCode(value: string): string {
   const explicit = value.match(/\(([A-Z]{3})\)/i)?.[1] ?? value.trim().match(/^([A-Z]{3})$/i)?.[1]
   if (explicit) {
     const code = explicit.toUpperCase()
-    if (airportsByCode.has(code) || airportDirectory.some((airport) => airport.cityCode === code)) return code
+    if (airportsByCode.has(code) || citiesByCode.has(code) || airportDirectory.some((airport) => airport.cityCode === code)) return code
     return PLACES.find((place) => place.code === code)?.code ?? ''
   }
-  const normalized = value.trim().toLocaleLowerCase()
+  const normalized = normalizeIataSearch(value)
   if (!normalized) return ''
-  const airport = airportDirectory.find((item) => item.name.toLocaleLowerCase() === normalized)
+  const airport = airportDirectory.find((item) => normalizeIataSearch(item.name) === normalized)
   if (airport) return airport.code
-  const cityMatches = airportDirectory.filter((item) => item.city.toLocaleLowerCase() === normalized)
+  const city = cityDirectory.find((item) => normalizeIataSearch(item.name) === normalized)
+  if (city) return city.code
+  const cityMatches = airportDirectory.filter((item) => normalizeIataSearch(item.city) === normalized)
   if (cityMatches.length) return cityMatches[0].cityCode ?? cityMatches[0].code
-  const partial = airportDirectory.find((item) => item.name.toLocaleLowerCase().includes(normalized) || item.city.toLocaleLowerCase().includes(normalized))
+  const partialCity = cityDirectory.find((item) => normalizeIataSearch(item.name).includes(normalized))
+  if (partialCity) return partialCity.code
+  const partial = airportDirectory.find((item) => normalizeIataSearch(item.name).includes(normalized) || normalizeIataSearch(item.city).includes(normalized))
   if (partial) return partial.cityCode ?? partial.code
-  return PLACES.find((place) => place.code && (normalized.includes(place.city.toLocaleLowerCase()) || (!!place.airport && normalized.includes(place.airport.toLocaleLowerCase()))))?.code ?? ''
+  return PLACES.find((place) => place.code && (normalized.includes(normalizeIataSearch(place.city)) || (!!place.airport && normalized.includes(normalizeIataSearch(place.airport)))))?.code ?? ''
 }
 
 export const PLACES: Place[] = [

@@ -158,13 +158,13 @@ function CopyCode({ code }: { code: string }) {
   }
 
   return (
-    <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-dashed border-[#FF5500] bg-[#FFF7F2] px-3 py-2">
-      <span className="min-w-0 truncate font-mono text-sm font-bold text-[#172B4D]">Code: {code}</span>
+    <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--border-light)] bg-[var(--bg-mint)] px-3 py-2">
+      <span className="min-w-0 truncate font-mono text-sm font-bold text-[var(--primary-green-dark)]">Code: {code}</span>
       <button
         type="button"
         onClick={() => void copy()}
         aria-label={'Copy promo code ' + code}
-        className="shrink-0 rounded-lg bg-[#172B4D] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#0F1F3A]"
+        className="shrink-0 rounded-lg bg-[var(--primary-green)] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[var(--primary-green-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
       >
         {copied ? 'Copied!' : 'Copy'}
       </button>
@@ -204,44 +204,44 @@ export function PromoDeals() {
   }, [])
 
   return (
-    <section aria-labelledby="promo-deals-title" className="bg-[#FFF7F2] py-11 sm:py-14">
+    <section aria-labelledby="promo-deals-title" className="trexifly-promo-deals bg-white py-11 sm:py-14">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">{hasLimitedOffers ? 'Limited-time partner offers' : 'Partner travel services'}</p>
-            <h2 id="promo-deals-title" className="mt-2 text-2xl font-extrabold text-[#172B4D] sm:text-3xl">{hasLimitedOffers ? 'Exclusive Travel Promo Deals' : 'Explore Travel Partner Services'}</h2>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--primary-green)]">{hasLimitedOffers ? 'Limited-time partner offers' : 'Partner travel services'}</p>
+            <h2 id="promo-deals-title" className="mt-2 text-2xl font-extrabold text-[var(--primary-green-dark)] sm:text-3xl">{hasLimitedOffers ? 'Exclusive Travel Promo Deals' : 'Explore Travel Partner Services'}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Explore current partner offers. Check eligibility, final pricing and full terms on the partner website before purchase.</p>
           </div>
-          <span className="rounded-full border border-orange-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600">{loading ? 'Checking latest offers\u2026' : source === 'sheet' ? 'Live sheet feed' : 'Partner offers'}</span>
+          <span className="rounded-full border border-[var(--border-light)] bg-[var(--bg-mint)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-muted)]">{loading ? 'Checking latest offers\u2026' : source === 'sheet' ? 'Live sheet feed' : 'Partner offers'}</span>
         </div>
         {deals.length > 0 ? (
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {deals.map((deal) => {
               const partner = findVerifiedAffiliatePartner(deal.affiliate_url)
               const category: TripCategory | null = partner ? (partner.category === 'tours' ? 'activities' : partner.category) : null
-              return <article key={deal.brand + '-' + (deal.evergreen ? 'evergreen' : deal.expiry_date)} className="flex h-full flex-col rounded-2xl border border-orange-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#FF5500] hover:shadow-xl hover:shadow-orange-100">
+              return <article key={deal.brand + '-' + (deal.evergreen ? 'evergreen' : deal.expiry_date)} className="trexifly-promo-card flex h-full flex-col rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="rounded-lg bg-[#FFF0E8] px-3 py-1.5 text-sm font-extrabold text-[#B83B00]">{deal.brand}</span>
-                  {deal.evergreen ? null : <span className="rounded-full bg-[#FF5500] px-3 py-1.5 text-sm font-extrabold text-white">{deal.discount}</span>}
+                  <span className="rounded-lg bg-[var(--bg-mint)] px-3 py-1.5 text-sm font-extrabold text-[var(--primary-green)]">{deal.brand}</span>
+                  {deal.evergreen ? null : <span className="rounded-full bg-[var(--primary-green)] px-3 py-1.5 text-sm font-extrabold text-white">{deal.discount}</span>}
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-[#172B4D]">{deal.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{deal.description}</p>
+                <h3 className="mt-4 text-lg font-bold text-[var(--primary-green-dark)]">{deal.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-[var(--text-muted)]">{deal.description}</p>
                 {deal.code ? <CopyCode code={deal.code} /> : null}
                 {deal.evergreen ? null : (
-                  <p className="mt-4 text-xs text-slate-500">Offer ends {new Date(deal.expiry_date + 'T23:59:59').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                  <p className="mt-4 text-xs text-[var(--text-muted)]">Offer ends {new Date(deal.expiry_date + 'T23:59:59').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
                 )}
-                <a href={partner?.url ?? '#'} onClick={() => { if (partner && category) recordPartnerCheckout({ title: deal.title, category, origin: '', destination: deal.brand, departureDate: '', returnDate: '', partner: partner.name, partnerUrl: partner.url }) }} data-affiliate-status="verified" target="_blank" rel="nofollow noopener sponsored" className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#FF5500] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#E64A00]">{deal.evergreen ? 'Book transfer' : 'Claim Deal'} <span aria-hidden="true" className="ml-2">{'\u2197'}</span></a>
+                <a href={partner?.url ?? '#'} onClick={() => { if (partner && category) recordPartnerCheckout({ title: deal.title, category, origin: '', destination: deal.brand, departureDate: '', returnDate: '', partner: partner.name, partnerUrl: partner.url }) }} data-affiliate-status="verified" target="_blank" rel="nofollow noopener sponsored" className="mt-4 inline-flex items-center justify-center rounded-xl bg-[var(--accent-gold)] px-4 py-3 text-sm font-bold text-[var(--primary-green-dark)] transition hover:bg-[var(--accent-gold-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--primary-green)]">{deal.evergreen ? 'Book transfer' : 'Claim Deal'} <span aria-hidden="true" className="ml-2">{'\u2197'}</span></a>
               </article>
             })}
           </div>
         ) : (
-          <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-orange-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+          <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--border-light)] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[.16em] text-[#FF5500]">Always-on travel discovery</p>
-              <h3 className="mt-2 text-xl font-extrabold text-[#172B4D]">Compare Live Flight &amp; Hotel Deals</h3>
+              <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--primary-green)]">Always-on travel discovery</p>
+              <h3 className="mt-2 text-xl font-extrabold text-[var(--primary-green-dark)]">Compare Live Flight &amp; Hotel Deals</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">No current promo codes are listed right now. Compare travel options and explore your next journey instead.</p>
             </div>
-            <a href="/?tab=flights#search-widget" className="shrink-0 rounded-xl bg-[#FF5500] px-5 py-3 text-sm font-bold text-white hover:bg-[#E64A00]">Compare travel deals</a>
+            <a href="/?tab=flights#search-widget" className="shrink-0 rounded-xl bg-[var(--accent-gold)] px-5 py-3 text-sm font-bold text-[var(--primary-green-dark)] transition hover:bg-[var(--accent-gold-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--primary-green)]">Compare travel deals</a>
           </div>
         )}
       </div>

@@ -68,15 +68,15 @@ export function Landing({ config }: { config: LandingConfig }) {
         </nav>
         <section className="grid items-center gap-8 rounded-[28px] bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-200 sm:p-10 lg:grid-cols-[1fr_0.9fr]">
           <div>
-            <p className="eyebrow text-rose">{config.eyebrow}</p>
+            <p className="eyebrow text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white">{config.eyebrow}</p>
             <h1 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{config.heading}</h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">{config.intro}</p>
             <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-rose" /> Compare booking options</span>
-              <span className="inline-flex items-center gap-1.5"><Icon name="shield" className="size-4 text-rose" /> Clear partner pricing</span>
+              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Compare booking options</span>
+              <span className="inline-flex items-center gap-1.5"><Icon name="shield" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Clear partner pricing</span>
             </div>
           </div>
-          <div className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4">
+          <div className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4 [html[data-theme=dark]_&_label]:!text-slate-100 [html[data-theme=dark]_&_label_span]:!text-slate-100 [html[data-theme=dark]_&_input]:!text-white [html[data-theme=dark]_&_select]:!text-white [html[data-theme=dark]_&_input::placeholder]:!text-slate-300 [html[data-theme=dark]_&_div[data-search-field='Travellers']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>button]:!text-white [html[data-theme=dark]_&_div[data-search-field*='Departure']>button_svg]:!text-slate-200">
             <SearchWidget initial={config.search} compact />
           </div>
         </section>
@@ -92,11 +92,11 @@ export function Landing({ config }: { config: LandingConfig }) {
               </details>)}
             </div>
           </div>
-          <aside className="rounded-2xl bg-slate-900 p-6 text-white">
+          <aside className="rounded-2xl bg-[var(--primary-green-dark)] p-6 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Travel smarter</p>
             <h2 className="mt-3 text-xl font-semibold">Compare options before you book</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">Check dates, airport details and the provider's latest terms before confirming a reservation.</p>
-            <Link to="/" className="mt-6 inline-flex rounded-full bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300">Explore Trexifly</Link>
+            <Link to="/" className="mt-6 inline-flex rounded-full bg-amber-400 px-5 py-3 text-sm font-bold text-[var(--primary-green-dark)] hover:bg-amber-300">Explore Trexifly</Link>
           </aside>
         </section>
       </div>

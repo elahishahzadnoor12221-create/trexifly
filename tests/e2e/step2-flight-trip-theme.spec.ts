@@ -77,5 +77,7 @@ test('Stays results show the dynamic Trip.com handoff and disclose that live inv
     await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
     await expect(tripLink).toBeVisible()
   }
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })

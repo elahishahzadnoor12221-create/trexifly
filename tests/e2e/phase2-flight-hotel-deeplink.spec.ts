@@ -38,17 +38,23 @@ test('Flights preserve route, dates, cabin and every passenger in the API reques
   await expect(cards.getByRole('link', { name: /Book on Aviasales/ })).toHaveAttribute('href', 'https://aviasales.tpx.lv/ZOqzJHaf')
   await expect(cards.getByRole('link', { name: /Open on Trexifly/ })).toBeVisible()
   await expect(cards.getByRole('link', { name: /Compare on Trip.com/ })).toHaveAttribute('href', 'https://www.trip.com/t/SsY6ZaegIX2')
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 })
 
 test('WhatsApp remains hidden on every Results route while Umrah and Northern Areas remain separate top-level pages', async ({ page }) => {
   const departure = futureDate(21)
   await page.goto('/results?type=hotels&to=Makkah&out=' + departure + '&back=' + futureDate(25) + '&adults=2&children=1&childAges=7&rooms=1')
   await expect(page.getByRole('region', { name: 'Native stay options' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 
   await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + departure + '&tripType=one-way')
-  await expect(page.getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.locator('main').getByRole('link', { name: /WhatsApp|Chat with Trexifly/ })).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
+  await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
 
   await page.goto('/umrah')
   await expect(page.getByRole('heading', { name: 'Umrah & Hajj Packages' })).toBeVisible()

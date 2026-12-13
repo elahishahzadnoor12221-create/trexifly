@@ -8,30 +8,19 @@ import { Icon, type IconName } from './Icons'
 type NavItem = { key: string; to: string; icon: IconName; short: string }
 
 const NAV: NavItem[] = [
-  { key: 'hotels', to: '/?tab=hotels#search-widget', icon: 'bed', short: 'Stays' },
-  { key: 'flights', to: '/?tab=flights#search-widget', icon: 'plane', short: 'Flights' },
-  { key: 'transfers', to: '/?tab=transfers#search-widget', icon: 'car', short: 'Airport Transfers' },
+  { key: 'hotels', to: '/?tab=hotels', icon: 'bed', short: 'Stays' },
+  { key: 'flights', to: '/?tab=flights', icon: 'plane', short: 'Flights' },
+  { key: 'transfers', to: '/?tab=transfers', icon: 'car', short: 'Airport Transfers' },
   { key: 'umrah', to: '/umrah', icon: 'compass', short: 'Umrah & Hajj' },
   { key: 'northern', to: '/pakistan-tours', icon: 'mapPin', short: 'Northern Areas Tours' },
 ]
 
 export function Logo({ className }: { className?: string }) {
-  return <Link to="/" aria-label="Trexifly home" className={cx('flex shrink-0 items-center', className)}>
-    <img
-      src="/trexifly-logo.png"
-      alt="Trexifly — Worldwide travel discovery"
-      className="trexifly-logo-light h-8 w-auto object-contain sm:h-12 md:h-14"
-      width={500}
-      height={140}
-    />
-    <img
-      src="/trexifly-logo-dark.png"
-      alt=""
-      aria-hidden="true"
-      className="trexifly-logo-dark h-8 w-auto object-contain sm:h-12 md:h-14"
-      width={500}
-      height={140}
-    />
+  return <Link to="/" aria-label="Trexifly home" className={cx('trexifly-wordmark flex shrink-0 items-center gap-1.5 font-extrabold tracking-tight', className)}>
+    <span>Trexifly</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-[var(--primary-green)]" fill="currentColor">
+      <path d="M21.7 2.3c-.4-.4-1.1-.4-1.6-.1L3.2 12.1c-.8.5-.6 1.7.3 1.9l6.1 1.5 1.5 6.1c.2.9 1.4 1.1 1.9.3L22 3.9c.3-.5.1-1.2-.3-1.6ZM11 13l6.4-6.4-5.1 8.9-.8-2.5L9 12.2 11 13Z" />
+    </svg>
   </Link>
 }
 
@@ -83,12 +72,12 @@ function PrefsMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-1.5 rounded-full border border-orange-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[#F36B16] hover:bg-orange-50 sm:px-3"
+        className="flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[var(--primary-green)] hover:bg-[var(--bg-mint)] sm:px-3"
       >
-        <span className="text-[#FFB800]">{symbol}</span>
+        <span className="text-[var(--primary-green)]">{symbol}</span>
         <span>{currency}</span>
-        <span className="text-slate-400">·</span>
-        <span className="hidden text-slate-500 sm:inline">{short}</span>
+        <span className="text-[var(--primary-green-dark)]">·</span>
+        <span className="text-[#134E3A]">{short}</span>
         <Icon name="chevronDown" className={cx('size-3.5 text-faint transition', open && 'rotate-180')} />
       </button>
 
@@ -96,12 +85,12 @@ function PrefsMenu() {
         <div
           role="dialog"
           aria-label="Select your currency and language"
-          className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-[min(23rem,calc(100vw-1.5rem))] animate-fade rounded-card p-4 shadow-2xl sm:p-5"
+          className="glass !whitespace-normal absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[calc(100dvh-5rem)] w-[min(23rem,calc(100vw-1.5rem))] min-w-0 flex-col overflow-x-hidden overflow-y-auto rounded-card p-4 shadow-2xl sm:p-5 max-[639px]:fixed max-[639px]:inset-x-2 max-[639px]:top-2 max-[639px]:w-auto max-[639px]:max-h-[calc(100dvh-1rem)]"
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="font-display text-base font-semibold text-ink">Select your currency</h2>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-base font-semibold text-ink [html[data-theme=dark]_&]:!text-[#E8F0EC]">Select your currency</h2>
+              <p className="mt-1 min-w-0 break-words text-[11px] leading-relaxed text-muted [html[data-theme=dark]_&]:!text-[#A9BDB4]">
                 Where applicable, prices will be converted to—and shown in—the currency you select. The currency you pay in may differ based on your reservation, and a service fee may also apply.
               </p>
             </div>
@@ -110,22 +99,22 @@ function PrefsMenu() {
             </button>
           </div>
 
-          <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-rose">
-            <Icon name="search" className="size-4 shrink-0 text-slate-400" />
+          <label className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-rose [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
+            <Icon name="search" className="size-4 shrink-0 text-slate-400 [html[data-theme=dark]_&]:!text-[#A9BDB4]" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search currency or code"
               aria-label="Search currency or code"
-              className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              className="min-w-0 w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:placeholder:!text-[#A9BDB4]"
             />
           </label>
 
-          <div className="mt-4 max-h-[min(56vh,26rem)] space-y-4 overflow-y-auto pr-1">
+          <div className="mt-4 min-h-0 min-w-0 w-full space-y-4 overflow-x-hidden overflow-y-auto pr-1">
             {!query.trim() && (
               <section>
-                <p className="eyebrow text-faint">Suggested for you</p>
+                <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">Suggested for you</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {suggested.map((option) => (
                     <button
@@ -134,15 +123,15 @@ function PrefsMenu() {
                       onClick={() => chooseCurrency(option.code)}
                       aria-pressed={option.code === currency}
                       className={cx(
-                        'flex min-h-[58px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition',
-                        option.code === currency ? 'border-[#FFB800] bg-amber-50' : 'border-slate-200 bg-white hover:border-amber-400',
+                        'flex min-h-[58px] min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition [html[data-theme=dark]_&]:!text-[#E8F0EC]',
+                        option.code === currency ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!border-[var(--accent-gold)] [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-slate-200 bg-white hover:border-[var(--primary-green)] [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520] [html[data-theme=dark]_&]:hover:!border-[var(--accent-gold)]',
                       )}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-slate-900">{option.name}</span>
-                        <span className="mt-0.5 block text-[10px] text-slate-500">{option.code}</span>
+                        <span className="block min-w-0 whitespace-normal break-words text-xs font-semibold text-slate-900 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{option.name}</span>
+                        <span className="mt-0.5 block text-[10px] text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{option.code}</span>
                       </span>
-                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-amber-600" />}
+                      {option.code === currency && <Icon name="check" className="size-4 shrink-0 text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white" />}
                     </button>
                   ))}
                 </div>
@@ -150,7 +139,7 @@ function PrefsMenu() {
             )}
 
             <section>
-              <p className="eyebrow text-faint">{query.trim() ? 'Search results' : 'All currencies'}</p>
+              <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">{query.trim() ? 'Search results' : 'All currencies'}</p>
               <div className="mt-2 divide-y divide-slate-100">
                 {filteredCurrencies.map((option) => (
                   <button
@@ -158,54 +147,54 @@ function PrefsMenu() {
                     type="button"
                     onClick={() => chooseCurrency(option.code)}
                     aria-pressed={option.code === currency}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 text-left transition hover:bg-slate-50"
+                    className={cx('flex w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-2.5 py-2.5 text-left transition [html[data-theme=dark]_&]:!text-[#E8F0EC]', option.code === currency ? 'border-[var(--accent-gold)] bg-[var(--primary-green-dark)] text-white [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-transparent hover:bg-slate-50 [html[data-theme=dark]_&]:hover:!bg-[#142520]')}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-slate-800">{option.name}</span>
-                      <span className="block text-[10px] tracking-wide text-slate-500">{option.code}</span>
+                      <span className="block min-w-0 whitespace-normal break-words text-sm font-medium text-slate-800 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{option.name}</span>
+                      <span className="block text-[10px] tracking-wide text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{option.code}</span>
                     </span>
                     {option.code === currency
-                      ? <Icon name="check" className="size-4 shrink-0 text-rose" />
-                      : <span className="text-xs text-slate-400">{new Intl.NumberFormat('en', { style: 'currency', currency: option.code, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find((part) => part.type === 'currency')?.value ?? option.code}</span>}
+                      ? <Icon name="check" className="size-4 shrink-0 text-white" />
+                      : <span className="text-xs text-slate-600">{new Intl.NumberFormat('en', { style: 'currency', currency: option.code, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find((part) => part.type === 'currency')?.value ?? option.code}</span>}
                   </button>
                 ))}
-                {filteredCurrencies.length === 0 && <p className="px-2.5 py-5 text-center text-sm text-slate-500">No matching currency found.</p>}
+                {filteredCurrencies.length === 0 && <p className="px-2.5 py-5 text-center text-sm text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">No matching currency found.</p>}
               </div>
             </section>
 
             {!query.trim() && (
-              <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-3">
+              <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-3 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Property's currency</span>
-                  <span className="text-sm font-semibold text-slate-500">€ $ £</span>
+                  <span className="text-xs font-semibold text-slate-700 [html[data-theme=dark]_&]:!text-[#E8F0EC]">Property's currency</span>
+                  <span className="text-sm font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">€ $ £</span>
                 </div>
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">
                   Original property currency will be shown when the booking partner provides it.
                 </p>
               </section>
             )}
           </div>
 
-          <div className="mt-3 border-t border-slate-200 pt-3">
-            <p className="eyebrow text-faint">Language</p>
+          <div className="mt-3 border-t border-slate-200 pt-3 [html[data-theme=dark]_&]:!border-[#24382F]">
+            <p className="eyebrow text-faint [html[data-theme=dark]_&]:!text-[#A9BDB4]">Language</p>
             <div className="mt-2 grid grid-cols-3 gap-1.5">
               {LANGUAGES.map((option) => (
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => setLang(option.id)}
+                  onClick={() => { setLang(option.id); setOpen(false) }}
                   aria-pressed={option.id === lang}
                   className={cx(
                     'rounded-lg border px-2 py-2 text-xs transition',
-                    option.id === lang ? 'border-[#FFB800] bg-amber-50 font-semibold text-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50',
+                    option.id === lang ? 'border-[var(--primary-green)] bg-[var(--bg-mint)] font-semibold text-slate-900 [html[data-theme=dark]_&]:!border-[var(--accent-gold)] [html[data-theme=dark]_&]:!bg-[var(--primary-green-dark)] [html[data-theme=dark]_&]:!text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:hover:!bg-[#142520]',
                   )}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">Only selected interface labels are translated. Some pages and partner content remain in English.</p>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Only selected interface labels are translated. Some pages and partner content remain in English.</p>
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">
               {fxMessage}{fxUpdatedAt ? ' Last update: ' + new Date(fxUpdatedAt).toLocaleString() + '.' : ''}
             </p>
           </div>
@@ -230,34 +219,34 @@ export function Header() {
   return (
     <header className="site-header relative z-50 border-b border-slate-200 bg-[#FFFFFF] text-slate-900">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 2xl:max-w-[1600px]">
-        <div className="flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
+        <div className="trexifly-header-main flex min-h-[80px] items-center justify-between gap-4 xl:gap-6">
           <Logo />
                   <nav aria-label="Travel categories" className="hidden min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap 2xl:flex">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#F97316] bg-[#F97316] text-white shadow-[0_5px_16px_rgba(249,115,22,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#F97316]')} />{item.short}</Link>)}
+          {NAV.map(item => <Link key={item.key} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
         </nav>
-          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
-            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-[#F97316] hover:text-[#F97316]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
+          <div className="trexifly-header-actions flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
+            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green-dark)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
             <PrefsMenu />
-            <Link to="/my-trips" className="hidden rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-[#C2410C] hover:bg-orange-50 2xl:inline-flex">My Trips</Link>
-            <button onClick={() => setAuthMode('register')} className="hidden rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-orange-50 sm:inline-flex">Register (coming soon)</button>
-            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#F97316] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#EA580C] sm:px-3">Account</button>
+            <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="trexifly-whatsapp-link inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
+            <Link to="/my-trips" className="hidden rounded-lg border border-[var(--border-light)] px-3 py-2 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white 2xl:inline-flex">My Trips</Link>
+            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">
-          {NAV.map(item => <Link key={item.key} to={item.to} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[#F97316] bg-[#F97316] text-white shadow-[0_5px_16px_rgba(249,115,22,.18)]' : 'border-transparent text-slate-700 hover:border-orange-200 hover:bg-orange-50')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[#F97316]')} />{item.short}</Link>)}
-          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-orange-200 px-3.5 py-2.5 text-sm font-semibold text-[#C2410C]">My Trips</Link>
+          {NAV.map(item => <Link key={item.key} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
+          <Link to="/my-trips" className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-light)] px-3.5 py-2.5 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white">My Trips</Link>
         </nav>
       </div>
-      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[#F97316] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
+      {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[var(--primary-green)] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
       {authMode && <div role="dialog" aria-modal="true" aria-labelledby="trexifly-auth-title" className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" onClick={()=>setAuthMode(null)}>
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_90px_rgba(80,25,0,.35)]" onClick={e=>e.stopPropagation()}>
-          <div className="bg-gradient-to-br from-[#F97316] via-[#EA580C] to-[#B93600] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-100">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-orange-50">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
+          <div className="bg-[var(--primary-green-dark)] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-white">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-white">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
           <div className="p-6">
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-bold text-amber-950">Sign-in and registration are not connected yet.</p>
-              <p className="mt-2 text-xs leading-5 text-amber-900">Do not enter a password here. This panel does not create or authenticate accounts. Saved trips remain on this browser only.</p>
+            <div className="rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4">
+              <p className="text-sm font-bold text-[var(--text-dark)]">Sign-in and registration are not connected yet.</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-dark)]">Do not enter a password here. This panel does not create or authenticate accounts. Saved trips remain on this browser only.</p>
             </div>
-            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#F97316] px-4 py-3 text-sm font-bold text-white hover:bg-[#EA580C]">Open My Trips</Link>
+            <Link to="/my-trips" onClick={() => setAuthMode(null)} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[var(--primary-green)] px-4 py-3 text-sm font-bold text-white hover:bg-[var(--primary-green-dark)]">Open My Trips</Link>
             <button type="button" onClick={() => setAuthMode(null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
           </div>
         </div>
@@ -274,11 +263,13 @@ export function Footer() {
   const showTourWhatsApp = location.pathname === '/umrah' || location.pathname === '/pakistan-tours'
 
   return (
-    <footer id="help" className="mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
+    <footer id="help" className="trexifly-footer mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
         <div>
           <Logo />
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-gray-600">
+          <p className="mt-2 text-sm text-white">Email: <a className="underline" href="mailto:info@trexifly.com">info@trexifly.com</a></p>
+          <p className="mt-1 text-sm text-white">WhatsApp: <a className="underline" href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer">+92 324 4921494</a></p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
             Compare flights and stays, arrange airport transfers, and explore Umrah & Hajj packages and Pakistan northern areas tours.
           </p>
 
@@ -287,27 +278,27 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/" className="transition hover:text-[#F97316]">Home</Link></li>
-            <li><Link to="/?tab=hotels#search-widget" className="transition hover:text-[#F97316]">Stays</Link></li>
-            <li><Link to="/?tab=flights#search-widget" className="transition hover:text-[#F97316]">Flights</Link></li>
-            <li><Link to="/umrah" className="transition hover:text-[#F97316]">Umrah & Hajj Packages</Link></li>
-            <li><Link to="/pakistan-tours" className="transition hover:text-[#F97316]">Pakistan Northern Areas Tours</Link></li>
-            <li><Link to="/?tab=transfers#search-widget" className="transition hover:text-[#F97316]">Airport Transfers</Link></li>
-            <li><Link to="/my-trips" className="transition hover:text-[#F97316]">My Trips / Booking Tracker</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[#F97316]">Account</button></li>
-            <li><Link to="/guides" className="transition hover:text-[#F97316]">Travel Guides</Link></li>
-            <li><Link to="/about" className="transition hover:text-[#F97316]">About Us</Link></li>
-            <li><Link to="/contact" className="transition hover:text-[#F97316]">Contact Support</Link></li>
+            <li><Link to="/" className="transition hover:text-[var(--accent-gold)]">Home</Link></li>
+            <li><Link to="/?tab=hotels" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
+            <li><Link to="/?tab=flights" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
+            <li><Link to="/umrah" className="transition hover:text-[var(--accent-gold)]">Umrah & Hajj Packages</Link></li>
+            <li><Link to="/pakistan-tours" className="transition hover:text-[var(--accent-gold)]">Pakistan Northern Areas Tours</Link></li>
+            <li><Link to="/?tab=transfers" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
+            <li><Link to="/my-trips" className="transition hover:text-[var(--accent-gold)]">My Trips / Booking Tracker</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[var(--accent-gold)]">Account</button></li>
+            <li><Link to="/guides" className="transition hover:text-[var(--accent-gold)]">Travel Guides</Link></li>
+            <li><Link to="/about" className="transition hover:text-[var(--accent-gold)]">About Us</Link></li>
+            <li><Link to="/contact" className="transition hover:text-[var(--accent-gold)]">Contact Support</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy-policy" className="transition hover:text-[#F97316]">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="transition hover:text-[#F97316]">Terms &amp; Conditions</Link></li>
-            <li><Link to="/affiliate-disclosure" className="transition hover:text-[#F97316]">Affiliate Disclosure</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[#F97316]">Cookie Preferences</button></li>
+            <li><Link to="/privacy-policy" className="transition hover:text-[var(--accent-gold)]">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="transition hover:text-[var(--accent-gold)]">Terms &amp; Conditions</Link></li>
+            <li><Link to="/affiliate-disclosure" className="transition hover:text-[var(--accent-gold)]">Affiliate Disclosure</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[var(--accent-gold)]">Cookie Preferences</button></li>
           </ul>
         </div>
 
@@ -328,8 +319,12 @@ export function Footer() {
 
       <div className="border-t border-gray-100 px-4 py-5">
         <details className="mx-auto max-w-5xl text-xs text-gray-500">
-          <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[#F97316]">Image credits &amp; licences</summary>
+          <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[var(--accent-gold)]">Image credits &amp; licences</summary>
           <div className="mx-auto mt-3 max-w-4xl space-y-2 leading-relaxed">
+            <p><a className="font-semibold underline" href="https://unsplash.com/photos/badshahi-mosque-in-lahore-nsl053jtAek" target="_blank" rel="noopener noreferrer">Lahore / Badshahi Mosque</a> - Photo by Syawish Rehman; cropped and served locally as <code>/images/destinations/lahore.webp</code> under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Faisal_Mosque,Islamabad.jpg" target="_blank" rel="noopener noreferrer">Islamabad / Faisal Mosque</a> - Photo by Aqkh; cropped and served locally as <code>/images/destinations/islamabad.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (crop is an adaptation).</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Dammam_Corniche_(1).jpg" target="_blank" rel="noopener noreferrer">Dammam / Corniche</a> - Photo by Radosław Botev; cropped and served locally as <code>/images/destinations/dammam.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by/3.0/pl/" target="_blank" rel="noopener noreferrer">CC BY 3.0 Poland</a> (crop is an adaptation).</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Kaaba,_Makkah.jpg" target="_blank" rel="noopener noreferrer">Makkah / Kaaba at Masjid al-Haram</a> - Photo by Moataz Tawfek Egbaria; cropped and served locally as <code>/images/destinations/makkah.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> (crop is an adaptation).</p>
             <p>Hunza / Attabad local photos: <a className="font-semibold underline" href="https://unsplash.com/photos/brown-rocky-mountain-beside-blue-sea-during-daytime-X8KiHDdfkQo" target="_blank" rel="noopener noreferrer">Ijaz Rafi</a>, <a className="font-semibold underline" href="https://unsplash.com/photos/turquoise-lake-between-rugged-mountain-cliffs-aPIq6Q5OSrQ" target="_blank" rel="noopener noreferrer">Asim Rehman</a> and <a className="font-semibold underline" href="https://unsplash.com/photos/a-body-of-water-with-mountains-in-the-background-nnjZ1StmKv4" target="_blank" rel="noopener noreferrer">Abdullah Kashif</a>; downloaded locally under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
             <p><a className="font-semibold underline" href="https://unsplash.com/photos/a-scenic-view-of-a-forest-with-mountains-in-the-background-MqHIxpIr_pU">Shangrila Lake, Skardu</a> - Photo by Moez Mustafa; downloaded locally from Unsplash under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
             <p><a className="font-semibold underline" href="https://unsplash.com/photos/a-lake-surrounded-by-mountains-under-a-cloudy-sky-wOAaDxhIyYc">Skardu / Deosai mountain landscape</a> - Photo by Shoaib KHAN; downloaded locally from Unsplash under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
@@ -346,7 +341,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
-        <p>© {new Date().getFullYear()} Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
+        <p>© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>
       </div>
     </footer>
