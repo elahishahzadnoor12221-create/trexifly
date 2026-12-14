@@ -1371,3 +1371,36 @@ html[data-theme="dark"] #search-widget [role="listbox"] [role="option"] > span:f
 html[data-theme="dark"] #search-widget [role="listbox"] p {
   color: #A9BDB4 !important;
 }
+
+/* Location suggestions: outrank the broad home-page dark-surface overrides. */
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] {
+  color-scheme: dark;
+  color: #E8F0EC !important;
+  background-color: #142520 !important;
+  border-color: #24382F !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"] {
+  color: #E8F0EC !important;
+  background-color: transparent !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"] > span {
+  color: #E8F0EC !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"] > span:first-child {
+  color: #E8F0EC !important;
+  background-color: #1B3B30 !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"]:hover,
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"]:focus-visible,
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"][aria-selected="true"] {
+  color: #FFFFFF !important;
+  background-color: var(--primary-green-dark) !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"]:hover > span,
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"]:focus-visible > span,
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] [role="option"][aria-selected="true"] > span {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] #main .home-page #search-widget [role="listbox"] p {
+  color: #A9BDB4 !important;
+}
