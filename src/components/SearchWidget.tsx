@@ -281,6 +281,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       const type = tab === 'hotels' ? 'hotels' : tab === 'flights' ? 'flights' : tab === 'tours' ? 'tours' : tab === 'cars' ? 'cars' : 'transfers'
       const query = new URLSearchParams({ type })
       if (tab === 'flights') {
+        query.set('marker', '806576')
         query.set('from', trip === 'Multi-city' ? multiLegs[0].from : from); query.set('to', trip === 'Multi-city' ? multiLegs[multiLegs.length - 1].to : to); query.set('out', trip === 'Multi-city' ? multiLegs[0].date : depart); query.set('back', trip === 'Round-trip' ? back : depart)
         query.set('adults', String(adults)); query.set('children', String(children)); query.set('infants', String(infants))
         query.set('childAges', childAges.slice(0, children).join(',')); query.set('cabin', cabinClass)
@@ -303,6 +304,10 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         query.set('from', pickup); query.set('to', dropoff); query.set('out', depart); query.set('back', transferType === 'Return' ? back : depart); query.set('pax', passengers); query.set('passengers', passengers.replace(/\D/g, '') || '2'); query.set('luggage', luggage.replace(/\D/g, '') || '2'); query.set('service', 'airport-transfer'); query.set('pickupTime', pickupTime); query.set('dropTime', dropTime)
       }
 
+      if (tab === 'flights') {
+        window.location.assign(`/results?${query.toString()}`)
+        return
+      }
       await navigate(`/results?${query.toString()}`, { preventScrollReset: true })
     } catch (error) {
       console.error('Trexifly search navigation failed:', error)

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { SearchWidget } from '../components/SearchWidget'
 import { isoIn } from '../lib/data'
 import { buildWhiteLabelSearchCode } from '../lib/whiteLabel'
@@ -28,7 +28,6 @@ const flights = [
 const photo = (id: string) => id.startsWith('/') ? id : 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=1200&h=675&q=80'
 
 export function Home() {
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const active: HomeTab = params.get('tab') === 'flights' ? 'flights' : params.get('tab') === 'transfers' || params.get('type') === 'transfers' || params.get('service') === 'airport-transfer' ? 'transfers' : 'hotels'
   const title = active === 'flights' ? 'Compare flights from Lahore' : active === 'transfers' ? 'Airport transfers, made simple' : 'Find your next stay'
@@ -46,7 +45,8 @@ export function Home() {
     const returning = isoIn(28)
     const query = new URLSearchParams({ type: 'flights', from: 'Lahore (LHE)', to: name + ' (' + code + ')', out: departure, back: returning, adults: '1', children: '0', infants: '0', pax: 'Economy', tripType: 'round-trip' })
     query.set('flightSearch', buildWhiteLabelSearchCode({ origin: 'LHE', destination: code, departDate: departure, returnDate: returning, adults: 1, cabin: 'economy' }))
-    navigate('/results?' + query.toString())
+    query.set('marker', '806576')
+    window.location.assign('/results?' + query.toString())
   }
   const chooseStay = (name: string) => {
     window.dispatchEvent(new CustomEvent('trexifly:select-destination', { detail: { destination: name + (name === 'Makkah' ? ', Saudi Arabia' : '') } }))
