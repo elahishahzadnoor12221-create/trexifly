@@ -1,4 +1,5 @@
-﻿import { test, expect } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { buildWhiteLabelSearchCode } from '../../src/lib/whiteLabel'
 
 const flightSearchUrl = '**/api/flights/search?*'
 const localDateOffset = (days: number) => {
@@ -48,6 +49,32 @@ test('flight result cards show the cached fare, route, transparent caveat and al
   await expect(page.locator('main a[href*="wa.me"], main a[href*="whatsapp.com"], main button[aria-label*="WhatsApp"]')).toHaveCount(0)
   await expect(page.getByRole('banner').getByRole('link', { name: 'WhatsApp Support' })).toHaveCount(1)
   await expect(page.locator('footer a[href^="https://wa.me/"]')).toHaveCount(1)
+})
+
+test('live White Label CTA opens the complete matching Lahore to Dubai search without an iframe', async ({ page }) => {
+  const departure = localDateOffset(28)
+  const offer = {
+    id: 'LHE-DXB-EK-live-link', price: 245, currency: 'USD', airlineCode: 'EK', flightNumber: '204',
+    departureAt: departure + 'T10:00:00Z', arrivalAt: departure + 'T12:00:00Z',
+    stops: 0, durationMinutes: 120, bookingUrl: 'https://aviasales.tpx.lv/ZOqzJHaf',
+    trexiflyBookingUrl: null, markerId: '806576', cached: true,
+  }
+  await page.route(flightSearchUrl, route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, markerId: '806576', cached: true, offers: [offer] }),
+  }))
+  await page.goto('/results?type=flights&from=Lahore%20(LHE)&to=Dubai%20(DXB)&out=' + departure + '&back=' + departure + '&tripType=one-way&adults=2&children=0&infants=0&cabin=Economy')
+
+  const liveLink = page.getByTestId('white-label-live-results')
+  await expect(liveLink).toBeVisible()
+  await expect(liveLink).toHaveText(/See all live results from more airlines/)
+  await expect(liveLink).toHaveAttribute('target', '_blank')
+  await expect(liveLink).toHaveAttribute('rel', 'noopener')
+  const expectedCode = buildWhiteLabelSearchCode({ origin: 'LHE', destination: 'DXB', departDate: departure, adults: 2, children: 0, infants: 0, cabin: 'economy' })
+  const href = await liveLink.getAttribute('href')
+  expect(href).toMatch(/^https:\/\/flights\.trexifly\.com\/\?flightSearch=/)
+  expect(new URL(href!).searchParams.get('flightSearch')).toBe(expectedCode)
+  await expect(page.locator('iframe')).toHaveCount(0)
 })
 
 test('no exact-date cached fare shows a clearly labelled partner fallback without fabricated flexible prices', async ({ page }) => {
