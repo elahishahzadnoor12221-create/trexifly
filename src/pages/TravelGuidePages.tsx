@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 
 const WA = 'https://wa.me/923244921494'
@@ -33,6 +33,11 @@ function Seo({ title, description, path }: { title: string; description: string;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
     meta.content = description
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', 'https://trexifly.com' + path)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description)
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
     canonical.href = 'https://trexifly.com' + path
@@ -70,25 +75,25 @@ export function GuideIndexEnhancements() {
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Airport transfers</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">International Airport Transfers: Step-by-Step Guide</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare flight details, find the right drop-off address and check provider terms before you travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide â†’</span>
       </Link>
       <Link to={guides.northern.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Northern Pakistan</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Best Time to Visit Hunza &amp; Skardu</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Understand seasonal variation, mountain access, flight weather and practical preparation.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide â†’</span>
       </Link>
       <Link to={guides.flights.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Flight planning</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Compare International &amp; Domestic Flights</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Compare dates, connections, baggage rules and booking conditions before checkout.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide â†’</span>
       </Link>
       <Link to={guides.road.path} className="group rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Mountain road safety</p>
         <h2 className="mt-2 text-xl font-extrabold text-slate-900 group-hover:text-[var(--primary-green)]">Northern Pakistan Road Travel &amp; Packing</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Prepare your vehicle, check weather and route advisories, and pack for mountain travel.</p>
-        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide →</span>
+        <span className="mt-4 inline-block text-sm font-bold text-[var(--primary-green)] [html[data-theme=dark]_&]:!text-white">Read guide â†’</span>
       </Link>
     </div>
   </section></>
@@ -135,7 +140,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
       <li>Open the <Link to="/?tab=flights#search-widget">Flights search tab on Trexifly</Link>.</li>
       <li>Enter the departure and arrival cities or airports, then choose one-way or return travel and your dates.</li>
       <li>Set the passenger count and cabin preference that match your trip.</li>
-      <li>Compare the options shown, paying attention to airports, stopovers, total journey time and fare conditions—not just the headline result.</li>
+      <li>Compare the options shown, paying attention to airports, stopovers, total journey time and fare conditionsâ€”not just the headline result.</li>
       <li>Open the airline or partner booking page and verify the live fare, baggage allowance for every segment, taxes, seat and change options before completing payment.</li>
     </ol>
     <div className="not-prose mt-8 rounded-2xl bg-[var(--bg-mint)] p-5">
@@ -154,7 +159,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
       <li>Final live fare, taxes and payment currency checked on the airline or partner page.</li>
     </ul>
     <h2>Source and disclaimer</h2>
-    <p><a href="https://www.iata.org/" target="_blank" rel="noreferrer">IATA — International Air Transport Association</a>: general passenger, travel and baggage guidance. Airline-specific rules and ticket conditions take precedence for the journey being booked.</p>
+    <p><a href="https://www.iata.org/" target="_blank" rel="noreferrer">IATA â€” International Air Transport Association</a>: general passenger, travel and baggage guidance. Airline-specific rules and ticket conditions take precedence for the journey being booked.</p>
     <p className="text-sm"><strong>Disclaimer:</strong> Flight schedules, baggage policies, availability and live partner fares can change without notice. Trexifly search results are comparison options, not a ticket or a guarantee of inventory. Verify the exact itinerary, baggage allowance, transit requirements, final fare and all conditions on the airline or official booking partner's page before payment.</p>
   </ArticleShell>
 
@@ -162,8 +167,8 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
     <p>Mountain road journeys in northern Pakistan require more preparation than an ordinary city drive. Routes toward Naran, Hunza and Skardu cross varied terrain and can be affected by weather, road works, landslides, rockfall, flooding, snow and local traffic restrictions. A route that was passable on a previous trip may have different conditions on the day you travel.</p>
 
     <h2>Know the route and check current advisories</h2>
-    <p>The Karakoram Highway (KKH), designated N-35, is a major road corridor through the northern mountain region, serving routes toward Gilgit, Hunza and the Khunjerab Pass area. Travel toward Naran follows a different mountain-road corridor, including the Mansehra–Naran–Jalkhad route; seasonal access around high sections such as Babusar Pass is weather-dependent. Skardu journeys also require checking the current status of the selected approach and any alternate route.</p>
-    <p>Before departure, check the <a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority (NHA)</a> for official highway information and advisories where available. Review the <a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department (PMD)</a> forecast for the districts and elevations along your planned route—not only the weather at your starting point. Confirm local closures and restrictions with the relevant district administration or traffic police as well.</p>
+    <p>The Karakoram Highway (KKH), designated N-35, is a major road corridor through the northern mountain region, serving routes toward Gilgit, Hunza and the Khunjerab Pass area. Travel toward Naran follows a different mountain-road corridor, including the Mansehraâ€“Naranâ€“Jalkhad route; seasonal access around high sections such as Babusar Pass is weather-dependent. Skardu journeys also require checking the current status of the selected approach and any alternate route.</p>
+    <p>Before departure, check the <a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority (NHA)</a> for official highway information and advisories where available. Review the <a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department (PMD)</a> forecast for the districts and elevations along your planned routeâ€”not only the weather at your starting point. Confirm local closures and restrictions with the relevant district administration or traffic police as well.</p>
     <ul>
       <li>Check road and weather information again shortly before leaving and during the journey.</li>
       <li>Ask a reliable local source about any recent landslide, road work, diversion or closure on your exact route.</li>
@@ -213,8 +218,8 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
 
     <h2>Official sources and final checks</h2>
     <ul>
-      <li><a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority Pakistan</a> — official national highway information and advisories where published.</li>
-      <li><a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department</a> — official weather forecasts and warnings.</li>
+      <li><a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority Pakistan</a> â€” official national highway information and advisories where published.</li>
+      <li><a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department</a> â€” official weather forecasts and warnings.</li>
     </ul>
     <p className="text-sm"><strong>Disclaimer:</strong> This checklist is general preparation guidance, not a live road-status report or a substitute for professional vehicle inspection, local instructions or medical advice. Weather, road conditions, closures and mountain access can change rapidly. Verify the latest NHA and PMD information and local authority updates immediately before and during travel. Any live travel or partner rates should be checked directly with the relevant provider; Trexifly does not guarantee route access or package availability.</p>
   </ArticleShell>
@@ -239,12 +244,12 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
     <h2>How to use Trexifly's airport transfer search</h2>
     <ol>
       <li>Open the <Link to="/?tab=transfers#search-widget">Airport Transfers search tab on Trexifly</Link>.</li>
-      <li>Choose the arrival airport or enter its city and IATA code. For example, select Dubai (DXB) when your flight arrives at Dubai International Airport—not another airport serving the wider region.</li>
+      <li>Choose the arrival airport or enter its city and IATA code. For example, select Dubai (DXB) when your flight arrives at Dubai International Airportâ€”not another airport serving the wider region.</li>
       <li>In the destination field, enter the hotel, street address or drop-off point. When the airport selection identifies a supported country, use the <strong>Find address</strong> action to run a country-filtered lookup. Trexifly does not automatically query the public Nominatim service as you type.</li>
       <li>Enter your pickup date, local pickup time and passenger count, then submit the search to explore the options presented.</li>
       <li>Open the relevant partner offer and confirm its current availability, total price, currency, vehicle, luggage allowance, pickup instructions, waiting time and cancellation terms before paying.</li>
     </ol>
-    <p><strong>About address lookup:</strong> Trexifly's country-filtered lookup uses OpenStreetMap's Nominatim geocoding service only after the traveller requests a search. Nominatim searches OpenStreetMap data for matching places and addresses; it is a geocoder, not a transfer inventory or hotel-booking database. Results may be incomplete or approximate. See the <a href="https://nominatim.org/release-docs/latest/api/Search/" target="_blank" rel="noreferrer">Nominatim search documentation</a> and the <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer">Nominatim usage policy</a>. OpenStreetMap data is © OpenStreetMap contributors. Verify the selected address with your accommodation and transfer provider.</p>
+    <p><strong>About address lookup:</strong> Trexifly's country-filtered lookup uses OpenStreetMap's Nominatim geocoding service only after the traveller requests a search. Nominatim searches OpenStreetMap data for matching places and addresses; it is a geocoder, not a transfer inventory or hotel-booking database. Results may be incomplete or approximate. See the <a href="https://nominatim.org/release-docs/latest/api/Search/" target="_blank" rel="noreferrer">Nominatim search documentation</a> and the <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer">Nominatim usage policy</a>. OpenStreetMap data is Â© OpenStreetMap contributors. Verify the selected address with your accommodation and transfer provider.</p>
     <p>Trexifly links to independent transfer partners, including Kiwitaxi and GetTransfer.com. Partner links do not guarantee that a vehicle is available for every route or date. Live offers, pickup arrangements and final charges are determined by the provider.</p>
 
     <h2>Smart international arrival checklist</h2>
@@ -265,8 +270,8 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
 
     <h2>Sources and verification</h2>
     <ul>
-      <li><a href="https://www.iata.org/" target="_blank" rel="noreferrer">International Air Transport Association (IATA)</a> — official aviation industry information and airport/location code resources.</li>
-      <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">OpenStreetMap</a> and <a href="https://nominatim.org/" target="_blank" rel="noreferrer">Nominatim</a> — open map data and address-search documentation.</li>
+      <li><a href="https://www.iata.org/" target="_blank" rel="noreferrer">International Air Transport Association (IATA)</a> â€” official aviation industry information and airport/location code resources.</li>
+      <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">OpenStreetMap</a> and <a href="https://nominatim.org/" target="_blank" rel="noreferrer">Nominatim</a> â€” open map data and address-search documentation.</li>
     </ul>
     <p className="text-sm"><strong>Disclaimer:</strong> Airport procedures, pickup access, weather, road conditions and live partner transfer rates can change. Address suggestions are not confirmation of a pickup point. Verify flight details, meeting instructions, availability, final rates and all service terms on the relevant official airport or partner pages before booking.</p>
   </ArticleShell>
@@ -285,7 +290,7 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
     <p>Autumn can bring yellow, gold and red foliage to parts of the region, making it attractive for landscape photography. The timing and intensity of colour vary by valley, tree species and yearly weather. Temperatures fall as the season progresses, and early snowfall or temporary road disruption is possible at higher elevations before winter is fully established.</p>
 
     <h3>Winter (December to February): cold-weather travel requires preparation</h3>
-    <p>Winter brings freezing conditions and snowfall to many high-altitude areas, although conditions differ between valleys and elevations. High mountain routes and passes—including Babusar Top—and access roads toward Deosai may close or become unsafe because of snow, ice, avalanches or other hazards. Do not plan a winter crossing based on a previous year's schedule; confirm the current status with the relevant authorities and local administration.</p>
+    <p>Winter brings freezing conditions and snowfall to many high-altitude areas, although conditions differ between valleys and elevations. High mountain routes and passesâ€”including Babusar Topâ€”and access roads toward Deosai may close or become unsafe because of snow, ice, avalanches or other hazards. Do not plan a winter crossing based on a previous year's schedule; confirm the current status with the relevant authorities and local administration.</p>
 
     <h2>What to pack and how to prepare</h2>
     <ul>
@@ -302,24 +307,24 @@ export function TravelGuideArticle({ guide }: { guide: 'transfers' | 'northern' 
     <p>Flights can reduce the time spent travelling overland, but services to northern airports are weather-dependent and may be delayed, diverted or cancelled when conditions are unsuitable. The <a href="https://tourism.gov.pk/faqs/New%20Page%2012.html" target="_blank" rel="noreferrer">Pakistan Tourism Development Corporation (PTDC) travel information</a> notes that flights to northern destinations are subject to fair weather. Confirm the operating schedule, baggage rules and disruption policy with the airline, and keep a flexible onward plan.</p>
 
     <h3>Travelling by road via the Karakoram Highway (KKH / N-35)</h3>
-    <p>The Karakoram Highway is the principal north–south road corridor linking the Islamabad area with Gilgit, Hunza and the Khunjerab Pass region. Road journeys involve mountain terrain and can be affected by landslides, rockfall, flooding, snowfall, construction and temporary closures. Check the route for your exact travel date, use a suitable vehicle and experienced driver, and avoid relying on an estimated journey time without a current local update.</p>
+    <p>The Karakoram Highway is the principal northâ€“south road corridor linking the Islamabad area with Gilgit, Hunza and the Khunjerab Pass region. Road journeys involve mountain terrain and can be affected by landslides, rockfall, flooding, snowfall, construction and temporary closures. Check the route for your exact travel date, use a suitable vehicle and experienced driver, and avoid relying on an estimated journey time without a current local update.</p>
 
     <h3>Check official information before departure</h3>
     <ul>
-      <li><a href="https://weather.gov.pk/nwfc/tourist" target="_blank" rel="noreferrer">Pakistan Meteorological Department (PMD) — Weather Information for Tourists</a>: review the latest forecast for the specific destination and travel dates.</li>
+      <li><a href="https://weather.gov.pk/nwfc/tourist" target="_blank" rel="noreferrer">Pakistan Meteorological Department (PMD) â€” Weather Information for Tourists</a>: review the latest forecast for the specific destination and travel dates.</li>
       <li><a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority (NHA)</a>: consult official highway information and advisories where published; also confirm local road status with the relevant district administration or traffic police.</li>
       <li><a href="https://tourism.gov.pk/" target="_blank" rel="noreferrer">Pakistan Tourism Development Corporation (PTDC)</a>: use official destination and travel information as background, then confirm current access conditions locally.</li>
     </ul>
 
     <h2>Plan a custom Hunza or Skardu trip</h2>
-    <p>Share your intended month, destination, group size and preferred travel style. Trexifly can receive your enquiry for general trip-planning guidance through WhatsApp. This is a consultation flow—not a direct tour contract, confirmed package or guarantee of transport, accommodation or attraction access.</p>
+    <p>Share your intended month, destination, group size and preferred travel style. Trexifly can receive your enquiry for general trip-planning guidance through WhatsApp. This is a consultation flowâ€”not a direct tour contract, confirmed package or guarantee of transport, accommodation or attraction access.</p>
     <a href={WA + '?text=' + encodeURIComponent(northernMessage)} target="_blank" rel="noreferrer" className="not-prose mt-2 inline-flex rounded-xl bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--primary-green-dark)]">Plan Your Custom Trip on WhatsApp</a>
 
     <h2>Official sources</h2>
     <ul>
-      <li><a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department</a> — forecasts and weather information.</li>
-      <li><a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority Pakistan</a> — national highway information.</li>
-      <li><a href="https://tourism.gov.pk/" target="_blank" rel="noreferrer">Pakistan Tourism Development Corporation</a> — official tourism information.</li>
+      <li><a href="https://pmd.gov.pk/" target="_blank" rel="noreferrer">Pakistan Meteorological Department</a> â€” forecasts and weather information.</li>
+      <li><a href="https://nha.gov.pk/" target="_blank" rel="noreferrer">National Highway Authority Pakistan</a> â€” national highway information.</li>
+      <li><a href="https://tourism.gov.pk/" target="_blank" rel="noreferrer">Pakistan Tourism Development Corporation</a> â€” official tourism information.</li>
     </ul>
     <p className="text-sm"><strong>Disclaimer:</strong> Seasonal descriptions are general planning guidance, not a forecast or road-status notice. Weather, road conditions, pass access, flight operations and live partner transfer rates are subject to real-time updates. Verify conditions with PMD, NHA, the relevant local authorities, airlines and official partner pages before departure or booking.</p>
   </ArticleShell>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 
 import { cx } from '../lib/cx'
@@ -62,7 +62,7 @@ function PrefsMenu() {
     : fxStatus === 'cached'
       ? 'Using recently cached exchange rates.'
       : fxStatus === 'loading'
-        ? 'Loading current reference exchange rates…'
+        ? 'Loading current reference exchange ratesâ€¦'
         : 'Live rates are unavailable. Fallback reference rates are estimates; your booking partner sets the final charge currency and amount.'
 
   return (
@@ -76,7 +76,7 @@ function PrefsMenu() {
       >
         <span className="text-[var(--primary-green)]">{symbol}</span>
         <span>{currency}</span>
-        <span className="text-[var(--primary-green-dark)]">·</span>
+        <span className="text-[var(--primary-green-dark)]">Â·</span>
         <span className="text-[#134E3A]">{short}</span>
         <Icon name="chevronDown" className={cx('size-3.5 text-faint transition', open && 'rotate-180')} />
       </button>
@@ -91,7 +91,7 @@ function PrefsMenu() {
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-base font-semibold text-ink [html[data-theme=dark]_&]:!text-[#E8F0EC]">Select your currency</h2>
               <p className="mt-1 min-w-0 break-words text-[11px] leading-relaxed text-muted [html[data-theme=dark]_&]:!text-[#A9BDB4]">
-                Where applicable, prices will be converted to—and shown in—the currency you select. The currency you pay in may differ based on your reservation, and a service fee may also apply.
+                Where applicable, prices will be converted toâ€”and shown inâ€”the currency you select. The currency you pay in may differ based on your reservation, and a service fee may also apply.
               </p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close currency selector" className="rounded-full p-1.5 text-muted hover:bg-white/10 hover:text-ink">
@@ -166,7 +166,7 @@ function PrefsMenu() {
               <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-3 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700 [html[data-theme=dark]_&]:!text-[#E8F0EC]">Property's currency</span>
-                  <span className="text-sm font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">€ $ £</span>
+                  <span className="text-sm font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">â‚¬ $ Â£</span>
                 </div>
                 <p className="mt-1 text-[10px] leading-relaxed text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]">
                   Original property currency will be shown when the booking partner provides it.
@@ -225,7 +225,7 @@ export function Header() {
           {NAV.map(item => <Link key={item.key} to={item.to} onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} aria-current={isActive(item.key) ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-semibold transition', isActive(item.key) ? 'border-[var(--primary-green)] bg-[var(--primary-green)] text-white shadow-[0_5px_16px_rgba(19,78,58,.18)]' : 'border-transparent text-slate-700 hover:border-[var(--border-light)] hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]')}><Icon name={item.icon} className={cx('size-4', isActive(item.key) ? 'text-white' : 'text-[var(--primary-green)]')} />{item.short}</Link>)}
         </nav>
           <div className="trexifly-header-actions flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-3">
-            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green-dark)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? '☀' : '☾'}</span></button>
+            <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'} className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border-light)] bg-white text-[var(--primary-green-dark)] transition hover:bg-[var(--bg-mint)] hover:text-[var(--primary-green)]" title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><span aria-hidden="true" className="text-base leading-none">{theme === 'dark' ? 'â˜€' : 'â˜¾'}</span></button>
             <PrefsMenu />
             <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="trexifly-whatsapp-link inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
             <Link to="/my-trips" className="hidden rounded-lg border border-[var(--border-light)] px-3 py-2 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white 2xl:inline-flex">My Trips</Link>
@@ -240,7 +240,7 @@ export function Header() {
       {notice && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4" onClick={() => setNotice('')}><div className="max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}><h2 className="text-lg font-bold">Trexifly</h2><p className="mt-2 text-sm leading-6 text-slate-600">{notice}</p><button onClick={() => setNotice('')} className="mt-5 rounded-lg bg-[var(--primary-green)] px-5 py-2.5 text-sm font-bold text-white">Close</button></div></div>}
       {authMode && <div role="dialog" aria-modal="true" aria-labelledby="trexifly-auth-title" className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" onClick={()=>setAuthMode(null)}>
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_90px_rgba(80,25,0,.35)]" onClick={e=>e.stopPropagation()}>
-          <div className="bg-[var(--primary-green-dark)] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-white">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">×</button></div><p className="mt-2 text-sm text-white">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
+          <div className="bg-[var(--primary-green-dark)] p-6 text-white"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-white">Trexifly account</p><h2 id="trexifly-auth-title" className="mt-1 text-2xl font-extrabold">Account access is not available yet</h2></div><button type="button" onClick={()=>setAuthMode(null)} aria-label="Close" className="rounded-full bg-white/15 p-2 text-white">Ã—</button></div><p className="mt-2 text-sm text-white">Use My Trips to save itineraries in this browser while account services are being built.</p></div>
           <div className="p-6">
             <div className="rounded-2xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4">
               <p className="text-sm font-bold text-[var(--text-dark)]">Sign-in and registration are not connected yet.</p>
@@ -288,7 +288,7 @@ export function Footer() {
             <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[var(--accent-gold)]">Account</button></li>
             <li><Link to="/guides" className="transition hover:text-[var(--accent-gold)]">Travel Guides</Link></li>
             <li><Link to="/about" className="transition hover:text-[var(--accent-gold)]">About Us</Link></li>
-            <li><Link to="/contact" className="transition hover:text-[var(--accent-gold)]">Contact Support</Link></li>
+            <li><Link to="/contact" className="transition hover:text-[var(--accent-gold)]">Contact Us</Link></li>
           </ul>
         </div>
 
@@ -323,7 +323,7 @@ export function Footer() {
           <div className="mx-auto mt-3 max-w-4xl space-y-2 leading-relaxed">
             <p><a className="font-semibold underline" href="https://unsplash.com/photos/badshahi-mosque-in-lahore-nsl053jtAek" target="_blank" rel="noopener noreferrer">Lahore / Badshahi Mosque</a> - Photo by Syawish Rehman; cropped and served locally as <code>/images/destinations/lahore.webp</code> under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
             <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Faisal_Mosque,Islamabad.jpg" target="_blank" rel="noopener noreferrer">Islamabad / Faisal Mosque</a> - Photo by Aqkh; cropped and served locally as <code>/images/destinations/islamabad.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (crop is an adaptation).</p>
-            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Dammam_Corniche_(1).jpg" target="_blank" rel="noopener noreferrer">Dammam / Corniche</a> - Photo by Radosław Botev; cropped and served locally as <code>/images/destinations/dammam.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by/3.0/pl/" target="_blank" rel="noopener noreferrer">CC BY 3.0 Poland</a> (crop is an adaptation).</p>
+            <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Dammam_Corniche_(1).jpg" target="_blank" rel="noopener noreferrer">Dammam / Corniche</a> - Photo by RadosÅ‚aw Botev; cropped and served locally as <code>/images/destinations/dammam.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by/3.0/pl/" target="_blank" rel="noopener noreferrer">CC BY 3.0 Poland</a> (crop is an adaptation).</p>
             <p><a className="font-semibold underline" href="https://commons.wikimedia.org/wiki/File:Kaaba,_Makkah.jpg" target="_blank" rel="noopener noreferrer">Makkah / Kaaba at Masjid al-Haram</a> - Photo by Moataz Tawfek Egbaria; cropped and served locally as <code>/images/destinations/makkah.webp</code> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> (crop is an adaptation).</p>
             <p>Hunza / Attabad local photos: <a className="font-semibold underline" href="https://unsplash.com/photos/brown-rocky-mountain-beside-blue-sea-during-daytime-X8KiHDdfkQo" target="_blank" rel="noopener noreferrer">Ijaz Rafi</a>, <a className="font-semibold underline" href="https://unsplash.com/photos/turquoise-lake-between-rugged-mountain-cliffs-aPIq6Q5OSrQ" target="_blank" rel="noopener noreferrer">Asim Rehman</a> and <a className="font-semibold underline" href="https://unsplash.com/photos/a-body-of-water-with-mountains-in-the-background-nnjZ1StmKv4" target="_blank" rel="noopener noreferrer">Abdullah Kashif</a>; downloaded locally under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
             <p><a className="font-semibold underline" href="https://unsplash.com/photos/a-scenic-view-of-a-forest-with-mountains-in-the-background-MqHIxpIr_pU">Shangrila Lake, Skardu</a> - Photo by Moez Mustafa; downloaded locally from Unsplash under the <a className="underline" href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a>.</p>
@@ -341,7 +341,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
-        <p>© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
+        <p>Â© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>
       </div>
     </footer>
