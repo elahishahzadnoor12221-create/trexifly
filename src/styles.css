@@ -1,4 +1,7 @@
-﻿@import 'tailwindcss';
+/* Declare the provider layer before Tailwind so Tailwind utilities and Trexifly
+   recovery rules keep precedence when Travelpayouts adds @layer isolation at runtime. */
+@layer properties, trexifly-provider-important, isolation, theme, base, components, utilities, trexifly-override;
+@import 'tailwindcss';
 
 /*
   Trexifly design tokens. A midnight-luxury palette: near-black navy, emerald
@@ -1337,5 +1340,859 @@ html[data-theme="dark"] .trexifly-b2b-section p:first-child { color: #A9D3BE !im
   #search-widget form .trexifly-transfer-fields > [data-search-field="Passengers"] select {
     font-size: 13px;
     padding-right: 1.4rem;
+  }
+}
+
+
+/* Travelpayouts White Label can inject page-level reset rules. Keep Trexifly chrome
+   protected across SPA navigation after the provider loads. */
+body.tpwl-provider-css-guard .site-header,
+body.tpwl-provider-css-guard .site-header *,
+body.tpwl-provider-css-guard .trexifly-footer,
+body.tpwl-provider-css-guard .trexifly-footer * {
+  font-family: var(--font-sans) !important;
+}
+
+body.tpwl-provider-css-guard .site-header ul,
+body.tpwl-provider-css-guard .trexifly-footer ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.tpwl-provider-css-guard .site-header li,
+body.tpwl-provider-css-guard .trexifly-footer li {
+  display: block !important;
+  list-style: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+}
+
+body.tpwl-provider-css-guard .trexifly-footer li + li {
+  margin-top: 0.5rem !important;
+}
+
+/* Prevent provider sizing/overflow rules from clipping the left edge of fare cards. */
+body.tpwl-provider-css-guard .results-page,
+body.tpwl-provider-css-guard .results-page > .mx-auto.max-w-7xl,
+body.tpwl-provider-css-guard .tpwl-results-widget,
+body.tpwl-provider-css-guard .tpwl-results-slot {
+  min-width: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+body.tpwl-provider-css-guard .tpwl-results-widget {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin: 24px auto !important;
+  padding: 0 16px !important;
+}
+
+body.tpwl-provider-css-guard .tpwl-results-slot {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 auto 24px !important;
+}
+
+body.tpwl-provider-css-guard .tpwl-results-slot > * {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 640px) {
+  body.tpwl-provider-css-guard .tpwl-results-widget {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+}
+
+
+/* Preserve the responsive header navigation if the provider resets nav display. */
+body.tpwl-provider-css-guard .site-header .trexifly-header-main > nav[aria-label="Travel categories"] {
+  display: none !important;
+}
+
+body.tpwl-provider-css-guard .site-header > div > nav[aria-label="Travel categories"] {
+  display: flex !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+body.tpwl-provider-css-guard .site-header .trexifly-header-main {
+  min-width: 0 !important;
+}
+
+@media (min-width: 1536px) {
+  body.tpwl-provider-css-guard .site-header .trexifly-header-main > nav[aria-label="Travel categories"] {
+    display: flex !important;
+    overflow: visible !important;
+  }
+
+  body.tpwl-provider-css-guard .site-header > div > nav[aria-label="Travel categories"] {
+    display: none !important;
+  }
+}
+/* Trexifly chrome and page layout win over Travelpayouts' runtime @layer isolation. */
+@layer trexifly-override {
+  body.tpwl-provider-css-guard #root,
+  body.tpwl-provider-css-guard #root * { box-sizing: border-box; }
+
+  body.tpwl-provider-css-guard .site-header,
+  body.tpwl-provider-css-guard .site-header *,
+  body.tpwl-provider-css-guard .trexifly-footer,
+  body.tpwl-provider-css-guard .trexifly-footer *,
+  body.tpwl-provider-css-guard .home-page,
+  body.tpwl-provider-css-guard .home-page *,
+  body.tpwl-provider-css-guard .results-page,
+  body.tpwl-provider-css-guard .results-page * { font-family: var(--font-sans); }
+
+  body.tpwl-provider-css-guard .site-header { display:block; width:100%; margin:0; padding:0; }
+  body.tpwl-provider-css-guard .site-header > div { width:100%; max-width:1600px; margin-inline:auto; padding-inline:1rem; }
+  body.tpwl-provider-css-guard .site-header .trexifly-header-main { display:flex; min-height:80px; align-items:center; justify-content:space-between; gap:1rem; }
+  body.tpwl-provider-css-guard .site-header nav[aria-label="Travel categories"] { display:flex; align-items:center; gap:.5rem; margin:0; padding:0 0 .75rem; list-style:none; }
+  body.tpwl-provider-css-guard .site-header nav[aria-label="Travel categories"] a { display:inline-flex; flex:0 0 auto; align-items:center; white-space:nowrap; margin:0; }
+  body.tpwl-provider-css-guard .site-header .trexifly-header-main > nav[aria-label="Travel categories"] { display:none; flex:1 1 0%; justify-content:center; padding:0; overflow:visible; }
+  body.tpwl-provider-css-guard .site-header > div > nav[aria-label="Travel categories"] { display:flex; width:100%; max-width:100%; overflow-x:auto; }
+
+  body.tpwl-provider-css-guard .trexifly-footer { display:block; width:100%; margin-top:4rem; padding:0 0 3rem; }
+  body.tpwl-provider-css-guard .trexifly-footer > div:first-child { display:grid; width:100%; max-width:80rem; grid-template-columns:repeat(1,minmax(0,1fr)); gap:2rem; margin-inline:auto; padding:3rem 1rem; }
+  body.tpwl-provider-css-guard .trexifly-footer ul { display:flex; flex-direction:column; gap:.5rem; margin:0; padding:0; list-style:none; }
+  body.tpwl-provider-css-guard .trexifly-footer li { display:block; margin:0; padding:0; list-style:none; }
+  body.tpwl-provider-css-guard .trexifly-footer a,
+  body.tpwl-provider-css-guard .trexifly-footer button { display:inline; margin:0; padding:0; font:inherit; line-height:inherit; }
+
+  body.tpwl-provider-css-guard .home-page { display:block; width:100%; margin:0; padding:0; }
+  body.tpwl-provider-css-guard .home-page .trexifly-trust-section > div,
+  body.tpwl-provider-css-guard .home-page .trexifly-home-destinations > .grid,
+  body.tpwl-provider-css-guard .home-page .trexifly-why-section .grid,
+  body.tpwl-provider-css-guard .home-page .trexifly-services-section .grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+  body.tpwl-provider-css-guard .home-page .trexifly-destination-card,
+  body.tpwl-provider-css-guard .home-page .trexifly-benefit-card,
+  body.tpwl-provider-css-guard .home-page .trexifly-service-card,
+  body.tpwl-provider-css-guard .home-page .trexifly-trust-card { display:block; min-width:0; margin:0; }
+  body.tpwl-provider-css-guard .home-page .trexifly-destination-card img { display:block; width:100%; max-width:100%; object-fit:cover; }
+
+  body.tpwl-provider-css-guard .results-page { display:block; width:100%; min-width:0; margin:0; }
+  body.tpwl-provider-css-guard .results-page > .mx-auto.max-w-7xl { width:100%; max-width:80rem; min-width:0; margin-inline:auto; }
+
+  @media (min-width:640px) {
+    body.tpwl-provider-css-guard .home-page .trexifly-trust-section > div,
+    body.tpwl-provider-css-guard .home-page .trexifly-home-destinations > .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.tpwl-provider-css-guard .trexifly-footer > div:first-child { grid-template-columns:repeat(2,minmax(0,1fr)); padding-inline:1.5rem; }
+  }
+  @media (min-width:1024px) {
+    body.tpwl-provider-css-guard .home-page .trexifly-trust-section > div { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    body.tpwl-provider-css-guard .home-page .trexifly-home-destinations > .grid,
+    body.tpwl-provider-css-guard .home-page .trexifly-why-section .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    body.tpwl-provider-css-guard .home-page .trexifly-services-section .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    body.tpwl-provider-css-guard .trexifly-footer > div:first-child { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  @media (min-width:1536px) {
+    body.tpwl-provider-css-guard .site-header .trexifly-header-main > nav[aria-label="Travel categories"] { display:flex; }
+    body.tpwl-provider-css-guard .site-header > div > nav[aria-label="Travel categories"] { display:none; }
+  }
+}
+
+/* Premium Trexifly search loader and Travelpayouts widget presentation. */
+@layer trexifly-override {
+  .trexifly-search-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    background: rgb(13 56 41 / .92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility 0s linear .35s;
+  }
+  .trexifly-search-loader.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .25s ease;
+  }
+  .trexifly-search-loader__content {
+    position: relative;
+    display: flex;
+    min-width: 260px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 34px 38px;
+    border: 1px solid rgb(255 255 255 / .12);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgb(19 78 58 / .98), rgb(13 56 41 / .98));
+    box-shadow: 0 24px 90px rgb(0 0 0 / .35);
+  }
+  .trexifly-search-loader__orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 132px;
+    height: 132px;
+    margin: -100px 0 0 -66px;
+    border: 1px solid rgb(7 195 105 / .45);
+    border-radius: 50%;
+    animation: trexifly-orbit-spin 2.8s linear infinite;
+  }
+  .trexifly-search-loader__orbit::before,
+  .trexifly-search-loader__orbit::after {
+    position: absolute;
+    inset: 10px;
+    border: 1px dashed rgb(248 250 252 / .18);
+    border-radius: 50%;
+    content: "";
+  }
+  .trexifly-search-loader__orbit::after {
+    inset: -7px;
+    border-color: rgb(248 250 252 / .08);
+  }
+  .trexifly-search-loader__plane {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    color: #07C369;
+    filter: drop-shadow(0 0 8px rgb(7 195 105 / .7));
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .trexifly-search-loader__plane svg { width: 24px; height: 24px; }
+  .trexifly-search-loader__logo {
+    z-index: 1;
+    display: block;
+    width: min(210px, 62vw);
+    max-height: 62px;
+    margin-top: 40px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 14px rgb(255 255 255 / .12));
+  }
+  .trexifly-search-loader__label {
+    margin: 0;
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-align: center;
+  }
+  .trexifly-search-loader__dots { display:flex; align-items:center; gap:6px; }
+  .trexifly-search-loader__dots i {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #07C369;
+    animation: trexifly-loader-pulse 1s ease-in-out infinite;
+  }
+  .trexifly-search-loader__dots i:nth-child(2) { animation-delay: .16s; }
+  .trexifly-search-loader__dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes trexifly-orbit-spin { to { transform: rotate(360deg); } }
+  @keyframes trexifly-loader-pulse { 0%, 80%, 100% { opacity:.35; transform:translateY(0); } 40% { opacity:1; transform:translateY(-4px); } }
+
+  .tpwl-results-widget { width:100%; max-width:1200px; margin:24px auto; padding:0 16px; }
+  #tpwl-search {
+    width:100%;
+    min-width:0;
+    margin:0 0 20px;
+    padding:20px;
+    border:1px solid #0D3829;
+    border-radius:16px;
+    background:#134E3A;
+    color:#F8FAFC;
+    box-sizing:border-box;
+  }
+  #tpwl-search label,
+  #tpwl-search [class*="label"],
+  #tpwl-search [class*="Label"],
+  #tpwl-search [class*="title"],
+  #tpwl-search [class*="Title"],
+  #tpwl-search p,
+  #tpwl-search span,
+  #tpwl-search small,
+  #tpwl-search [role="note"] { color:#F8FAFC; }
+  #tpwl-search input:not([type="checkbox"]):not([type="radio"]),
+  #tpwl-search select,
+  #tpwl-search textarea,
+  #tpwl-search [role="combobox"] {
+    min-width:0;
+    background:#FFFFFF !important;
+    color:#0C131D !important;
+    border-color:#CBD5E1 !important;
+    -webkit-text-fill-color:#0C131D !important;
+  }
+  #tpwl-search input::placeholder,
+  #tpwl-search textarea::placeholder { color:#64748B !important; opacity:1; }
+  #tpwl-search button,
+  #tpwl-search [role="button"],
+  #tpwl-search a[class*="button"],
+  #tpwl-search a[class*="Button"],
+  #tpwl-tickets button,
+  #tpwl-tickets [role="button"],
+  #tpwl-tickets a[class*="button"],
+  #tpwl-tickets a[class*="Button"] {
+    background-color:#07C369 !important;
+    border-color:#07C369 !important;
+    color:#FFFFFF !important;
+    -webkit-text-fill-color:#FFFFFF !important;
+  }
+  #tpwl-search button:hover,
+  #tpwl-search [role="button"]:hover,
+  #tpwl-tickets button:hover,
+  #tpwl-tickets [role="button"]:hover { background-color:#0D3829 !important; border-color:#0D3829 !important; }
+  #tpwl-tickets {
+    width:100%;
+    min-width:0;
+    min-height:700px;
+    overflow:visible;
+    box-sizing:border-box;
+  }
+  .tpwl-disclaimer { opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s linear .3s; }
+  .tpwl-disclaimer.is-ready { opacity:1; visibility:visible; transition:opacity .3s ease; }
+}
+@media (max-width: 640px) {
+  .trexifly-search-loader__content { min-width:230px; padding:28px 24px; }
+  #tpwl-search { padding:14px; border-radius:14px; }
+  .tpwl-results-widget { padding-inline:12px; }
+}
+
+/* Important declarations need an earlier cascade layer than provider isolation. */
+@layer trexifly-provider-important {
+  #tpwl-search label,
+  #tpwl-search [class*="label"],
+  #tpwl-search [class*="Label"],
+  #tpwl-search [class*="title"],
+  #tpwl-search [class*="Title"],
+  #tpwl-search p,
+  #tpwl-search span,
+  #tpwl-search small,
+  #tpwl-search [role="note"] { color:#F8FAFC !important; -webkit-text-fill-color:#F8FAFC !important; }
+
+  #tpwl-search input:not([type="checkbox"]):not([type="radio"]),
+  #tpwl-search select,
+  #tpwl-search textarea,
+  #tpwl-search [role="combobox"] {
+    background:#FFFFFF !important;
+    color:#0C131D !important;
+    -webkit-text-fill-color:#0C131D !important;
+    border-color:#CBD5E1 !important;
+  }
+  #tpwl-search input::placeholder,
+  #tpwl-search textarea::placeholder { color:#64748B !important; -webkit-text-fill-color:#64748B !important; opacity:1 !important; }
+
+  #tpwl-search button,
+  #tpwl-search [role="button"],
+  #tpwl-search a[class*="button"],
+  #tpwl-search a[class*="Button"],
+  #tpwl-tickets button,
+  #tpwl-tickets [role="button"],
+  #tpwl-tickets a[class*="button"],
+  #tpwl-tickets a[class*="Button"] {
+    background-color:#07C369 !important;
+    border-color:#07C369 !important;
+    color:#FFFFFF !important;
+    -webkit-text-fill-color:#FFFFFF !important;
+  }
+}
+@layer trexifly-provider-important {
+  #tpwl-search {
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 0 20px !important;
+    padding:20px !important;
+    border:1px solid #24324D !important;
+    border-radius:16px !important;
+    background:#131C2E !important;
+    color:#F8FAFC !important;
+  }
+  #tpwl-tickets { min-height:700px !important; width:100% !important; min-width:0 !important; overflow:visible !important; }
+}
+@layer trexifly-provider-important {
+  #tpwl-search button:hover,
+  #tpwl-search [role="button"]:hover,
+  #tpwl-tickets button:hover,
+  #tpwl-tickets [role="button"]:hover {
+    background-color:#16A34A !important;
+    border-color:#16A34A !important;
+  }
+}
+
+/* Final local Trexifly forest palette and centered loader mark. */
+.trexifly-search-loader {
+  background: rgb(13 56 41 / .92) !important;
+}
+.trexifly-search-loader__content {
+  background: linear-gradient(145deg, rgb(19 78 58 / .98), rgb(13 56 41 / .98)) !important;
+  border-color: rgb(212 175 55 / .28) !important;
+}
+.trexifly-search-loader__mark {
+  position: relative !important;
+  display: flex !important;
+  width: 184px !important;
+  height: 184px !important;
+  flex: 0 0 184px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+}
+.trexifly-search-loader__orbit {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border-color: rgb(212 175 55 / .62) !important;
+  transform-origin: center center !important;
+}
+.trexifly-search-loader__plane {
+  top: -14px !important;
+  left: 50% !important;
+  color: #D4AF37 !important;
+  filter: drop-shadow(0 0 8px rgb(212 175 55 / .7)) !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+}
+.trexifly-search-loader__logo {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: min(190px, 58vw) !important;
+  max-height: 58px !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+}
+.trexifly-search-loader__dots i { background: #D4AF37 !important; }
+#tpwl-search {
+  background: #134E3A !important;
+  border-color: #0D3829 !important;
+}
+#tpwl-search input:not([type="checkbox"]):not([type="radio"]),
+#tpwl-search select,
+#tpwl-search textarea,
+#tpwl-search [role="combobox"],
+#tpwl-search [class*="field"]:not(button):not([role="button"]),
+#tpwl-search [class*="Field"]:not(button):not([role="button"]),
+#tpwl-search [class*="input"]:not(input):not(button),
+#tpwl-search [class*="Input"]:not(input):not(button),
+#tpwl-search [class*="control"]:not(button):not([role="button"]),
+#tpwl-search [class*="Control"]:not(button):not([role="button"]) {
+  background-color: #FFFFFF !important;
+  color: #0C131D !important;
+  border-color: #CBD5E1 !important;
+}
+#tpwl-search input:not([type="checkbox"]):not([type="radio"]),
+#tpwl-search select,
+#tpwl-search textarea {
+  -webkit-text-fill-color: #0C131D !important;
+  color-scheme: light !important;
+}
+#tpwl-search button,
+#tpwl-search [role="button"],
+#tpwl-search a[class*="button"],
+#tpwl-search a[class*="Button"],
+#tpwl-tickets button,
+#tpwl-tickets [role="button"],
+#tpwl-tickets a[class*="button"],
+#tpwl-tickets a[class*="Button"] {
+  background-color: #134E3A !important;
+  border-color: #134E3A !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+#tpwl-search button:hover,
+#tpwl-search [role="button"]:hover,
+#tpwl-tickets button:hover,
+#tpwl-tickets [role="button"]:hover {
+  background-color: #0D3829 !important;
+  border-color: #0D3829 !important;
+}
+
+#tpwl-search [class*="field"] span,
+#tpwl-search [class*="Field"] span,
+#tpwl-search [class*="input"] span,
+#tpwl-search [class*="Input"] span,
+#tpwl-search [class*="control"] span,
+#tpwl-search [class*="Control"] span,
+#tpwl-search [role="combobox"] span {
+  color: #0C131D !important;
+  -webkit-text-fill-color: #0C131D !important;
+}
+#tpwl-search > label,
+#tpwl-search > p,
+#tpwl-search > span,
+#tpwl-search [data-outside-label] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Final /results-only provider palette, field surfaces and theme-aware loader assets. */
+@layer trexifly-provider-important {
+  body.tpwl-provider-css-guard {
+    --main-accent: #154B35 !important;
+    --main-accent-opacified: rgba(21, 75, 53, .12) !important;
+    --main-accent-darken: #1B5E42 !important;
+    --link-color: #154B35 !important;
+    --link-color-darken: #1B5E42 !important;
+    --search-form-icon-color: #154B35 !important;
+  }
+  #tpwl-search {
+    background: #154B35 !important;
+    border-color: #1B5E42 !important;
+  }
+  #tpwl-search input:not([type="checkbox"]):not([type="radio"]),
+  #tpwl-search select,
+  #tpwl-search textarea,
+  #tpwl-search [role="combobox"],
+  #tpwl-search [class*="field"]:not(button):not([role="button"]),
+  #tpwl-search [class*="Field"]:not(button):not([role="button"]),
+  #tpwl-search [class*="input"]:not(input):not(button),
+  #tpwl-search [class*="Input"]:not(input):not(button),
+  #tpwl-search [class*="control"]:not(button):not([role="button"]),
+  #tpwl-search [class*="Control"]:not(button):not([role="button"]) {
+    background-color: #FFFFFF !important;
+    color: #0C131D !important;
+    -webkit-text-fill-color: #0C131D !important;
+    border-color: #CBD5E1 !important;
+    color-scheme: light !important;
+  }
+  #tpwl-search button[aria-label*="passenger" i],
+  #tpwl-search button[aria-label*="traveller" i],
+  #tpwl-search button[aria-label*="traveler" i],
+  #tpwl-search button[class*="passenger" i],
+  #tpwl-search [role="button"][aria-label*="passenger" i] {
+    background-color: #FFFFFF !important;
+    color: #0C131D !important;
+    -webkit-text-fill-color: #0C131D !important;
+    border-color: #CBD5E1 !important;
+  }
+  #tpwl-search button:not([aria-label*="passenger" i]),
+  #tpwl-search [role="button"]:not([aria-label*="passenger" i]),
+  #tpwl-tickets button,
+  #tpwl-tickets [role="button"],
+  #tpwl-tickets a[class*="button"],
+  #tpwl-tickets a[class*="Button"] {
+    background-color: #154B35 !important;
+    border-color: #154B35 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+  #tpwl-search button:hover,
+  #tpwl-tickets button:hover,
+  #tpwl-tickets [role="button"]:hover {
+    background-color: #1B5E42 !important;
+    border-color: #1B5E42 !important;
+  }
+  #tpwl-search input[type="radio"],
+  #tpwl-search input[type="checkbox"],
+  #tpwl-tickets input[type="radio"],
+  #tpwl-tickets input[type="checkbox"],
+  body.tpwl-provider-css-guard [role="dialog"] input[type="radio"],
+  body.tpwl-provider-css-guard [role="dialog"] input[type="checkbox"] {
+    accent-color: #154B35 !important;
+  }
+  body.tpwl-provider-css-guard [role="dialog"], body.tpwl-provider-css-guard [class*="modal"], body.tpwl-provider-css-guard [class*="Modal"],
+  body.tpwl-provider-css-guard [class*="popover"], body.tpwl-provider-css-guard [class*="Popover"], body.tpwl-provider-css-guard [class*="popup"], body.tpwl-provider-css-guard [class*="Popup"] {
+    --main-accent: #154B35 !important;
+    --main-accent-darken: #1B5E42 !important;
+    --link-color: #154B35 !important;
+    --link-color-darken: #1B5E42 !important;
+    --search-form-icon-color: #154B35 !important;
+    accent-color: #154B35 !important;
+  }
+  body.tpwl-provider-css-guard [role="dialog"] button, body.tpwl-provider-css-guard [role="dialog"] [role="button"],
+  body.tpwl-provider-css-guard [role="dialog"] a[class*="button"], body.tpwl-provider-css-guard [role="dialog"] a[class*="Button"],
+  body.tpwl-provider-css-guard [class*="modal"] button, body.tpwl-provider-css-guard [class*="Modal"] button,
+  body.tpwl-provider-css-guard [class*="popover"] button, body.tpwl-provider-css-guard [class*="Popover"] button,
+  body.tpwl-provider-css-guard [class*="popup"] button, body.tpwl-provider-css-guard [class*="Popup"] button {
+    background-color: #154B35 !important;
+    border-color: #154B35 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+  body.tpwl-provider-css-guard [role="dialog"] button:hover, body.tpwl-provider-css-guard [role="dialog"] [role="button"]:hover,
+  body.tpwl-provider-css-guard [class*="modal"] button:hover, body.tpwl-provider-css-guard [class*="Modal"] button:hover {
+    background-color: #1B5E42 !important;
+    border-color: #1B5E42 !important;
+  }
+  body.tpwl-provider-css-guard [role="dialog"] svg, body.tpwl-provider-css-guard [class*="modal"] svg, body.tpwl-provider-css-guard [class*="Modal"] svg,
+  body.tpwl-provider-css-guard [class*="popover"] svg, body.tpwl-provider-css-guard [class*="Popover"] svg {
+    color: #154B35;
+  }
+  body.tpwl-provider-css-guard [role="dialog"] [class*="selected"], body.tpwl-provider-css-guard [role="dialog"] [class*="Selected"],
+  body.tpwl-provider-css-guard [class*="modal"] [class*="selected"], body.tpwl-provider-css-guard [class*="Modal"] [class*="Selected"] {
+    --main-accent: #154B35 !important;
+    --link-color: #154B35 !important;
+    border-color: #154B35 !important;
+  }
+}
+/* Uploaded original logo variants are scoped to the Flights results loader only. */
+.trexifly-search-loader.is-results-brand {
+  background: rgba(255, 255, 255, .94) !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__content {
+  background: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 24px 90px rgba(13, 56, 41, .16) !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__mark {
+  position: relative !important;
+  display: flex !important;
+  width: 184px !important;
+  height: 184px !important;
+  flex: 0 0 184px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border: 1px solid rgba(21, 75, 53, .38) !important;
+  border-radius: 50% !important;
+  transform-origin: center center !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit::before {
+  border-color: rgba(21, 75, 53, .20) !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit::after {
+  border-color: rgba(21, 75, 53, .12) !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__plane {
+  top: -14px !important;
+  left: 50% !important;
+  color: #D4AF37 !important;
+  filter: drop-shadow(0 0 8px rgba(212, 175, 55, .58)) !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__logo {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 190px !important;
+  height: auto !important;
+  max-height: 58px !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  transform: translate(-50%, -50%) !important;
+  filter: none !important;
+}
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__logo-dark { display: none !important; }
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__label { color: #154B35 !important; }
+.trexifly-search-loader.is-results-brand .trexifly-search-loader__dots i { background: #154B35 !important; }
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand {
+  background: rgba(8, 24, 19, .94) !important;
+}
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__content {
+  background: #14251F !important;
+  border: 0 !important;
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .42) !important;
+}
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__logo-light { display: none !important; }
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__logo-dark { display: block !important; }
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit {
+  border-color: rgba(212, 175, 55, .62) !important;
+}
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit::before {
+  border-color: rgba(248, 250, 252, .18) !important;
+}
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__orbit::after {
+  border-color: rgba(248, 250, 252, .10) !important;
+}
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__plane { color: #D4AF37 !important; background: transparent !important; } html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__dots i { color: #D4AF37 !important; background: #D4AF37 !important; }
+html[data-theme="dark"] .trexifly-search-loader.is-results-brand .trexifly-search-loader__label { color: #FFFFFF !important; }
+
+@layer trexifly-provider-important {
+  body.tpwl-provider-css-guard [role="dialog"] a, body.tpwl-provider-css-guard [class*="modal"] a, body.tpwl-provider-css-guard [class*="Modal"] a,
+  body.tpwl-provider-css-guard [class*="popover"] a, body.tpwl-provider-css-guard [class*="Popover"] a {
+    color: #154B35 !important;
+    -webkit-text-fill-color: #154B35 !important;
+  }
+  body.tpwl-provider-css-guard [role="dialog"] [class*="badge"], body.tpwl-provider-css-guard [role="dialog"] [class*="Badge"],
+  body.tpwl-provider-css-guard [role="dialog"] [class*="selected"], body.tpwl-provider-css-guard [role="dialog"] [class*="Selected"],
+  body.tpwl-provider-css-guard [class*="modal"] [class*="badge"], body.tpwl-provider-css-guard [class*="Modal"] [class*="Badge"] {
+    --main-accent: #154B35 !important;
+    --link-color: #154B35 !important;
+    border-color: #154B35 !important;
+    color: #154B35 !important;
+  }
+}
+
+/* Targeted 2026-12-16 UI refinements: hotel results, flight search CTA and destination highlights. */
+.stays-results-summary {
+  background: #14251F !important;
+  border-color: #1B5E42 !important;
+  color: #F8FAFC !important;
+}
+.stays-results-summary > div:first-child h2,
+.stays-results-summary > div:first-child p {
+  color: #F8FAFC !important;
+}
+.stays-results-summary > div:first-child > div > p:first-child {
+  color: #B7D7C7 !important;
+}
+.stays-results-summary > div:first-child > span {
+  background: #1B5E42 !important;
+  color: #FFFFFF !important;
+}
+.stays-results-summary > div:last-child > div {
+  background: #1B5E42 !important;
+}
+.stays-results-summary > div:last-child > div p:first-child {
+  color: #D1E3DA !important;
+}
+.stays-results-summary > div:last-child > div p:last-child {
+  color: #FFFFFF !important;
+}
+
+.stays-results-search-card {
+  background: #14251F !important;
+  border: 1px solid #1B5E42 !important;
+}
+.stays-results-search-card form {
+  background: #FFFFFF !important;
+  border-color: #DCE8E1 !important;
+}
+.stays-results-search-card [data-search-field] > span,
+.stays-results-search-card [data-search-field] label > span:first-child {
+  color: #334155 !important;
+}
+.stays-results-search-card input:not([type="checkbox"]):not([type="radio"]),
+.stays-results-search-card select,
+.stays-results-search-card textarea,
+.stays-results-search-card [role="combobox"],
+.stays-results-search-card .trexifly-guest-toggle,
+.stays-results-search-card .trexifly-guest-toggle > span {
+  background-color: #FFFFFF !important;
+  color: #0C131D !important;
+  -webkit-text-fill-color: #0C131D !important;
+  color-scheme: light !important;
+}
+.stays-results-search-card input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+.stays-results-search-card input[type="date"]::-webkit-calendar-picker-indicator,
+.stays-results-search-card input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) saturate(100%) !important;
+  opacity: .85 !important;
+}
+.stays-results-search-card select,
+.stays-results-search-card .trexifly-guest-toggle {
+  border-color: #CBD5E1 !important;
+}
+.stays-results-search-card .trexifly-guest-toggle svg {
+  color: #0C131D !important;
+  stroke: #0C131D !important;
+}
+.stays-results-search-card .trexifly-search-row > [data-search-field] {
+  border-color: #E2E8F0 !important;
+}
+.stays-results-search-card .trexifly-guest-menu {
+  z-index: 120 !important;
+}
+.destination-photo-highlights {
+  background: #14251F !important;
+  border-color: #1B5E42 !important;
+}
+.destination-photo-highlights [class*="text-"] {
+  --tw-text-opacity: 1;
+}
+.destination-photo-highlights p,
+.destination-photo-highlights h2 {
+  color: #F8FAFC !important;
+}
+.destination-photo-highlights p {
+  color: #B7D7C7 !important;
+}
+
+/* Higher-specificity dark-mode safeguards for the compact hotel search card. */
+html[data-theme="dark"] .stays-results-search-card form {
+  background-color: #FFFFFF !important;
+  border-color: #DCE8E1 !important;
+}
+html[data-theme="dark"] .stays-results-search-card input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .stays-results-search-card select,
+html[data-theme="dark"] .stays-results-search-card textarea,
+html[data-theme="dark"] .stays-results-search-card [role="combobox"],
+html[data-theme="dark"] .stays-results-search-card .trexifly-guest-toggle,
+html[data-theme="dark"] .stays-results-search-card .trexifly-guest-toggle > span {
+  background-color: #FFFFFF !important;
+  color: #0C131D !important;
+  -webkit-text-fill-color: #0C131D !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .stays-results-search-card .trexifly-guest-toggle svg {
+  color: #0C131D !important;
+  stroke: #0C131D !important;
+}
+html[data-theme="dark"] .stays-results-search-card input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] .stays-results-search-card input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) saturate(100%) !important;
+  opacity: .85 !important;
+}
+html[data-theme="dark"] .destination-photo-highlights {
+  background-color: #14251F !important;
+  background-image: none !important;
+  border-color: #1B5E42 !important;
+}
+
+/* High-priority Trexifly overrides for dark-mode result cards. */
+@layer base {
+  html[data-theme="dark"] #main .results-page .stays-results-search-card form {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: #DCE8E1 !important;
+    color: #0C131D !important;
+  }
+  html[data-theme="dark"] #main .results-page .stays-results-search-card input:not([type="checkbox"]):not([type="radio"]),
+  html[data-theme="dark"] #main .results-page .stays-results-search-card select,
+  html[data-theme="dark"] #main .results-page .stays-results-search-card textarea,
+  html[data-theme="dark"] #main .results-page .stays-results-search-card [role="combobox"],
+  html[data-theme="dark"] #main .results-page .stays-results-search-card .trexifly-guest-toggle,
+  html[data-theme="dark"] #main .results-page .stays-results-search-card .trexifly-guest-toggle > span {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #0C131D !important;
+    -webkit-text-fill-color: #0C131D !important;
+    color-scheme: light !important;
+  }
+  html[data-theme="dark"] #main .results-page .stays-results-search-card input[type="date"]::-webkit-calendar-picker-indicator,
+  html[data-theme="dark"] #main .results-page .stays-results-search-card input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: brightness(0) !important;
+    opacity: .85 !important;
+  }
+  html[data-theme="dark"] #main .results-page .stays-results-search-card .trexifly-guest-toggle svg {
+    color: #0C131D !important;
+    stroke: #0C131D !important;
+  }
+  html[data-theme="dark"] #main .destination-photo-highlights {
+    background: #14251F !important;
+    background-color: #14251F !important;
+    background-image: none !important;
+    border-color: #1B5E42 !important;
+  }
+}
+
+@layer base {
+  html[data-theme="dark"] #main .results-page .stays-results-summary > div:last-child > div {
+    background: #1B5E42 !important;
+    background-color: #1B5E42 !important;
+    border-color: #2C7658 !important;
+  }
+  html[data-theme="dark"] #main .results-page .stays-results-summary > div:last-child > div p:first-child {
+    color: #D1E3DA !important;
+  }
+  html[data-theme="dark"] #main .results-page .stays-results-summary > div:last-child > div p:last-child {
+    color: #FFFFFF !important;
   }
 }

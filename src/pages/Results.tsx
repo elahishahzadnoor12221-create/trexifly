@@ -8,6 +8,7 @@ import { getAffiliatePartners } from '../lib/affiliates'
 import { buildHotelProviderLinks } from '../lib/hotelLinks'
 import { buildWhiteLabelSearchCode, parseWhiteLabelSearchCode } from '../lib/whiteLabel'
 import { TravelpayoutsFlightsWidget } from '../components/TravelpayoutsFlightsWidget'
+import { TrexiflySearchLoader } from '../components/TrexiflySearchLoader'
 import { recordPartnerCheckout, saveTrip, type TripCategory } from '../lib/trips'
 import { usePrefs } from '../lib/prefs'
 import { imgFallback } from '../lib/imageFallback'
@@ -138,7 +139,7 @@ function TripSearchSummary({ query, params, transfer = false }: { query: SearchQ
         : transfer
           ? [{ label: 'Pick-up', value: query.from }, { label: 'Destination', value: query.to }, { label: 'Date & time', value: date(query.out) + ' / ' + (params.get('pickupTime') ?? 'Time not supplied') }, { label: 'Passengers', value: passengers }, { label: 'Luggage', value: params.get('luggage') ?? 'Not supplied' }]
           : [{ label: 'From', value: query.from }, { label: 'To', value: query.to }, { label: 'Departure', value: date(query.out) }, { label: 'Return', value: query.back === query.out ? 'One-way' : date(query.back) }, { label: 'Travellers', value: adults + ' adults / ' + children + ' children / ' + infants + ' infants' }, { label: 'Cabin', value: params.get('cabin') ?? query.pax }]
-  return <section aria-label="Your Trip Search Summary" className="mb-5 rounded-2xl border border-[var(--border-light)] bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-5">
+  return <section aria-label="Your Trip Search Summary" className={'mb-5 rounded-2xl border border-[var(--border-light)] p-4 shadow-sm sm:p-5 ' + (query.type === 'hotels' ? 'stays-results-summary' : transfer ? 'airport-transfers-results-summary !bg-[var(--primary-green-dark)] dark:!bg-[var(--primary-green-dark)] dark:border-[var(--primary-green)]' : 'bg-white dark:border-slate-700 dark:bg-slate-900')}>
     <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary-green)]">Search details received</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Your Trip Search Summary</h2></div><span className="rounded-full bg-[var(--bg-mint)] px-3 py-1 text-[10px] font-bold text-[var(--primary-green)] dark:bg-[var(--primary-green-dark)] dark:text-white">{type}</span></div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row => <div key={row.label} className="min-w-0 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-slate-800"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{row.label}</p><p className="mt-1 break-words text-sm font-bold text-slate-900 dark:text-white">{row.value}</p></div>)}</div>
   </section>
@@ -166,7 +167,30 @@ function flightAirportCode(value: string): string { return resolveFlightLocation
 
 function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady, flightApiProbeUrl }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean; flightApiProbeUrl: string }) {
   const [savedNotice, setSavedNotice] = useState('')
+  const [showSearchLoader, setShowSearchLoader] = useState(true)
+  const loaderStartedAtRef = useRef(Date.now())
   const multiCity = params.get('tripType') === 'multi-city'
+  useEffect(() => {
+    setShowSearchLoader(true)
+    const finish = () => setShowSearchLoader(false)
+    const remainingWait = multiCity ? 900 : Math.max(0, 2500 - (Date.now() - loaderStartedAtRef.current))
+    const maxWait = window.setTimeout(finish, remainingWait)
+    if (multiCity) return () => window.clearTimeout(maxWait)
+    const resultsRoot = document.querySelector('.results-page')
+    const hasTicketCards = () => {
+      const tickets = document.getElementById('tpwl-tickets')
+      if (!tickets) return false
+      const text = tickets.textContent?.trim() ?? ''
+      const card = tickets.querySelector('[class*="ticket-card"], [class*="flight-card"], [data-testid*="ticket"], article')
+      return Boolean(card || (tickets.children.length > 0 && text.length > 50 && /[0-9]{2,}|[$€£]|select ticket|book/i.test(text)))
+    }
+    if (hasTicketCards()) { window.clearTimeout(maxWait); finish(); return }
+    const observer = new MutationObserver(() => {
+      if (hasTicketCards()) { observer.disconnect(); window.clearTimeout(maxWait); finish() }
+    })
+    if (resultsRoot) observer.observe(resultsRoot, { childList: true, subtree: true, characterData: true })
+    return () => { observer.disconnect(); window.clearTimeout(maxWait) }
+  }, [flightSearchCode, multiCity])
   let multiSegments: Array<{origin:string;destination:string;date:string}> = []
   if (multiCity) { try { multiSegments = JSON.parse(params.get('flightSegments') ?? '[]') as Array<{origin:string;destination:string;date:string}> } catch { multiSegments = [] } }
   const multiLegSearches = multiSegments.map((leg) => {
@@ -193,8 +217,12 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
       {savedNotice && <p role="status" className="mb-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}
       {multiCity && <section className="mb-3 rounded-xl border border-[var(--border-light)] !bg-[var(--bg-white)] p-3 !text-slate-700"><p className="text-sm font-bold !text-[var(--text-dark)]">Your multi-city itinerary</p><ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700"><span>Leg {index+1}: <strong>{leg.origin} → {leg.destination}</strong> · {leg.date}</span>{multiLegSearches[index] ? <a href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[var(--primary-green)] px-3 py-2 font-bold text-white hover:bg-[var(--primary-green-dark)]">Search this leg ↗</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}</li>)}</ol><p className="mt-2 text-xs leading-5 !text-slate-600">Each button opens a prefilled live search for that leg, including its date and passenger count. Travelpayouts does not document multi-city prefill in the White Label link format, so these are separate searches—not one combined fare, ticket, or protected connection. A combined multi-city result requires Travelpayouts Search API access.</p></section>}
       {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode} apiProbeUrl={flightApiProbeUrl}/>)}
-      {!multiCity && <p className="mt-3 text-[11px] leading-5 text-slate-500">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>}
+      {!multiCity && <div className={'tpwl-disclaimer mt-5 border-t border-slate-200 pt-4 text-[11px] leading-5 text-slate-500 dark:border-slate-700 ' + (!showSearchLoader ? 'is-ready' : '')}>
+        <p>Compare current airline options, filters and booking choices here on Trexifly. Final availability, baggage rules, fare conditions and payment terms are confirmed by the selected booking partner.</p>
+        <p className="mt-1">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>
+      </div>}
     </div>
+    <TrexiflySearchLoader active={showSearchLoader} resultsBrandAssets label={multiCity ? 'Preparing your flight itinerary' : 'Searching live flight options'} />
   </div>
 }
 type SampleKind = 'cars' | 'tours' | 'transfers'
@@ -238,6 +266,15 @@ export function Results() {
     return () => { active = false }
   }, [])
   const baseQuery = readQuery(params)
+  const isStayOrTransferSearch = baseQuery.type === 'hotels' || params.get('type') === 'transfers' || params.get('service') === 'airport-transfer'
+  const [showCategoryLoader, setShowCategoryLoader] = useState(false)
+  const categoryLoaderKey = [params.get('type'), params.get('service'), params.get('from'), params.get('to'), params.get('out'), params.get('back')].join('|')
+  useEffect(() => {
+    if (!isStayOrTransferSearch) { setShowCategoryLoader(false); return }
+    setShowCategoryLoader(true)
+    const timer = window.setTimeout(() => setShowCategoryLoader(false), 900)
+    return () => window.clearTimeout(timer)
+  }, [isStayOrTransferSearch, categoryLoaderKey])
   const parsedFlightSearch = useMemo(() => params.get('flightSearch') ? parseWhiteLabelSearchCode(params.get('flightSearch')!) : null, [params])
   const flightQuerySnapshot = useRef<SearchQuery | null>(null)
   if (baseQuery.type === 'flights' && params.has('from') && params.has('to')) flightQuerySnapshot.current = baseQuery
@@ -375,7 +412,90 @@ export function Results() {
       <Link to="/" className="inline-flex items-center rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">Back to search</Link>
       <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{heading}</h1><p className="mt-1 text-xs text-slate-600">{query.type === 'hotels' ? 'Trexifly does not display live hotel listings or prices. Use the official partner link below to check current properties, availability and final rates.' : sampleKind ? 'Continue to partner websites to review their own current options, availability, final prices and booking terms. Some search details may need to be entered again.' : 'Illustrative estimates only. Final prices and availability must be confirmed with the booking provider.'}</p>{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><div className="flex flex-wrap gap-2"><button type="button" onClick={saveCurrentItinerary} className="rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-4 py-2.5 text-xs font-bold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">Save itinerary to My Trips</button></div></div>
       <TripSearchSummary query={query} params={params} transfer={transfer}/>
-      {<div className="mb-6 rounded-xl bg-white p-3 shadow-sm dark:bg-slate-900"><SearchWidget initial={query} compact hideCategoryTabs/></div>}
+      {transfer && <style>{`
+        @layer trexifly-override {
+        .airport-transfers-results-summary > div.mt-4 > div {
+          background-color: var(--primary-green) !important;
+        }
+        .airport-transfers-results-search-card {
+          background-color: var(--primary-green-dark) !important;
+          border: 1px solid var(--primary-green) !important;
+        }
+        .airport-transfers-results-search-card form {
+          background-color: var(--bg-white) !important;
+          color: var(--text-dark) !important;
+        }
+        .airport-transfers-results-search-card [data-search-field="Pick-up location"],
+        .airport-transfers-results-search-card [data-search-field="Destination"],
+        .airport-transfers-results-search-card [data-search-field="Pick-up date"],
+        .airport-transfers-results-search-card [data-search-field="Pick-up time"],
+        .airport-transfers-results-search-card [data-search-field="Passengers"],
+        .airport-transfers-results-search-card [data-search-field="Luggage"] {
+          background-color: var(--bg-white) !important;
+          color: var(--text-dark) !important;
+          border-radius: 10px;
+        }
+        .airport-transfers-results-search-card [data-search-field="Pick-up location"] input,
+        .airport-transfers-results-search-card [data-search-field="Destination"] input,
+        .airport-transfers-results-search-card [data-search-field="Pick-up date"] input,
+        .airport-transfers-results-search-card [data-search-field="Pick-up time"] input,
+        .airport-transfers-results-search-card [data-search-field="Passengers"] select,
+        .airport-transfers-results-search-card [data-search-field="Luggage"] select {
+          background-color: var(--bg-white) !important;
+          color: var(--text-dark) !important;
+          -webkit-text-fill-color: var(--text-dark) !important;
+          color-scheme: light !important;
+        }
+        .airport-transfers-results-search-card [data-search-field="Pick-up location"] svg,
+        .airport-transfers-results-search-card [data-search-field="Destination"] svg,
+        .airport-transfers-results-search-card [data-search-field="Pick-up date"] svg,
+        .airport-transfers-results-search-card [data-search-field="Pick-up time"] svg,
+        .airport-transfers-results-search-card [data-search-field="Passengers"] svg,
+        .airport-transfers-results-search-card [data-search-field="Luggage"] svg {
+          color: var(--text-dark) !important;
+          stroke: var(--text-dark) !important;
+        }
+        .airport-transfers-results-search-card input[type="date"]::-webkit-calendar-picker-indicator,
+        .airport-transfers-results-search-card input[type="time"]::-webkit-calendar-picker-indicator {
+          filter: brightness(0) saturate(100%) !important;
+          opacity: .9 !important;
+        }
+        }
+        @layer properties {
+        html[data-theme="dark"] .airport-transfers-results-summary,
+        html[data-theme="dark"] .airport-transfers-results-search-card {
+          background-color: #14251F !important;
+        }
+        html[data-theme="dark"] .airport-transfers-results-summary > div.mt-4 > div {
+          background-color: #1B3028 !important;
+        }
+        html[data-theme="dark"] .airport-transfers-results-search-card form,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up location"],
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Destination"],
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up date"],
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up time"],
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Passengers"],
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Luggage"] {
+          background-color: #FFFFFF !important;
+          color: #0C131D !important;
+        }
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up location"] input,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Destination"] input,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up date"] input,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Pick-up time"] input,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Passengers"] select,
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field="Luggage"] select {
+          background-color: #FFFFFF !important;
+          color: #0C131D !important;
+          -webkit-text-fill-color: #0C131D !important;
+          color-scheme: light !important;
+        }
+        html[data-theme="dark"] .airport-transfers-results-search-card [data-search-field] svg {
+          color: #0C131D !important;
+          stroke: #0C131D !important;
+        }
+        }      `}</style>}
+      {<div className={'mb-6 rounded-xl p-3 shadow-sm ' + (query.type === 'hotels' ? 'stays-results-search-card' : transfer ? 'airport-transfers-results-search-card' : 'bg-white dark:bg-slate-900')}><SearchWidget initial={query} compact hideCategoryTabs/></div>}
       {!sampleKind && query.type !== 'flights' && partnerLinks.length > 0 && <section aria-label="Official booking partners" className="mb-6 rounded-xl border border-[var(--border-light)] bg-white p-4 shadow-sm"><div className="mb-3"><h2 className="font-bold text-slate-900">Official booking partners</h2><p className="mt-1 text-xs text-slate-600">Compare options and continue securely with the selected booking partner.</p></div><div className="flex flex-wrap gap-2">{partnerLinks.map(partner=><a key={partner.id} href={partner.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={partner.id} className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary-green)] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--primary-green-dark)]">Continue to {partner.name}<Icon name="arrowUpRight" className="size-4"/></a>)}</div></section>}
       {query.type === 'flights' && !transfer ? <section aria-label="Live flight comparison" className="mb-6 rounded-2xl border border-[var(--border-light)] bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-7">
         <div className="mb-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[var(--primary-green)]">Live Flight Comparison</p><h2 className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">Your selected journey</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Live availability and final fares are checked on our flight partners.</p></div>
@@ -411,5 +531,6 @@ export function Results() {
         </section>
       </div>}
     </div>
+    {isStayOrTransferSearch && <TrexiflySearchLoader active={showCategoryLoader} resultsBrandAssets label={baseQuery.type === 'hotels' ? 'Finding your stay options' : 'Finding airport transfer options'} />}
   </div>
 }
