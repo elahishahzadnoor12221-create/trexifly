@@ -2213,11 +2213,8 @@ html[data-theme="dark"] .destination-photo-highlights {
   -webkit-text-fill-color: #134E3A !important;
 }
 
-/* Travelpayouts creates an empty, fixed modal host with a high z-index. */
-body.tpwl-provider-css-guard #tpwl-modals:empty,
-#tpwl-modals:empty {
+.tpwl-transient-status-hidden {
   display: none !important;
-  pointer-events: none !important;
 }
 
 /* The branded loader covers the provider's transient unstyled ticket text. */

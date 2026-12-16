@@ -17,7 +17,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
     }
     const providerOverrideCss = `
       @layer trexifly-provider-important {
-        body.tpwl-provider-css-guard #tpwl-modals:empty { display:none !important; pointer-events:none !important; }
+        .tpwl-transient-status-hidden { display:none !important; }
         :host, :root, body.tpwl-provider-css-guard, body.tpwl-provider-css-guard #tpwl-search, body.tpwl-provider-css-guard #tpwl-tickets,
         body.tpwl-provider-css-guard [role="dialog"], body.tpwl-provider-css-guard [class*="modal"], body.tpwl-provider-css-guard [class*="Modal"], body.tpwl-provider-css-guard [class*="popover"], body.tpwl-provider-css-guard [class*="Popover"], body.tpwl-provider-css-guard [class*="popup"], body.tpwl-provider-css-guard [class*="Popup"] {
           --main-accent: #154B35 !important;
@@ -28,20 +28,6 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
           --search-form-icon-color: #154B35 !important;
           --search-form-link-color: #154B35 !important;
           accent-color: #154B35 !important;
-        }
-        [role="dialog"] button, [role="dialog"] [role="button"],
-        [role="dialog"] a[class*="button"], [role="dialog"] a[class*="Button"],
-        [class*="modal"] button, [class*="Modal"] button,
-        [class*="popover"] button, [class*="Popover"] button {
-          background-color: #154B35 !important;
-          border-color: #154B35 !important;
-          color: #FFFFFF !important;
-          -webkit-text-fill-color: #FFFFFF !important;
-        }
-        [role="dialog"] button:hover, [role="dialog"] [role="button"]:hover,
-        [class*="modal"] button:hover, [class*="Modal"] button:hover {
-          background-color: #1B5E42 !important;
-          border-color: #1B5E42 !important;
         }
         [role="dialog"] input[type="radio"], [role="dialog"] input[type="checkbox"],
         [class*="modal"] input[type="radio"], [class*="Modal"] input[type="radio"] {
@@ -157,35 +143,133 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
     }
 
     const suppressBookingCrossSell = (root: Element | ShadowRoot) => {
-      root.querySelectorAll<HTMLElement>('*').forEach(element => {
-        const text = element.textContent ?? ''
+      const candidates = root.querySelectorAll<HTMLElement>('label, [class*="hotel" i], [class*="cross" i], [data-testid*="hotel" i], [data-testid*="cross" i]')
+      candidates.forEach(element => {
+        const text = (element.textContent ?? '').trim()
         if (!/booking\.com/i.test(text)) return
-        const checkbox = element.querySelector('input[type="checkbox"]')
-        if (checkbox || /hotel/i.test(text)) {
-          const modal = element.closest<HTMLElement>('[role="dialog"], [class*="Modal"], [class*="modal"], [class*="Popup"], [class*="popup"]')
-          ;(modal ?? element).style.setProperty('display', 'none', 'important')
+        const isDialogSurface = element.matches('[role="dialog"], [class*="modal" i], [class*="popup" i]') || Boolean(element.querySelector('[role="dialog"]'))
+        const hasCrossSellSignal = Boolean(element.querySelector('input[type="checkbox"]')) || /hotel|cross.?sell/i.test(element.className + ' ' + (element.getAttribute('data-testid') ?? ''))
+        if (hasCrossSellSignal && !isDialogSurface) element.style.setProperty('display', 'none', 'important')
+      })
+    }
+    const hideTransientStatusText = (root: Element | ShadowRoot) => {
+      root.querySelectorAll<HTMLElement>('*').forEach(element => {
+        const text = (element.textContent ?? '').replace(/\s+/g, ' ').trim()
+        if (text.length > 180 || !/travel\s+results\s+search\s*\.{0,3}/i.test(text)) return
+        const childAlreadyMatches = Array.from(element.children).some(child => /travel\s+results\s+search\s*\.{0,3}/i.test((child.textContent ?? '').replace(/\s+/g, ' ').trim()))
+        if (!childAlreadyMatches) element.classList.add('tpwl-transient-status-hidden')
+      })
+    }
+    let observedModalShadow: ShadowRoot | null = null
+    let modalShadowObserver: MutationObserver | null = null
+    const isVisibleModalElement = (element: Element) => {
+      const style = window.getComputedStyle(element)
+      const rect = element.getBoundingClientRect()
+      return !element.hasAttribute('hidden') &&
+        element.getAttribute('aria-hidden') !== 'true' &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        rect.width > 0 &&
+        rect.height > 0
+    }
+    const hasVisibleModalContent = (root: Element | ShadowRoot) => {
+      const modalSelectors = '[role="dialog"], [class*="Modal-module__root"], [class*="Popover-module__root"], [class*="Calendar"], [class*="calendar"], [class*="DatePicker"], [class*="DateRangePicker"]'
+      return Array.from(root.querySelectorAll<HTMLElement>(modalSelectors)).some(isVisibleModalElement)
+    }
+    const applyModalControlStyles = (root: ShadowRoot) => {
+      const apply = (element: HTMLElement, styles: Record<string, string>) => {
+        Object.entries(styles).forEach(([property, value]) => {
+          if (element.style.getPropertyValue(property) !== value || element.style.getPropertyPriority(property) !== 'important') {
+            element.style.setProperty(property, value, 'important')
+          }
+        })
+      }
+      root.querySelectorAll<HTMLButtonElement>('button').forEach(button => {
+        const text = (button.innerText || '').replace(/\s+/g, ' ').trim()
+        const label = button.getAttribute('aria-label') || ''
+        const className = typeof button.className === 'string' ? button.className : ''
+        const isClose = /^close$/i.test(text) || /\bclose\b/i.test(label)
+        const isShare = /^share$/i.test(text) || /\bshare\b/i.test(label)
+        const isMonthArrow = /previous month|next month|month back|month forward/i.test(label) || text === '<' || text === '>'
+        const isDateCell = /day|date|calendar/i.test(className) ||
+          (/^\d{1,2}$/.test(text) && /calendar|month|day|date/i.test(button.parentElement?.className?.toString() || ''))
+        const isSelectedDate = /selected|active/i.test(className) || button.getAttribute('aria-pressed') === 'true' || button.getAttribute('aria-selected') === 'true'
+        if (isClose) {
+          apply(button, {
+            'background-color': 'transparent', 'border-color': 'transparent', color: '#154B35',
+            '-webkit-text-fill-color': '#154B35', padding: '8px 12px', 'min-width': '40px',
+            'min-height': '36px', 'border-radius': '8px', 'box-shadow': 'none',
+            'display': 'inline-flex', 'align-items': 'center', 'justify-content': 'center'
+          })
+        } else if (isShare) {
+          apply(button, {
+            'background-color': '#F8FAFC', 'border-color': '#E2E8F0', color: '#154B35',
+            '-webkit-text-fill-color': '#154B35', padding: '8px 12px', 'min-width': '40px',
+            'min-height': '36px', 'border-radius': '8px', 'box-shadow': 'none',
+            'display': 'inline-flex', 'align-items': 'center', 'justify-content': 'center'
+          })
+        } else if (isMonthArrow) {
+          apply(button, {
+            'background-color': 'transparent', 'border-color': 'transparent', color: '#154B35',
+            '-webkit-text-fill-color': '#154B35', 'box-shadow': 'none'
+          })
+        } else if (isDateCell && !isSelectedDate) {
+          apply(button, {
+            'background-color': 'transparent', 'border-color': 'transparent', color: '#334155',
+            '-webkit-text-fill-color': '#334155', 'box-shadow': 'none'
+          })
         }
       })
+      root.querySelectorAll('select').forEach(select => apply(select as unknown as HTMLElement, {
+        'background-color': '#FFFFFF', 'border-color': '#CBD5E1', color: '#0F172A',
+        '-webkit-text-fill-color': '#0F172A', padding: '6px 30px 6px 10px',
+        'min-height': '36px', 'border-radius': '8px', 'box-shadow': 'none',
+        'color-scheme': 'light'
+      }))
+    }
+    const syncModalRoot = (modalRoot: HTMLElement) => {
+      suppressBookingCrossSell(modalRoot)
+      hideTransientStatusText(modalRoot)
+      const shadow = modalRoot.shadowRoot
+      if (shadow) {
+        suppressBookingCrossSell(shadow)
+        hideTransientStatusText(shadow)
+        applyModalControlStyles(shadow)
+        if (observedModalShadow !== shadow) {
+          modalShadowObserver?.disconnect()
+          observedModalShadow = shadow
+          modalShadowObserver = new MutationObserver(() => syncModalRoot(modalRoot))
+          modalShadowObserver.observe(shadow, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] })
+        }
+      } else if (observedModalShadow) {
+        modalShadowObserver?.disconnect()
+        modalShadowObserver = null
+        observedModalShadow = null
+      }
+      const hasLightContent = Array.from(modalRoot.children).some(child =>
+        !child.matches('[role="none"], [class*="overlay" i], [class*="backdrop" i]') && isVisibleModalElement(child)
+      ) || hasVisibleModalContent(modalRoot)
+      const hasShadowContent = shadow ? hasVisibleModalContent(shadow) : false
+      const hasVisibleContent = hasLightContent || hasShadowContent
+      modalRoot.style.removeProperty('display')
+      modalRoot.classList.toggle('tpwl-modals-empty', !hasVisibleContent)
+      // Keep the portal hit-testable during Travelpayouts' departure-to-return modal handoff.
+      // An empty interval between dialogs must not steal focus or block the next date picker.
+      modalRoot.style.removeProperty('pointer-events')
     }
     const installProviderOverrides = () => {
       installSearchShadowOverrides()
       const modalRoot = document.getElementById('tpwl-modals')
-      if (modalRoot) {
-        suppressBookingCrossSell(modalRoot)
-        const hasVisibleContent = Array.from(modalRoot.children).some(child => {
-          const style = (child as HTMLElement).style
-          return !child.hasAttribute('hidden') && style.getPropertyValue('display') !== 'none'
-        })
-        if (hasVisibleContent) {
-          modalRoot.style.removeProperty('display')
-          modalRoot.style.removeProperty('pointer-events')
-        } else {
-          setImportant(modalRoot, 'display', 'none')
-          setImportant(modalRoot, 'pointer-events', 'none')
-        }
-      }
+      if (modalRoot) syncModalRoot(modalRoot)
       const searchHost = document.getElementById('tpwl-search')
-      if (searchHost?.shadowRoot) suppressBookingCrossSell(searchHost.shadowRoot)
+      const ticketsHost = document.getElementById('tpwl-tickets')
+      if (searchHost) hideTransientStatusText(searchHost)
+      if (ticketsHost) hideTransientStatusText(ticketsHost)
+      if (searchHost?.shadowRoot) {
+        suppressBookingCrossSell(searchHost.shadowRoot)
+        hideTransientStatusText(searchHost.shadowRoot)
+      }
+      if (ticketsHost?.shadowRoot) hideTransientStatusText(ticketsHost.shadowRoot)
       let style = document.getElementById('trexifly-tpwl-brand-overrides') as HTMLStyleElement | null
       if (!style) {
         style = document.createElement('style')
@@ -317,7 +401,11 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
 
     return () => {
       observer.disconnect()
+      modalShadowObserver?.disconnect()
       searchShadowObservers.forEach(shadowObserver => shadowObserver.disconnect())
+      const modalRoot = document.getElementById('tpwl-modals')
+      modalRoot?.classList.remove('tpwl-modals-empty')
+      modalRoot?.style.removeProperty('pointer-events')
       document.getElementById('trexifly-tpwl-brand-overrides')?.remove()
       document.querySelectorAll('style[data-style-id="travelpayouts-css"]').forEach(style => style.remove())
       document.querySelectorAll<HTMLElement>('*').forEach(element => {
