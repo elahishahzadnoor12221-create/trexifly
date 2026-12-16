@@ -208,10 +208,10 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
     saveTrip({ title: multiCity ? 'Multi-city flight itinerary' : query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
     setSavedNotice('Itinerary saved to My Trips on this device.')
   }
-  return <div className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
+  return <div data-tpwl-loading={showSearchLoader ? 'true' : 'false'} className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
     <div className="mx-auto max-w-7xl px-3 sm:px-5">
       <div className="mb-2 flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-700">
-        <Link to="/?tab=flights#search-widget" className="inline-flex items-center rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">â† Back to Search</Link>
+        <Link to="/?tab=flights#search-widget" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]"><Icon name="arrowLeft" className="size-3.5" />Back to Search</Link>
         <button type="button" onClick={saveFlightItinerary} className="rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-bold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">Save Itinerary</button>
       </div>
       {savedNotice && <p role="status" className="mb-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}

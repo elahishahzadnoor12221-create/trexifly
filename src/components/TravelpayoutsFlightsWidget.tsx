@@ -17,6 +17,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
     }
     const providerOverrideCss = `
       @layer trexifly-provider-important {
+        body.tpwl-provider-css-guard #tpwl-modals:empty { display:none !important; pointer-events:none !important; }
         :host, :root, body.tpwl-provider-css-guard, body.tpwl-provider-css-guard #tpwl-search, body.tpwl-provider-css-guard #tpwl-tickets,
         body.tpwl-provider-css-guard [role="dialog"], body.tpwl-provider-css-guard [class*="modal"], body.tpwl-provider-css-guard [class*="Modal"], body.tpwl-provider-css-guard [class*="popover"], body.tpwl-provider-css-guard [class*="Popover"], body.tpwl-provider-css-guard [class*="popup"], body.tpwl-provider-css-guard [class*="Popup"] {
           --main-accent: #154B35 !important;
@@ -62,6 +63,22 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
     const searchShadowObservers: MutationObserver[] = []
     const searchShadowCss = `
       :host { color-scheme: light !important; }
+      [class*="LocalizationList-module__root"],
+      [class*="Popover-module__root"],
+      [class*="LocalizationList-module__option"],
+      [class*="LocalizationList-module__label"] {
+        background-color:#FFFFFF !important;
+        color:#0F172A !important;
+        -webkit-text-fill-color:#0F172A !important;
+        color-scheme:light !important;
+      }
+      [class*="LocalizationList-module__root"] *,
+      [class*="Popover-module__root"] *,
+      [class*="LocalizationList-module__option"] *,
+      [class*="LocalizationList-module__label"] * {
+        color:#0F172A !important;
+        -webkit-text-fill-color:#0F172A !important;
+      }
       [class*="Input-module__root"],
       [class*="Input-module__root"] *,
       [class*="DefaultSearch-module__mergedInputs"],
@@ -132,14 +149,43 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
           })
         }
         inject()
-        const shadowObserver = new MutationObserver(inject)
+        suppressBookingCrossSell(shadow)
+        const shadowObserver = new MutationObserver(() => { inject(); suppressBookingCrossSell(shadow) })
         shadowObserver.observe(shadow, { childList: true, subtree: true })
         searchShadowObservers.push(shadowObserver)
       })
     }
 
+    const suppressBookingCrossSell = (root: Element | ShadowRoot) => {
+      root.querySelectorAll<HTMLElement>('*').forEach(element => {
+        const text = element.textContent ?? ''
+        if (!/booking\.com/i.test(text)) return
+        const checkbox = element.querySelector('input[type="checkbox"]')
+        if (checkbox || /hotel/i.test(text)) {
+          const modal = element.closest<HTMLElement>('[role="dialog"], [class*="Modal"], [class*="modal"], [class*="Popup"], [class*="popup"]')
+          ;(modal ?? element).style.setProperty('display', 'none', 'important')
+        }
+      })
+    }
     const installProviderOverrides = () => {
       installSearchShadowOverrides()
+      const modalRoot = document.getElementById('tpwl-modals')
+      if (modalRoot) {
+        suppressBookingCrossSell(modalRoot)
+        const hasVisibleContent = Array.from(modalRoot.children).some(child => {
+          const style = (child as HTMLElement).style
+          return !child.hasAttribute('hidden') && style.getPropertyValue('display') !== 'none'
+        })
+        if (hasVisibleContent) {
+          modalRoot.style.removeProperty('display')
+          modalRoot.style.removeProperty('pointer-events')
+        } else {
+          setImportant(modalRoot, 'display', 'none')
+          setImportant(modalRoot, 'pointer-events', 'none')
+        }
+      }
+      const searchHost = document.getElementById('tpwl-search')
+      if (searchHost?.shadowRoot) suppressBookingCrossSell(searchHost.shadowRoot)
       let style = document.getElementById('trexifly-tpwl-brand-overrides') as HTMLStyleElement | null
       if (!style) {
         style = document.createElement('style')

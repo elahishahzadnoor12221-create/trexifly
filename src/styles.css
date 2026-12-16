@@ -2196,3 +2196,65 @@ html[data-theme="dark"] .destination-photo-highlights {
     color: #FFFFFF !important;
   }
 }
+
+
+/* 2026-12-16: keep location autocomplete readable in every theme. */
+#search-widget .trexifly-location-suggestions,
+#search-widget .trexifly-location-suggestions * {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+#search-widget .trexifly-location-suggestions {
+  background: #FFFFFF !important;
+  color-scheme: light !important;
+}
+#search-widget .trexifly-location-suggestions svg {
+  color: #134E3A !important;
+  -webkit-text-fill-color: #134E3A !important;
+}
+
+/* Travelpayouts creates an empty, fixed modal host with a high z-index. */
+body.tpwl-provider-css-guard #tpwl-modals:empty,
+#tpwl-modals:empty {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* The branded loader covers the provider's transient unstyled ticket text. */
+.results-page[data-tpwl-loading="true"] #tpwl-tickets {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Beat the legacy global dark-mode text override inside the white suggestion surface. */
+html[data-theme="dark"] #main #search-widget .trexifly-location-suggestions,
+html[data-theme="dark"] #main #search-widget .trexifly-location-suggestions * {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+/* Shared location suggestions are also used in compact Stays and Transfers result forms. */
+.trexifly-location-suggestions,
+.trexifly-location-suggestions * {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+.trexifly-location-suggestions {
+  background: #FFFFFF !important;
+  color-scheme: light !important;
+}
+.trexifly-location-suggestions svg {
+  color: #134E3A !important;
+  -webkit-text-fill-color: #134E3A !important;
+}
+html[data-theme="dark"] #main .trexifly-location-suggestions,
+html[data-theme="dark"] #main .trexifly-location-suggestions * {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme="dark"] #main .trexifly-location-suggestions {
+  background: #FFFFFF !important;
+  color-scheme: light !important;
+}
