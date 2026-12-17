@@ -341,7 +341,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
-        <p>Â© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
+        <p>© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>
       </div>
     </footer>

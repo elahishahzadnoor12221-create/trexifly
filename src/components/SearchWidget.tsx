@@ -198,6 +198,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [entireHome, setEntireHome] = useState(false)
   const [driverAgeValue, setDriverAgeValue] = useState(params.get('driverAge') ?? '35')
   const [luggage, setLuggage] = useState('2 bags')
+  const sameTransferLocations = pickup.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === dropoff.trim().replace(/\s+/g, ' ').toLocaleLowerCase() && pickup.trim().length > 0
 
   const copy = useMemo(() => ({
     hotels: ['Find your next stay', 'Search deals on hotels, homes, and much more...'],
@@ -239,6 +240,10 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       return
     }
     setFlightValidationError('')
+    if (tab === 'transfers' && sameTransferLocations) {
+      setDateValidationError('Pick-up and destination must be different locations. Please choose another destination.')
+      return
+    }
     if (tab === 'cars') {
       const today = todayIsoDate()
       if (!isRealIsoDate(depart) || depart < today) {
@@ -328,7 +333,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     {!hideCategoryTabs && <div className="mb-3">{tabNav}</div>}
     <form onSubmit={submit} className={'min-h-0 [overflow-anchor:none] rounded-2xl border border-[var(--primary-green)]/20 bg-white p-2 shadow-[0_18px_48px_rgba(15,23,42,.12)] ring-1 ring-[var(--primary-green)]/10' + (highlight ? ' search-flash' : '')}>
       {flightValidationError && tab === 'flights' && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{flightValidationError}</p>}
-      {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
+      {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars' || tab === 'transfers') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm traveling for work</Check></div>}
       {tab === 'hotels' && <div className="trexifly-search-row trexifly-stays-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={setDestination} placeholder="Search worldwide cities and destinations" options={LOCATIONS} />
@@ -364,14 +369,14 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
       </div>}
       {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[var(--primary-green)]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => setTransferType('Return')} className="accent-[var(--primary-green)]" />Return</label></div><div className="trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
-        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
-        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={setDropoff} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
         <TextField title="Pick-up time" value={pickupTime} onChange={setPickupTime} placeholder="Time" type="time" />
         <SelectField title="Passengers" value={passengers} onChange={setPassengers} options={['1 passenger','2 passengers','3 passengers','4 passengers','5 passengers','6 passengers']} />
         <SelectField title="Luggage" value={luggage} onChange={setLuggage} options={['0 bags','1 bag','2 bags','3 bags','4 bags','5 bags','6 bags','7 bags','8 bags']} />
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
-      </div></>}
+      </div>{sameTransferLocations && <p role="status" className="mx-3 mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900">Pick-up and destination are the same. Please select a different destination to continue.</p>}</>}
     </form>
     {searching && <div role="status" aria-live="polite" className="fixed inset-0 z-[200] grid place-items-center bg-[var(--primary-green)]/95 p-6 text-center text-white backdrop-blur-md"><div className="w-full max-w-sm"><div className="mx-auto grid size-44 place-items-center rounded-[2rem] border border-white/70 bg-white/20 shadow-[0_25px_80px_rgba(90,25,0,.35)] animate-pulse"><img src="/trexifly-logo.png" alt="Trexifly" className="w-36 rounded-xl bg-white p-2 shadow-xl"/></div><h2 className="mt-8 text-xl font-extrabold">Trexifly is scanning partner routes &amp; rates...</h2><div className="mt-5 h-2 overflow-hidden rounded-full bg-white/30"><div className="h-full w-2/3 animate-pulse rounded-full bg-white"/></div><p className="mt-3 text-xs text-white/85">Preparing your comparison</p></div></div>}
     {!compact && tab === 'flights' && trip !== 'Multi-city' && <div className="mt-6 grid grid-cols-3 gap-3"><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=85" alt="Dubai skyline"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&q=85" alt="London city"/><img onError={imgFallback} className="h-24 w-full rounded-xl object-cover sm:h-32" src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=700&q=85" alt="Istanbul skyline"/></div>}
