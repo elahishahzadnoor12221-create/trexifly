@@ -177,6 +177,53 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
       return Array.from(root.querySelectorAll<HTMLElement>(modalSelectors)).some(isVisibleModalElement)
     }
     const applyModalControlStyles = (root: ShadowRoot) => {
+      const compactCalendarStyleId = 'trexifly-tpwl-compact-calendar'
+      let compactCalendarStyle = root.getElementById(compactCalendarStyleId) as HTMLStyleElement | null
+      if (!compactCalendarStyle) {
+        compactCalendarStyle = document.createElement('style')
+        compactCalendarStyle.id = compactCalendarStyleId
+        compactCalendarStyle.textContent = `
+          #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="Calendar" i]),
+          #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="DatePicker" i]),
+          #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="DateRangePicker" i]),
+          #tpwl-modals-root [role="dialog"]:has([class*="Calendar" i]),
+          #tpwl-modals-root [role="dialog"]:has([class*="DatePicker" i]),
+          #tpwl-modals-root [role="dialog"]:has([class*="DateRangePicker" i]) {
+            box-sizing: border-box !important;
+            width: min(660px, calc(100vw - 32px)) !important;
+            max-width: 660px !important;
+            max-height: 85vh !important;
+            max-height: 85dvh !important;
+            overflow: auto !important;
+            padding: 12px !important;
+          }
+          #tpwl-modals-root :is([class*="Calendar" i], [class*="DatePicker" i], [class*="DateRangePicker" i]) button {
+            box-sizing: border-box !important;
+            min-width: 32px !important;
+            min-height: 32px !important;
+            padding: 4px !important;
+          }
+          @media (max-width: 640px) {
+            #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="Calendar" i]),
+            #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="DatePicker" i]),
+            #tpwl-modals-root :is([class*="Modal-module__root"], [class*="Popover-module__root"]):has([class*="DateRangePicker" i]),
+            #tpwl-modals-root [role="dialog"]:has([class*="Calendar" i]),
+            #tpwl-modals-root [role="dialog"]:has([class*="DatePicker" i]),
+            #tpwl-modals-root [role="dialog"]:has([class*="DateRangePicker" i]) {
+              width: calc(100vw - 24px) !important;
+              max-width: calc(100vw - 24px) !important;
+              max-height: 85dvh !important;
+              padding: 8px !important;
+            }
+            #tpwl-modals-root :is([class*="Calendar" i], [class*="DatePicker" i], [class*="DateRangePicker" i]) button {
+              min-width: 30px !important;
+              min-height: 30px !important;
+              padding: 3px !important;
+            }
+          }
+        `
+        root.appendChild(compactCalendarStyle)
+      }
       const apply = (element: HTMLElement, styles: Record<string, string>) => {
         Object.entries(styles).forEach(([property, value]) => {
           if (element.style.getPropertyValue(property) !== value || element.style.getPropertyPriority(property) !== 'important') {

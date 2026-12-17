@@ -173,15 +173,17 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
   const multiCity = params.get('tripType') === 'multi-city'
   useEffect(() => {
     setShowSearchLoader(true)
+    setDisclaimerReadyForCode('')
     loaderStartedAtRef.current = Date.now()
     const minimumLoadingMs = multiCity ? 900 : 2500
     const finish = () => {
       if (!multiCity && Date.now() - loaderStartedAtRef.current < minimumLoadingMs) return
       setShowSearchLoader(false)
-      if (!multiCity) setDisclaimerReadyForCode(flightSearchCode)
     }
-    const maxWait = window.setTimeout(finish, minimumLoadingMs)
-    if (multiCity) return () => window.clearTimeout(maxWait)
+    if (multiCity) {
+      const multiCityWait = window.setTimeout(finish, minimumLoadingMs)
+      return () => window.clearTimeout(multiCityWait)
+    }
     const resultsRoot = document.querySelector('.results-page')
     const hasTicketCards = () => {
       const tickets = document.getElementById('tpwl-tickets')
@@ -190,9 +192,23 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
       const card = tickets.querySelector('[class*="ticket-card"], [class*="flight-card"], [data-testid*="ticket"], article')
       return Boolean(card || (tickets.children.length > 0 && text.length > 50 && /[0-9]{2,}|[$â‚¬Â£]|select ticket|book/i.test(text)))
     }
-    if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) { window.clearTimeout(maxWait); finish(); return }
+    const maxWait = window.setTimeout(() => {
+      finish()
+      if (hasTicketCards()) setDisclaimerReadyForCode(flightSearchCode)
+    }, minimumLoadingMs)
+    if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) {
+      window.clearTimeout(maxWait)
+      finish()
+      setDisclaimerReadyForCode(flightSearchCode)
+      return
+    }
     const observer = new MutationObserver(() => {
-      if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) { observer.disconnect(); window.clearTimeout(maxWait); finish() }
+      if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) {
+        observer.disconnect()
+        window.clearTimeout(maxWait)
+        finish()
+        setDisclaimerReadyForCode(flightSearchCode)
+      }
     })
     if (resultsRoot) observer.observe(resultsRoot, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect(); window.clearTimeout(maxWait) }
@@ -230,6 +246,7 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
           aria-label="Flight booking disclosure"
           aria-hidden={!disclosureReady}
           data-disclosure-ready={disclosureReady ? 'true' : 'false'}
+          style={{ display: disclosureReady ? 'block' : 'none' }}
           className={'mx-auto mt-10 w-full max-w-7xl border-t border-slate-200/70 pt-3 pb-2 text-[10px] leading-4 text-slate-500/80 dark:border-slate-700/60 dark:text-slate-400/70 ' + (disclosureReady ? 'block' : 'hidden')}
         >
           <p>Compare current airline options, filters and booking choices here on Trexifly. Final availability, baggage rules, fare conditions and payment terms are confirmed by the selected booking partner.</p>
