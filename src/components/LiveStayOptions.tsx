@@ -169,6 +169,31 @@ export function LiveStayOptions({ query }: Props) {
     }
     if (filtered.length > 1) map.fitBounds(L.latLngBounds(filtered.map(hotel => [hotel.latitude, hotel.longitude] as [number, number])), { padding: [30, 30], maxZoom: 14 })
     else if (filtered.length === 1) map.setView([filtered[0].latitude, filtered[0].longitude], 14)
+
+    // Suppress only visually overlapping price badges at city-wide zoom.
+    // All individual hotel markers reappear at zoom 14 and above.
+    const updateMarkerVisibility = () => {
+      const currentZoom = map.getZoom()
+      const placed: DOMRect[] = []
+      const candidates = filtered.slice().sort((a, b) => a.nightlyPrice - b.nightlyPrice)
+      for (const hotel of candidates) {
+        const marker = markerInstancesRef.current.get(hotel.id)
+        if (!marker) continue
+        const element = marker.getElement()
+        const bounds = element?.getBoundingClientRect()
+        if (!element || !bounds) continue
+        const overlaps = currentZoom < 14 && placed.some(other =>
+          bounds.left < other.right + 8 && bounds.right > other.left - 8 &&
+          bounds.top < other.bottom + 8 && bounds.bottom > other.top - 8
+        )
+        marker.setOpacity(overlaps ? 0 : 1)
+        element.style.pointerEvents = overlaps ? 'none' : 'auto'
+        if (!overlaps) placed.push(bounds)
+      }
+    }
+    map.on('zoomend moveend', updateMarkerVisibility)
+    requestAnimationFrame(updateMarkerVisibility)
+    return () => { map.off('zoomend moveend', updateMarkerVisibility) }
   }, [filtered, currency, query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), resolvedCity])
 
   useEffect(() => {

@@ -110,7 +110,12 @@ function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | s
   if (!Number.isInteger(adults) || adults < 1 || adults > 9 || !Number.isInteger(children) || children < 0 || children > 6 || !Number.isInteger(rooms) || rooms < 1 || rooms > 6 || (ages.length !== 0 && ages.length !== children) || ages.some(age => !Number.isInteger(age) || age < 0 || age > 17)) return null
   const url = id === 'trip' ? new URL('https://www.trip.com/hotels/list') : new URL('https://www.klook.com/en-US/hotels/searchresult/')
   if (id === 'trip') {
-    url.searchParams.set('searchWord', destination); url.searchParams.set('checkin', checkin); url.searchParams.set('checkout', checkout)
+    const normalizedHotelName = (hotelName || destination).replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+    const keyword = (cityName && normalizedHotelName.toLocaleLowerCase().endsWith(cityName.toLocaleLowerCase()) ? normalizedHotelName : [normalizedHotelName, cityName].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim()
+    url.searchParams.set('searchWord', keyword)
+    url.searchParams.set('keyword', keyword)
+    if (cityName) url.searchParams.set('cityName', cityName)
+    url.searchParams.set('checkin', checkin); url.searchParams.set('checkout', checkout)
     url.searchParams.set('adult', String(adults)); url.searchParams.set('children', String(children)); url.searchParams.set('crn', String(rooms)); url.searchParams.set('rooms', String(rooms)); url.searchParams.set('curr', 'USD')
     url.searchParams.set('Allianceid', TRIP_ALLIANCE_ID)
     url.searchParams.set('SID', TRIP_SITE_ID)
