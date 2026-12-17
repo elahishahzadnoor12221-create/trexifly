@@ -3,7 +3,8 @@
   "outputDirectory": "dist/client",
   "functions": {
     "api/flights/calendar.ts": { "maxDuration": 30 },
-    "api/alerts/affiliates.ts": { "maxDuration": 30 }
+    "api/alerts/affiliates.ts": { "maxDuration": 30 },
+    "api/hotels.ts": { "maxDuration": 30 }
   },
   "redirects": [
     {

@@ -23,6 +23,7 @@ test-results/
 playwright-report/
 .vercel
 .env*
+!.env.example
 
 # Local admin credentials; never commit
 ADMIN_LOGIN_INFO.txt

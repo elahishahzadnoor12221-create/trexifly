@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --config vite.local.config.ts --host 0.0.0.0",
     "build": "vite build && node scripts/postbuild.mjs && node scripts/seo-assets.mjs",
-    "preview": "vite preview",
+    "preview": "vite preview --config vite.local.config.ts --host 127.0.0.1 --port 4174 --strictPort",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "verify:airport-directory": "node scripts/verify-airport-directory.mjs",
