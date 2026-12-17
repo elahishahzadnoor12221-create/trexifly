@@ -5,6 +5,16 @@
     "api/flights/calendar.ts": { "maxDuration": 30 },
     "api/alerts/affiliates.ts": { "maxDuration": 30 }
   },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        { "type": "host", "value": "www.trexifly.com" }
+      ],
+      "destination": "https://trexifly.com/:path*",
+      "permanent": true
+    }
+  ],
   "routes": [
     { "src": "/api/alerts/auth", "dest": "/api/alerts-admin?handler=auth" },
     { "src": "/api/alerts/contacts", "has": [{ "type": "query", "key": "type", "value": "agent" }], "dest": "/api/alerts-admin?handler=contacts&type=agent" },
