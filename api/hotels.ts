@@ -1,8 +1,20 @@
+import airportDirectoryData from '../public/data/airport-directory-all.json' with { type: 'json' }
 declare const process: { env: { LITEAPI_KEY?: string } }
 type ApiRequest = { method?: string; query?: Record<string, string | string[] | undefined> }
 type ApiResponse = { setHeader(name: string, value: string): void; status(code: number): ApiResponse; json(body: unknown): ApiResponse; end(): void }
 type UnknownRecord = Record<string, unknown>
 const API = 'https://api.liteapi.travel/v3.0'
+const AIRPORT_RECORDS = airportDirectoryData.airports as Array<{ code: string; cityCode: string | null; city: string; countryCode: string; latitude: number | null; longitude: number | null; flightable: boolean; type: string }>
+const AIRPORT_BY_IATA = new Map(AIRPORT_RECORDS.filter(item => item.type === 'airport').map(item => [item.code.toUpperCase(), item]))
+const AIRPORT_BY_CITY_CODE = new Map<string, typeof AIRPORT_RECORDS[number]>()
+for (const item of AIRPORT_RECORDS) if (item.type === 'airport' && item.flightable && item.cityCode && !AIRPORT_BY_CITY_CODE.has(item.cityCode.toUpperCase())) AIRPORT_BY_CITY_CODE.set(item.cityCode.toUpperCase(), item)
+function resolveIataDestination(value: string): ResolvedCity | null {
+  const code = value.trim().toUpperCase()
+  if (!/^[A-Z]{3}$/.test(code)) return null
+  const item = AIRPORT_BY_IATA.get(code) ?? AIRPORT_BY_CITY_CODE.get(code)
+  if (!item || !item.city || !item.countryCode) return null
+  return { city: item.city.trim(), countryCode: item.countryCode.toUpperCase(), lat: coordinate(item.latitude) ?? undefined, lon: coordinate(item.longitude) ?? undefined }
+}
 const CITY_COUNTRIES: Record<string, { city: string; countryCode: string; lat: number; lon: number }> = {
   dubai: { city: 'Dubai', countryCode: 'AE', lat: 25.2048, lon: 55.2708 },
   lahore: { city: 'Lahore', countryCode: 'PK', lat: 31.5204, lon: 74.3587 },
@@ -20,6 +32,11 @@ const CITY_COUNTRIES: Record<string, { city: string; countryCode: string; lat: n
   istanbul: { city: 'Istanbul', countryCode: 'TR', lat: 41.0082, lon: 28.9784 },
   tokyo: { city: 'Tokyo', countryCode: 'JP', lat: 35.6762, lon: 139.6503 },
   'new york': { city: 'New York', countryCode: 'US', lat: 40.7128, lon: -74.006 },
+  lhe: { city: 'Lahore', countryCode: 'PK', lat: 31.5204, lon: 74.3587 }, dxb: { city: 'Dubai', countryCode: 'AE', lat: 25.2048, lon: 55.2708 },
+  jed: { city: 'Jeddah', countryCode: 'SA', lat: 21.4858, lon: 39.1925 }, lhr: { city: 'London', countryCode: 'GB', lat: 51.47, lon: -0.4543 },
+  jfk: { city: 'New York', countryCode: 'US', lat: 40.6413, lon: -73.7781 }, isb: { city: 'Islamabad', countryCode: 'PK', lat: 33.549, lon: 72.8257 },
+  khi: { city: 'Karachi', countryCode: 'PK', lat: 24.9065, lon: 67.1608 }, auh: { city: 'Abu Dhabi', countryCode: 'AE', lat: 24.433, lon: 54.6511 },
+  doh: { city: 'Doha', countryCode: 'QA', lat: 25.2731, lon: 51.6081 }, ist: { city: 'Istanbul', countryCode: 'TR', lat: 41.2753, lon: 28.7519 }, bkk: { city: 'Bangkok', countryCode: 'TH', lat: 13.69, lon: 100.7501 },
 }
 const ISO_REGION_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ')
 const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
@@ -100,13 +117,18 @@ function propertyType(hotel: UnknownRecord): string {
   return 'Hotel'
 }
 async function liteFetch(path: string, key: string, init?: RequestInit): Promise<UnknownRecord> {
-  const response = await fetch(API + path, { ...init, headers: { Accept: 'application/json', 'X-API-Key': key, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(25000) })
-  const body = await response.json().catch(() => ({})) as unknown
-  if (!response.ok) {
-    const detail = firstText(record(body).message, record(body).error, record(body).description)
-    throw new Error('LiteAPI request failed (' + response.status + ')' + (detail ? ': ' + detail.slice(0, 180) : ''))
+  const delays = [500, 1000, 2000, 4000]
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(API + path, { ...init, headers: { Accept: 'application/json', 'X-API-Key': key, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(25000) })
+    const body = await response.json().catch(() => ({})) as unknown
+    if (response.status === 429 && attempt < delays.length) {
+      const retryAfter = Number(response.headers.get('retry-after'))
+      await new Promise(resolve => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(8000, retryAfter * 1000) : delays[attempt]))
+      continue
+    }
+    if (!response.ok) { const detail = firstText(record(body).message, record(body).error, record(body).description); throw new Error('LiteAPI request failed (' + response.status + ')' + (detail ? ': ' + detail.slice(0, 180) : '')) }
+    return record(body)
   }
-  return record(body)
 }
 
 type ResolvedCity = { city: string; countryCode: string; lat?: number; lon?: number }
@@ -122,9 +144,9 @@ function countryFromFormattedAddress(value: string): string {
   return ''
 }
 function cityFromCountryCityList(input: string, rows: UnknownRecord[]): string {
-  const normalized = normalizeCityName(input.split(',')[0].split(/\s+-\s+/)[0])
+  const normalized = normalizeCityName(input.split(/\s+-\s+/)[0])
   const names = rows.map(row => text(row.city, 100)).filter(Boolean).sort((a, b) => b.length - a.length)
-  return names.find(name => normalized === normalizeCityName(name) || normalized.startsWith(normalizeCityName(name) + ' '))?.replace(/[,;]+$/g, '').trim() ?? ''
+  return names.find(name => { const city = normalizeCityName(name); return normalized === city || normalized.startsWith(city + ' ') || normalized.includes(' ' + city + ' ') || normalized.endsWith(' ' + city) })?.replace(/[,;]+$/g, '').trim() ?? ''
 }
 async function resolveWithPlaces(destination: string, key: string): Promise<ResolvedCity | null> {
   const params = new URLSearchParams({ textQuery: destination, type: 'locality,airport', language: 'en' })
@@ -159,6 +181,8 @@ async function resolveWithPlaces(destination: string, key: string): Promise<Reso
   return { city: cityName, countryCode, lat: coordinate(location.latitude) ?? undefined, lon: coordinate(location.longitude) ?? undefined }
 }
 async function resolveDestination(destination: string, requestedCountryCode: string, key: string): Promise<ResolvedCity | null> {
+  const iata = resolveIataDestination(destination)
+  if (iata) return iata
   const parts = destination.split(',').map(part => part.trim()).filter(Boolean)
   const suffixCountry = parts.length > 1 ? countryCodeFromName(parts[parts.length - 1]) : ''
   const suppliedCode = /^[A-Z]{2}$/.test(requestedCountryCode) ? requestedCountryCode : ''
@@ -183,7 +207,7 @@ async function resolveDestination(destination: string, requestedCountryCode: str
   }
   return null
 }
-export async function handleLiteApiHotels(params: URLSearchParams, apiKey: string): Promise<{ status: number; body: unknown }> {
+async function fetchLiteApiHotelsUncached(params: URLSearchParams, apiKey: string): Promise<{ status: number; body: unknown }> {
   if (!apiKey) return { status: 503, body: { error: 'Hotel search is not configured. Set LITEAPI_KEY on the server.' } }
   const destination = text(params.get('to') ?? '', 120)
   const checkin = text(params.get('checkin') ?? '', 10)
@@ -249,6 +273,13 @@ export async function handleLiteApiHotels(params: URLSearchParams, apiKey: strin
         roomName: pricing.roomName, propertyType: propertyType(hotel), source: 'LiteAPI',
       }
     }).filter((hotel): hotel is NonNullable<typeof hotel> => Boolean(hotel?.name))
+    const normalizedQuery = normalizeCityName(destination)
+    const excluded = new Set([...normalizeCityName(cityName).split(' '), ...normalizeCityName(REGION_NAMES.of(countryCode) ?? '').split(' ')])
+    const hotelTokens = normalizedQuery.split(' ').filter(token => token.length > 2 && !excluded.has(token) && !/^(airport|international|near)$/.test(token))
+    if (hotelTokens.length) normalized.sort((a, b) => {
+      const score = (name: string) => hotelTokens.reduce((sum, token) => sum + (normalizeCityName(name).includes(token) ? 1 : 0), 0)
+      return score(b.name) - score(a.name)
+    })
     const firstHotelLat = coordinate(hotels[0]?.latitude)
     const firstHotelLon = coordinate(hotels[0]?.longitude)
     return { status: 200, body: { hotels: normalized, destination: { city: cityName, countryCode, latitude: city?.lat ?? firstHotelLat, longitude: city?.lon ?? firstHotelLon }, currency, nights, source: 'LiteAPI', liveRates: true, inventoryCount: normalized.length } }
@@ -257,6 +288,21 @@ export async function handleLiteApiHotels(params: URLSearchParams, apiKey: strin
     const status = /401|403/.test(message) ? 502 : 502
     return { status, body: { error: message, source: 'LiteAPI' } }
   }
+}
+const HOTEL_RESPONSE_CACHE_TTL_MS = 15 * 60 * 1000
+const hotelResponseCache = new Map<string, { expiresAt: number; result: { status: number; body: unknown } }>()
+export async function handleLiteApiHotels(params: URLSearchParams, apiKey: string): Promise<{ status: number; body: unknown }> {
+  const canonical = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value)).join('&')
+  const now = Date.now()
+  const cached = hotelResponseCache.get(canonical)
+  if (cached && cached.expiresAt > now) return cached.result
+  if (cached) hotelResponseCache.delete(canonical)
+  const result = await fetchLiteApiHotelsUncached(params, apiKey)
+  if (result.status === 200) {
+    hotelResponseCache.set(canonical, { expiresAt: now + HOTEL_RESPONSE_CACHE_TTL_MS, result })
+    if (hotelResponseCache.size > 250) for (const [key, entry] of hotelResponseCache) if (entry.expiresAt <= now || hotelResponseCache.size > 250) hotelResponseCache.delete(key)
+  }
+  return result
 }
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')

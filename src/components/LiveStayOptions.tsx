@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import type { SearchQuery } from '../lib/data'
 import { usePrefs } from '../lib/prefs'
 import { recordPartnerCheckout } from '../lib/trips'
@@ -30,40 +32,25 @@ const CITY_CENTER: Record<string, { lat: number; lon: number }> = {
   'new york': { lat: 40.7128, lon: -74.006 },
 }
 function cityKey(destination: string) { return destination.toLowerCase().split(',')[0].trim() }
-function mapPoint(lat: number, lon: number, zoom: number) {
-  const scale = 256 * Math.pow(2, zoom)
-  const sin = Math.sin(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180)
-  return { x: (lon + 180) / 360 * scale, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale }
-}
+function escapeHtml(value: string) { return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char) }
 function formatPrice(value: number, currency: string) {
   try { return new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value) }
   catch { return currency + ' ' + Math.round(value).toLocaleString('en') }
 }
-function buildHotelLinks(query: SearchQuery, hotel: Hotel) {
-  const city = hotel.city || query.to
-  const searchName = hotel.name.toLowerCase().includes(city.toLowerCase()) ? hotel.name : hotel.name + ', ' + city
-  const params = new URLSearchParams({
-    id: 'trip', to: searchName.slice(0, 120),
-    out: query.out, back: query.back, adults: String(query.adults ?? 1),
-    children: String(query.children ?? 0), rooms: String(query.rooms ?? 1),
-    childAges: (query.childAges ?? []).slice(0, query.children ?? 0).join(','),
-  })
-  const trip = '/api/affiliates/link?' + params.toString()
-  const klook = new URL('https://klook.tpx.lv/LvAH7l4w')
-  klook.searchParams.set('hotel', hotel.name)
-  klook.searchParams.set('city', hotel.city || query.to)
-  klook.searchParams.set('checkin', query.out)
-  klook.searchParams.set('checkout', query.back)
-  klook.searchParams.set('adults', String(query.adults ?? 1))
-  klook.searchParams.set('children', String(query.children ?? 0))
-  klook.searchParams.set('rooms', String(query.rooms ?? 1))
-  return [{ id: 'trip', name: 'Trip.com', url: trip }, { id: 'klook', name: 'Klook', url: klook.toString() }]
+function buildHotelLinks(query: SearchQuery, hotel: Hotel, resolvedCity = '') {
+  const city = hotel.city || resolvedCity || query.to
+  const exactSearch = hotel.name.toLowerCase().includes(city.toLowerCase()) ? hotel.name : hotel.name + ', ' + city
+  const common = { to: exactSearch.slice(0, 180), hotel: hotel.name.slice(0, 180), city: city.slice(0, 100), out: query.out, back: query.back, adults: String(query.adults ?? 1), children: String(query.children ?? 0), rooms: String(query.rooms ?? 1), childAges: (query.childAges ?? []).slice(0, query.children ?? 0).join(',') }
+  const trip = new URLSearchParams({ id: 'trip', ...common })
+  const klook = new URLSearchParams({ id: 'klook', ...common })
+  return [{ id: 'trip', name: 'Trip.com', url: '/api/affiliates/link?' + trip.toString() }, { id: 'klook', name: 'Klook', url: '/api/affiliates/link?' + klook.toString() }]
 }
 
 export function LiveStayOptions({ query }: Props) {
   const { currency } = usePrefs()
   const [hotels, setHotels] = useState<Hotel[]>([])
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null)
+  const [resolvedCity, setResolvedCity] = useState('')
   const [selectedId, setSelectedId] = useState('')
   const [hoveredId, setHoveredId] = useState('')
   const suppressHover = useRef(false)
@@ -74,6 +61,10 @@ export function LiveStayOptions({ query }: Props) {
   const [maximumPrice, setMaximumPrice] = useState(0)
   const [sort, setSort] = useState<SortMode>('Recommended')
   const [zoom, setZoom] = useState(12)
+  const mapElementRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<L.Map | null>(null)
+  const markerLayerRef = useRef<L.LayerGroup | null>(null)
+  const markerInstancesRef = useRef<Map<string, L.Marker>>(new Map())
   const [view, setView] = useState<'list' | 'map'>('list')
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
   const key = cityKey(query.to)
@@ -96,6 +87,7 @@ export function LiveStayOptions({ query }: Props) {
         if (!active) return
         const rows = Array.isArray(payload.hotels) ? payload.hotels.filter(h => h.id && h.name && h.photo && Number.isFinite(h.latitude) && Number.isFinite(h.longitude) && h.totalPrice > 0) : []
         setHotels(rows)
+        setResolvedCity(payload.destination?.city || query.to)
         const lat = payload.destination?.latitude, lon = payload.destination?.longitude
         if (typeof lat === 'number' && typeof lon === 'number') setCenter({ lat, lon })
         if (!rows.length) setError(payload.message || 'No hotels with available rates were returned for these dates. Try changing your dates or destination.')
@@ -120,35 +112,78 @@ export function LiveStayOptions({ query }: Props) {
     return rows
   }, [hotels, propertyType, minimumStars, maximumPrice, sort])
 
-  const fitZoom = useMemo(() => {
-    if (filtered.length < 2) return filtered.length === 1 ? 16 : 12
-    const points = filtered.map(hotel => mapPoint(hotel.latitude, hotel.longitude, 0))
-    const width = Math.max(...points.map(point => point.x)) - Math.min(...points.map(point => point.x))
-    const height = Math.max(...points.map(point => point.y)) - Math.min(...points.map(point => point.y))
-    const scale = Math.min(390 / Math.max(width, 0.01), 420 / Math.max(height, 0.01))
-    return Math.max(9, Math.min(16, Math.floor(Math.log2(scale))))
-  }, [filtered])
-  useEffect(() => { if (filtered.length) setZoom(fitZoom) }, [fitZoom, filtered.length])
   const selected = filtered.find(h => h.id === selectedId) ?? null
   const hovered = filtered.find(h => h.id === hoveredId) ?? null
   const activeHotel = hovered ?? selected
-  const inventoryCenter = useMemo(() => {
-    if (!filtered.length) return null
-    const latitudes = filtered.map(hotel => hotel.latitude)
-    const longitudes = filtered.map(hotel => hotel.longitude)
-    return {
-      lat: (Math.min(...latitudes) + Math.max(...latitudes)) / 2,
-      lon: (Math.min(...longitudes) + Math.max(...longitudes)) / 2,
+  const mapCenter = center ?? (filtered.length ? { lat: filtered[0].latitude, lon: filtered[0].longitude } : null)
+
+  useEffect(() => {
+    if (!mapElementRef.current || !mapCenter) return
+    const map = L.map(mapElementRef.current, { zoomControl: false, scrollWheelZoom: true }).setView([mapCenter.lat, mapCenter.lon], zoom)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri — Sources: Esri, HERE, Garmin, FAO, NOAA, USGS', maxZoom: 19, crossOrigin: true }).addTo(map)
+    const markerLayer = L.layerGroup().addTo(map)
+    mapRef.current = map
+    markerLayerRef.current = markerLayer
+    map.on('zoomend', () => setZoom(map.getZoom()))
+    requestAnimationFrame(() => map.invalidateSize({ pan: false }))
+    return () => { map.remove(); mapRef.current = null; markerLayerRef.current = null }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapCenter?.lat, mapCenter?.lon])
+
+  useEffect(() => {
+    const map = mapRef.current
+    const layer = markerLayerRef.current
+    if (!map || !layer) return
+    layer.clearLayers()
+    markerInstancesRef.current.clear()
+    for (const hotel of filtered) {
+      const label = formatPrice(hotel.nightlyPrice, currency)
+      const width = Math.max(92, Math.min(160, Math.round(label.length * 7.2 + 32)))
+      const isSelected = activeHotel?.id === hotel.id
+      const icon = L.divIcon({ className: 'stay-leaflet-marker', html: '<span class="stay-leaflet-price' + (isSelected ? ' is-selected' : '') + '">' + escapeHtml(label) + '</span>', iconSize: [width, 39], iconAnchor: [width / 2, 39] })
+      const marker = L.marker([hotel.latitude, hotel.longitude], { icon, keyboard: true, title: hotel.name, riseOnHover: true }).addTo(layer)
+      const popup = document.createElement('div')
+      popup.className = 'stay-leaflet-popup'
+      const title = document.createElement('strong'); title.textContent = hotel.name
+      const price = document.createElement('p'); price.textContent = label + ' / night · ' + (hotel.city || resolvedCity)
+      popup.appendChild(title); popup.appendChild(price)
+      for (const link of buildHotelLinks(query, hotel, resolvedCity)) {
+        const anchor = document.createElement('a')
+        anchor.href = link.url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer sponsored'; anchor.textContent = 'View Deal · ' + link.name
+        anchor.addEventListener('click', () => partnerClick(hotel, link.name, link.url))
+        popup.appendChild(anchor)
+      }
+      marker.bindPopup(popup, { closeButton: true, autoPan: true, maxWidth: 260 })
+      markerInstancesRef.current.set(hotel.id, marker)
+      marker.on('click', () => {
+        chooseHotel(hotel)
+        map.flyTo([hotel.latitude, hotel.longitude], 16, { animate: true, duration: 0.9 })
+        window.setTimeout(() => {
+          const card = cardRefs.current[hotel.id]
+          if (card) {
+            if (window.matchMedia('(max-width: 1023px)').matches) { setView('list'); window.setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120) }
+            else card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+        }, 900)
+      })
     }
-  }, [filtered])
-  const mapCenter = activeHotel ? { lat: activeHotel.latitude, lon: activeHotel.longitude } : inventoryCenter ?? center
-  const centerPixel = mapCenter ? mapPoint(mapCenter.lat, mapCenter.lon, zoom) : null
-  const tileX = centerPixel ? Math.floor(centerPixel.x / 256) : 0
-  const tileY = centerPixel ? Math.floor(centerPixel.y / 256) : 0
-  const tiles = centerPixel ? Array.from({ length: 25 }, (_, i) => {
-    const x = tileX + (i % 5) - 2, y = tileY + Math.floor(i / 5) - 2
-    return { key: zoom + ':' + x + ':' + y, x, y, left: x * 256, top: y * 256 }
-  }) : []
+    if (filtered.length > 1) map.fitBounds(L.latLngBounds(filtered.map(hotel => [hotel.latitude, hotel.longitude] as [number, number])), { padding: [30, 30], maxZoom: 14 })
+    else if (filtered.length === 1) map.setView([filtered[0].latitude, filtered[0].longitude], 14)
+  }, [filtered, currency, query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), resolvedCity])
+
+  useEffect(() => {
+    for (const [id, marker] of markerInstancesRef.current) marker.getElement()?.querySelector('.stay-leaflet-price')?.classList.toggle('is-selected', id === activeHotel?.id)
+  }, [activeHotel?.id])
+  useEffect(() => { if (mapRef.current && selected) mapRef.current.flyTo([selected.latitude, selected.longitude], 16, { animate: true, duration: 0.75 }) }, [selectedId])
+  useEffect(() => {
+    if (view !== 'map') return
+    requestAnimationFrame(() => {
+      const map = mapRef.current
+      if (!map) return
+      map.invalidateSize({ pan: false })
+      if (filtered.length > 1) map.fitBounds(L.latLngBounds(filtered.map(hotel => [hotel.latitude, hotel.longitude] as [number, number])), { padding: [30, 30], maxZoom: 14 })
+    })
+  }, [view, filtered])
   const chooseHotel = (hotel: Hotel, scroll = false) => {
     setSelectedId(hotel.id)
     setHoveredId('')
@@ -163,7 +198,7 @@ export function LiveStayOptions({ query }: Props) {
     }
   }
   const partnerClick = (hotel: Hotel, name: string, url: string) => recordPartnerCheckout({
-    title: hotel.name, category: 'hotels', origin: '', destination: hotel.city || query.to,
+    title: hotel.name, category: 'hotels', origin: '', destination: hotel.city || resolvedCity || query.to,
     departureDate: query.out, returnDate: query.back, partner: name, partnerUrl: url,
   })
   const nights = Math.max(1, Math.round((Date.parse(query.back + 'T00:00:00Z') - Date.parse(query.out + 'T00:00:00Z')) / 86400000))
@@ -177,10 +212,17 @@ export function LiveStayOptions({ query }: Props) {
       html[data-theme="dark"] .stays-native-results .stay-filter{background:#14251F;color:#f8fafc;border-color:#355747}
       .stays-native-results .stay-card.is-selected{border-color:#0b805b;box-shadow:0 0 0 2px rgba(11,128,91,.18)}
       html[data-theme="dark"] .stays-native-results .stay-card.is-selected{border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.22)}
-      .stays-native-results .stay-pin{transform:translate(-50%,calc(-100% - 7px));transform-origin:50% 100%;transition:left 650ms cubic-bezier(0.22,1,0.36,1),top 650ms cubic-bezier(0.22,1,0.36,1);white-space:nowrap;border:2px solid white;border-radius:999px;padding:5px 9px;background:#0c684b;color:white;font-size:11px;font-weight:800;box-shadow:0 2px 9px #0f172a55;cursor:pointer}
-      .stays-native-results .stay-pin::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #0c684b}
-      .stays-native-results .stay-pin.is-selected{background:#d4af37;color:#14251f;z-index:30;transform:translate(-50%,calc(-100% - 7px)) scale(1.12)}
-      .stays-native-results .stay-pin.is-selected::after{border-top-color:#d4af37}
+      .stays-native-results .stay-leaflet-marker{background:transparent;border:0}
+      .stays-native-results .stay-leaflet-price{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:32px;padding:0 10px;border:2px solid #fff;border-radius:999px;background:#0c684b;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 2px 9px #0f172a55;cursor:pointer;transition:background .15s,transform .15s}
+      .stays-native-results .stay-leaflet-price::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #0c684b}
+      .stays-native-results .stay-leaflet-price.is-selected{background:#d4af37;color:#14251f;transform:scale(1.1)}
+      .stays-native-results .stay-leaflet-price.is-selected::after{border-top-color:#d4af37}
+      .stays-native-results .stay-leaflet-popup{min-width:190px;display:grid;gap:7px;font:12px/1.4 system-ui,sans-serif}
+      .stays-native-results .stay-leaflet-popup strong{font-weight:800;color:#14251f}
+      .stays-native-results .stay-leaflet-popup p{margin:0;color:#475569}
+      .stays-native-results .stay-leaflet-popup a{display:inline-block;color:#08734f;font-weight:800;text-decoration:underline}
+      .stays-native-results .leaflet-container{font:inherit;z-index:1}
+      .stays-native-results .leaflet-control-attribution{font-size:9px}
     `}</style>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Stays in {query.to}</h2><p className="stay-muted mt-1 text-xs text-slate-600 dark:text-slate-300">Live availability and room rates · {query.out} to {query.back} · {nights} nights</p></div>
@@ -208,12 +250,12 @@ export function LiveStayOptions({ query }: Props) {
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(360px,2fr)]">
       <div className={(view === 'map' ? 'hidden lg:block' : '') + ' min-w-0 space-y-3'}>
         <div className="flex items-center justify-between"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{loading ? 'Loading live hotel rates…' : filtered.length + ' hotels with available rates'}</p><span className="text-[10px] text-slate-500 dark:text-slate-400">Select a card to locate it on the map</span></div>
-        {loading && <div className="stay-card animate-pulse rounded-xl p-6 text-sm">Searching live Dubai hotel inventory and room prices…</div>}
+        {loading && <div className="stay-card animate-pulse rounded-xl p-6 text-sm">Searching live hotel inventory and room prices…</div>}
         {!loading && error && <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{error}</div>}
         {!loading && !error && !filtered.length && <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">No available hotels match the current filters. Adjust the price, rating or property type.</div>}
         {filtered.map(hotel => {
           const selectedCard = hotel.id === selectedId
-          const links = buildHotelLinks(query, hotel)
+          const links = buildHotelLinks(query, hotel, resolvedCity)
           return <article id={'hotel-' + hotel.id} key={hotel.id} ref={node => { cardRefs.current[hotel.id] = node }} onMouseEnter={() => { if (!suppressHover.current) setHoveredId(hotel.id) }} onMouseLeave={() => setHoveredId('')} onFocus={() => { if (!suppressHover.current) setHoveredId(hotel.id) }} onClick={() => chooseHotel(hotel)} className={'stay-card ' + (selectedCard ? 'is-selected ' : '') + 'cursor-pointer overflow-hidden rounded-xl p-3 transition sm:p-4'}>
             <div className="grid gap-3 sm:grid-cols-[176px_minmax(0,1fr)]">
               <div className="relative h-36 overflow-hidden rounded-lg bg-slate-100 sm:h-full sm:min-h-[164px]"><img src={hotel.photo} alt={hotel.name + ' hotel photo'} loading="lazy" className="h-full w-full object-cover"/><span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-[10px] font-bold text-white">Official property photo</span></div>
@@ -224,29 +266,15 @@ export function LiveStayOptions({ query }: Props) {
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xl font-black">{formatPrice(hotel.nightlyPrice, currency)} <span className="stay-muted text-[10px] font-semibold">/ night</span></p><p className="stay-muted text-[11px] text-slate-500">{formatPrice(hotel.totalPrice, currency)} total · {nights} nights</p></div><button type="button" onClick={e => { e.stopPropagation(); chooseHotel(hotel, true) }} className="inline-flex min-h-9 items-center rounded-lg border border-[var(--primary-green)] px-3 py-2 text-[11px] font-bold text-[var(--primary-green)] hover:bg-[var(--bg-mint)] dark:text-[#D4AF37]">Show on map</button></div>
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2" onClick={e => e.stopPropagation()}>{links.map(link => <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={link.id} data-affiliate-status={link.id === 'trip' ? 'dynamic' : 'verified'} onClick={() => partnerClick(hotel, link.name, link.url)} className="inline-flex min-h-10 items-center rounded-lg bg-[var(--primary-green)] px-4 py-2 text-[11px] font-bold text-white hover:bg-[var(--primary-green-dark)]">View Deal · {link.name}<Icon name="arrowUpRight" className="ml-1 size-3.5"/></a>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2" onClick={e => e.stopPropagation()}>{links.map(link => <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={link.id} data-affiliate-status='dynamic' onClick={() => partnerClick(hotel, link.name, link.url)} className="inline-flex min-h-10 items-center rounded-lg bg-[var(--primary-green)] px-4 py-2 text-[11px] font-bold text-white hover:bg-[var(--primary-green-dark)]">View Deal · {link.name}<Icon name="arrowUpRight" className="ml-1 size-3.5"/></a>)}</div>
           </article>
         })}
       </div>
       <div className={(view === 'list' ? 'hidden lg:block' : '') + ' min-w-0 lg:sticky lg:top-5'}>
         <div className="overflow-hidden rounded-2xl border border-[var(--border-light)] bg-white shadow-sm dark:border-[#355747] dark:bg-[#14251F]">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Hotel prices on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{activeHotel?.name ?? query.to} · English labels</p></div><div className="flex gap-1"><button type="button" aria-label="Zoom out" onClick={() => setZoom(v => Math.max(9, v - 1))} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">−</button><button type="button" aria-label="Zoom in" onClick={() => setZoom(v => Math.min(17, v + 1))} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">+</button></div></div>
-          {centerPixel ? <div className="relative h-[520px] overflow-hidden bg-[#e8edf0]" aria-label="Interactive English hotel map">
-            <div className="absolute inset-0" style={{ transform: 'translate3d(calc(50% - ' + centerPixel.x + 'px),calc(50% - ' + centerPixel.y + 'px),0)', transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
-              {tiles.map(tile => <img key={tile.key} alt="" draggable={false} loading="lazy" src={'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + zoom + '/' + tile.y + '/' + tile.x} className="absolute size-64 max-w-none" style={{ left: tile.left, top: tile.top }}/>)}
-            </div>
-            <div className="pointer-events-none absolute inset-0">
-              {filtered.map(hotel => {
-                const point = mapPoint(hotel.latitude, hotel.longitude, zoom)
-                const isSelected = activeHotel?.id === hotel.id
-                return <button key={hotel.id} type="button" title={hotel.name + ' · ' + formatPrice(hotel.nightlyPrice, currency) + ' per night'} aria-label={'Open ' + hotel.name + ' at ' + formatPrice(hotel.nightlyPrice, currency)} onClick={() => chooseHotel(hotel)} className={'stay-pin pointer-events-auto absolute ' + (isSelected ? 'is-selected' : '')} style={{ left: 'calc(50% + ' + (point.x - centerPixel.x) + 'px)', top: 'calc(50% + ' + (point.y - centerPixel.y) + 'px)' }}>{formatPrice(hotel.nightlyPrice, currency)}</button>
-              })}
-              <div className="absolute left-1/2 top-1/2 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-red-600 shadow" aria-hidden="true"/>
-            </div>
-            {selected && <div className="absolute bottom-3 left-3 right-3 z-40 rounded-xl border border-slate-200 bg-white p-3 shadow-xl"><div className="flex gap-3"><img src={selected.photo} alt="" className="h-16 w-20 rounded-lg object-cover"/><div className="min-w-0 flex-1"><p className="truncate text-xs font-extrabold text-slate-900">{selected.name}</p><p className="mt-1 text-xs font-bold text-emerald-800">{formatPrice(selected.nightlyPrice, currency)} / night</p><p className="text-[10px] text-slate-500">{selected.stars} stars · {selected.reviewScore ?? 'No'} guest score</p></div><button type="button" onClick={() => chooseHotel(selected, true)} className="self-start text-xs font-bold text-emerald-800">View</button></div></div>}
-            <div className="absolute bottom-2 right-2 z-20 rounded bg-white/90 px-2 py-1 text-[9px] text-slate-600">Map tiles © Esri · Sources: Esri, HERE, Garmin, FAO, NOAA, USGS</div>
-          </div> : <div className="grid h-[420px] place-items-center bg-slate-100 p-5 text-center text-sm text-slate-600">Destination coordinates will appear here when the hotel search loads.</div>}
-          <div className="border-t border-slate-200 px-4 py-3 text-[10px] text-slate-500 dark:border-[#355747] dark:text-slate-400">{filtered.length} visible price pins · Select a price to open its hotel card.</div>
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Hotel prices on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{activeHotel?.name ?? (resolvedCity || query.to)} · English labels</p></div><div className="flex gap-1"><button type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">−</button><button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">+</button></div></div>
+          {mapCenter ? <div ref={mapElementRef} className="relative h-[520px] w-full overflow-hidden bg-[#e8edf0]" aria-label="Interactive English Leaflet hotel map" role="application" /> : <div className="grid h-[420px] place-items-center bg-slate-100 p-5 text-center text-sm text-slate-600">Destination coordinates will appear here when the hotel search loads.</div>}
+          <div className="border-t border-slate-200 px-4 py-3 text-[10px] text-slate-500 dark:border-[#355747] dark:text-slate-400">{filtered.length} visible price pins · Drag to pan, scroll or use controls to zoom. Select a price to fly to its hotel.</div>
         </div>
       </div>
     </div>

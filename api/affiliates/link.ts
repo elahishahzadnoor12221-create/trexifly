@@ -11,6 +11,8 @@ type Response = {
 declare const process: { env: { TRAVELPAYOUTS_API_TOKEN?: string; TRAVELPAYOUTS_TRS?: string; TRAVELPAYOUTS_TRS_ID?: string } }
 
 const MARKER = 806576
+const TRIP_ALLIANCE_ID = '11493329'
+const TRIP_SITE_ID = '336979756'
 const API_URL = 'https://api.travelpayouts.com/links/v1/create'
 
 const PARTNERS = {
@@ -92,8 +94,10 @@ function validIsoDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function buildTripHotelSearch(query: Record<string, string | string[] | undefined>): SafeLink | null {
+function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | string[] | undefined>): SafeLink | null {
   const destination = queryValue(query.to).trim()
+  const hotelName = safeText(queryValue(query.hotel), 180)
+  const cityName = safeText(queryValue(query.city), 100)
   const checkin = queryValue(query.out)
   const checkout = queryValue(query.back)
   const adults = Number(queryValue(query.adults))
@@ -101,31 +105,38 @@ function buildTripHotelSearch(query: Record<string, string | string[] | undefine
   const rooms = Number(queryValue(query.rooms) || 1)
   const agesRaw = queryValue(query.childAges)
   const ages = agesRaw ? agesRaw.split(',').map(value => Number(value)) : []
-  if (!destination || destination.length > 120 || /[\u0000-\u001f]/.test(destination)) return null
+  if (!destination || destination.length > 180 || [...destination].some(char => char.charCodeAt(0) < 32)) return null
   if (!validIsoDate(checkin) || !validIsoDate(checkout) || checkout <= checkin) return null
-  if (!Number.isInteger(adults) || adults < 1 || adults > 5 || !Number.isInteger(children) || children < 0 || children > 5 ||
-      !Number.isInteger(rooms) || rooms < 1 || rooms > 6 || ages.length !== children ||
-      ages.some(age => !Number.isInteger(age) || age < 0 || age > 17)) return null
-
-  const url = new URL('https://www.trip.com/hotels/list')
-  url.searchParams.set('searchWord', destination)
-  url.searchParams.set('checkin', checkin)
-  url.searchParams.set('checkout', checkout)
-  url.searchParams.set('adult', String(adults))
-  url.searchParams.set('children', String(children))
-  url.searchParams.set('crn', String(rooms))
-  url.searchParams.set('curr', 'USD')
-  if (ages.length) url.searchParams.set('childAges', ages.join(','))
-  return normalizeAffiliateLinks([{ id: 'trip', url: url.toString() }])[0] ?? null
+  if (!Number.isInteger(adults) || adults < 1 || adults > 9 || !Number.isInteger(children) || children < 0 || children > 6 || !Number.isInteger(rooms) || rooms < 1 || rooms > 6 || (ages.length !== 0 && ages.length !== children) || ages.some(age => !Number.isInteger(age) || age < 0 || age > 17)) return null
+  const url = id === 'trip' ? new URL('https://www.trip.com/hotels/list') : new URL('https://www.klook.com/en-US/hotels/searchresult/')
+  if (id === 'trip') {
+    url.searchParams.set('searchWord', destination); url.searchParams.set('checkin', checkin); url.searchParams.set('checkout', checkout)
+    url.searchParams.set('adult', String(adults)); url.searchParams.set('children', String(children)); url.searchParams.set('crn', String(rooms)); url.searchParams.set('rooms', String(rooms)); url.searchParams.set('curr', 'USD')
+    url.searchParams.set('Allianceid', TRIP_ALLIANCE_ID)
+    url.searchParams.set('SID', TRIP_SITE_ID)
+    if (ages.length) url.searchParams.set('childAges', ages.join(','))
+  } else {
+    url.searchParams.set('aid', '144776')
+    url.searchParams.set('title', destination)
+    url.searchParams.set('override', hotelName || destination)
+    url.searchParams.set('hotel', hotelName || destination)
+    if (cityName) url.searchParams.set('city', cityName)
+    url.searchParams.set('check_in', checkin)
+    url.searchParams.set('check_out', checkout)
+    url.searchParams.set('adult_num', String(adults))
+    url.searchParams.set('child_num', String(children))
+    url.searchParams.set('room_num', String(rooms))
+    if (ages.length) url.searchParams.set('age', ages.join(','))
+  }
+  return normalizeAffiliateLinks([{ id, url: url.toString() }])[0] ?? null
 }
-
 function safeText(value: string, max = 120): string {
   const clean = value.trim()
   return clean.length > 0 && clean.length <= max && !/[\u0000-\u001f]/.test(clean) ? clean : ''
 }
 
 export function buildSearchDestination(id: PartnerId, query: Record<string, string | string[] | undefined>): SafeLink | null {
-  if (id === 'trip') return buildTripHotelSearch(query)
+  if (id === 'trip' || id === 'klook') return buildHotelSearch(id, query)
   const from = safeText(queryValue(query.from))
   const to = safeText(queryValue(query.to))
   const out = queryValue(query.out)
@@ -196,20 +207,16 @@ export default async function handler(req: Request, res: Response) {
     if (!Object.prototype.hasOwnProperty.call(PARTNERS, id)) return res.status(400).json({ error: 'Unsupported affiliate provider.' })
     const partner = PARTNERS[id as PartnerId]
 
-    const dynamicKeys = ['to', 'from', 'out', 'back', 'adults', 'children', 'rooms', 'childAges', 'passengers', 'pickupTime', 'dropTime', 'driverAge']
+    const dynamicKeys = ['to', 'hotel', 'city', 'from', 'out', 'back', 'adults', 'children', 'rooms', 'childAges', 'passengers', 'pickupTime', 'dropTime', 'driverAge']
     if (dynamicKeys.some(key => key in query)) {
       const allowedKeys = new Set(['id', ...dynamicKeys])
       if (Object.keys(query).some(key => !allowedKeys.has(key))) return res.status(400).json({ error: 'Unsupported partner search parameter.' })
       const safe = buildSearchDestination(id as PartnerId, query)
       if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
-      const fallback = (partner as { fallback?: string }).fallback
-      const fallbackValid = id === 'trip'
-        ? typeof fallback === 'string' && /^https:\/\/www\.trip\.com\/t\/[A-Za-z0-9]+$/.test(fallback)
-        : isTravelpayoutsShortLink(fallback, id as PartnerId)
-      if (!fallback || !fallbackValid) return res.status(500).json({ error: 'Partner fallback failed validation.' })
-      const generated = await createPartnerLink(safe)
+      const generated = id === 'trip' ? null : await createPartnerLink(safe)
+      // Keep the selected property and stay dates; never downgrade a hotel-specific URL to a generic homepage.
       res.setHeader('Cache-Control', 'no-store')
-      res.setHeader('Location', generated ?? fallback)
+      res.setHeader('Location', generated ?? safe.url)
       res.status(302)
       return res.end()
     }
