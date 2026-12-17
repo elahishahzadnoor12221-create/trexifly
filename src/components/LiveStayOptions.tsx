@@ -20,11 +20,6 @@ type Props = { query: SearchQuery }
 type SortMode = 'Recommended' | 'Price Low-to-High' | 'Star Rating'
 type PropertyType = 'All' | 'Hotel' | 'Apartment' | 'Resort' | 'Guest House' | 'Hostel'
 
-const CITY_COUNTRY: Record<string, string> = {
-  dubai: 'AE', lahore: 'PK', karachi: 'PK', islamabad: 'PK', london: 'GB',
-  paris: 'FR', singapore: 'SG', bangkok: 'TH', 'abu dhabi': 'AE', doha: 'QA',
-  istanbul: 'TR', tokyo: 'JP', 'new york': 'US',
-}
 const CITY_CENTER: Record<string, { lat: number; lon: number }> = {
   dubai: { lat: 25.2048, lon: 55.2708 }, lahore: { lat: 31.5204, lon: 74.3587 },
   karachi: { lat: 24.8607, lon: 67.0011 }, islamabad: { lat: 33.6844, lon: 73.0479 },
@@ -82,7 +77,6 @@ export function LiveStayOptions({ query }: Props) {
   const [view, setView] = useState<'list' | 'map'>('list')
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
   const key = cityKey(query.to)
-  const countryCode = CITY_COUNTRY[key] ?? ''
 
   useEffect(() => {
     const controller = new AbortController()
@@ -95,7 +89,6 @@ export function LiveStayOptions({ query }: Props) {
         adults: String(query.adults ?? 1), children: String(query.children ?? 0),
         rooms: String(query.rooms ?? 1), currency, nationality: 'PK', childAges: (query.childAges ?? []).join(','),
       })
-      if (countryCode) params.set('countryCode', countryCode)
       try {
         const response = await fetch('/api/hotels?' + params.toString(), { signal: controller.signal, headers: { Accept: 'application/json' } })
         const payload = await response.json() as HotelResponse
@@ -112,7 +105,7 @@ export function LiveStayOptions({ query }: Props) {
     }
     void load()
     return () => { active = false; controller.abort() }
-  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, countryCode, key])
+  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, key])
 
   const filtered = useMemo(() => {
     const rows = hotels.filter(hotel => {
@@ -159,7 +152,7 @@ export function LiveStayOptions({ query }: Props) {
   const chooseHotel = (hotel: Hotel, scroll = false) => {
     setSelectedId(hotel.id)
     setHoveredId('')
-    setZoom(value => Math.max(value, 14))
+    setZoom(15)
     if (scroll) {
       suppressHover.current = true
       setView('list')
@@ -184,8 +177,10 @@ export function LiveStayOptions({ query }: Props) {
       html[data-theme="dark"] .stays-native-results .stay-filter{background:#14251F;color:#f8fafc;border-color:#355747}
       .stays-native-results .stay-card.is-selected{border-color:#0b805b;box-shadow:0 0 0 2px rgba(11,128,91,.18)}
       html[data-theme="dark"] .stays-native-results .stay-card.is-selected{border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.22)}
-      .stays-native-results .stay-pin{transform:translate(-50%,-100%);transform-origin:50% 100%;white-space:nowrap;border:2px solid white;border-radius:999px;padding:5px 9px;background:#0c684b;color:white;font-size:11px;font-weight:800;box-shadow:0 2px 9px #0f172a55;cursor:pointer}
-      .stays-native-results .stay-pin.is-selected{background:#d4af37;color:#14251f;z-index:30;transform:translate(-50%,-100%) scale(1.12)}
+      .stays-native-results .stay-pin{transform:translate(-50%,calc(-100% - 7px));transform-origin:50% 100%;transition:left 650ms cubic-bezier(0.22,1,0.36,1),top 650ms cubic-bezier(0.22,1,0.36,1);white-space:nowrap;border:2px solid white;border-radius:999px;padding:5px 9px;background:#0c684b;color:white;font-size:11px;font-weight:800;box-shadow:0 2px 9px #0f172a55;cursor:pointer}
+      .stays-native-results .stay-pin::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #0c684b}
+      .stays-native-results .stay-pin.is-selected{background:#d4af37;color:#14251f;z-index:30;transform:translate(-50%,calc(-100% - 7px)) scale(1.12)}
+      .stays-native-results .stay-pin.is-selected::after{border-top-color:#d4af37}
     `}</style>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Stays in {query.to}</h2><p className="stay-muted mt-1 text-xs text-slate-600 dark:text-slate-300">Live availability and room rates · {query.out} to {query.back} · {nights} nights</p></div>
@@ -237,14 +232,14 @@ export function LiveStayOptions({ query }: Props) {
         <div className="overflow-hidden rounded-2xl border border-[var(--border-light)] bg-white shadow-sm dark:border-[#355747] dark:bg-[#14251F]">
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Hotel prices on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{activeHotel?.name ?? query.to} · English labels</p></div><div className="flex gap-1"><button type="button" aria-label="Zoom out" onClick={() => setZoom(v => Math.max(9, v - 1))} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">−</button><button type="button" aria-label="Zoom in" onClick={() => setZoom(v => Math.min(17, v + 1))} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">+</button></div></div>
           {centerPixel ? <div className="relative h-[520px] overflow-hidden bg-[#e8edf0]" aria-label="Interactive English hotel map">
-            <div className="absolute inset-0" style={{ transform: 'translate3d(calc(50% - ' + centerPixel.x + 'px),calc(50% - ' + centerPixel.y + 'px),0)', transition: 'transform 500ms ease' }}>
+            <div className="absolute inset-0" style={{ transform: 'translate3d(calc(50% - ' + centerPixel.x + 'px),calc(50% - ' + centerPixel.y + 'px),0)', transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
               {tiles.map(tile => <img key={tile.key} alt="" draggable={false} loading="lazy" src={'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + zoom + '/' + tile.y + '/' + tile.x} className="absolute size-64 max-w-none" style={{ left: tile.left, top: tile.top }}/>)}
             </div>
             <div className="pointer-events-none absolute inset-0">
               {filtered.map(hotel => {
                 const point = mapPoint(hotel.latitude, hotel.longitude, zoom)
                 const isSelected = activeHotel?.id === hotel.id
-                return <button key={hotel.id} type="button" title={hotel.name + ' · ' + formatPrice(hotel.nightlyPrice, currency) + ' per night'} aria-label={'Open ' + hotel.name + ' at ' + formatPrice(hotel.nightlyPrice, currency)} onClick={() => chooseHotel(hotel, true)} className={'stay-pin pointer-events-auto absolute ' + (isSelected ? 'is-selected' : '')} style={{ left: 'calc(50% + ' + (point.x - centerPixel.x) + 'px)', top: 'calc(50% + ' + (point.y - centerPixel.y) + 'px)' }}>{formatPrice(hotel.nightlyPrice, currency)}</button>
+                return <button key={hotel.id} type="button" title={hotel.name + ' · ' + formatPrice(hotel.nightlyPrice, currency) + ' per night'} aria-label={'Open ' + hotel.name + ' at ' + formatPrice(hotel.nightlyPrice, currency)} onClick={() => chooseHotel(hotel)} className={'stay-pin pointer-events-auto absolute ' + (isSelected ? 'is-selected' : '')} style={{ left: 'calc(50% + ' + (point.x - centerPixel.x) + 'px)', top: 'calc(50% + ' + (point.y - centerPixel.y) + 'px)' }}>{formatPrice(hotel.nightlyPrice, currency)}</button>
               })}
               <div className="absolute left-1/2 top-1/2 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-red-600 shadow" aria-hidden="true"/>
             </div>

@@ -5,10 +5,12 @@ type UnknownRecord = Record<string, unknown>
 const API = 'https://api.liteapi.travel/v3.0'
 const CITY_COUNTRIES: Record<string, { city: string; countryCode: string; lat: number; lon: number }> = {
   dubai: { city: 'Dubai', countryCode: 'AE', lat: 25.2048, lon: 55.2708 },
-  'dubai, united arab emirates': { city: 'Dubai', countryCode: 'AE', lat: 25.2048, lon: 55.2708 },
   lahore: { city: 'Lahore', countryCode: 'PK', lat: 31.5204, lon: 74.3587 },
   karachi: { city: 'Karachi', countryCode: 'PK', lat: 24.8607, lon: 67.0011 },
   islamabad: { city: 'Islamabad', countryCode: 'PK', lat: 33.6844, lon: 73.0479 },
+  jeddah: { city: 'Jeddah', countryCode: 'SA', lat: 21.4858, lon: 39.1925 },
+  makkah: { city: 'Makkah', countryCode: 'SA', lat: 21.3891, lon: 39.8579 },
+  mecca: { city: 'Makkah', countryCode: 'SA', lat: 21.3891, lon: 39.8579 },
   london: { city: 'London', countryCode: 'GB', lat: 51.5072, lon: -0.1276 },
   paris: { city: 'Paris', countryCode: 'FR', lat: 48.8566, lon: 2.3522 },
   singapore: { city: 'Singapore', countryCode: 'SG', lat: 1.3521, lon: 103.8198 },
@@ -18,6 +20,27 @@ const CITY_COUNTRIES: Record<string, { city: string; countryCode: string; lat: n
   istanbul: { city: 'Istanbul', countryCode: 'TR', lat: 41.0082, lon: 28.9784 },
   tokyo: { city: 'Tokyo', countryCode: 'JP', lat: 35.6762, lon: 139.6503 },
   'new york': { city: 'New York', countryCode: 'US', lat: 40.7128, lon: -74.006 },
+}
+const ISO_REGION_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ')
+const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
+const COUNTRY_NAME_TO_CODE = new Map<string, string>(ISO_REGION_CODES.map(code => [normalizeCountryName(REGION_NAMES.of(code) ?? code), code]))
+const COUNTRY_ALIASES: Record<string, string> = {
+  uk: 'GB', 'great britain': 'GB', britain: 'GB', 'united kingdom of great britain and northern ireland': 'GB',
+  usa: 'US', 'u s a': 'US', 'united states of america': 'US',
+  uae: 'AE', 'u a e': 'AE', ksa: 'SA', turkey: 'TR', turkiye: 'TR', 'republic of turkey': 'TR',
+  'south korea': 'KR', 'north korea': 'KP', 'czech republic': 'CZ', 'ivory coast': 'CI',
+}
+function normalizeCountryName(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase()
+}
+function countryCodeFromName(value: string): string {
+  const normalized = normalizeCountryName(value)
+  const code = value.trim().toUpperCase()
+  if (/^[A-Z]{2}$/.test(code) && ISO_REGION_CODES.includes(code)) return code
+  return COUNTRY_ALIASES[normalized] ?? COUNTRY_NAME_TO_CODE.get(normalized) ?? ''
+}
+function hasType(value: unknown, expected: string[]): boolean {
+  return Array.isArray(value) && value.some(item => typeof item === 'string' && expected.includes(item))
 }
 function text(value: unknown, max = 120): string {
   return typeof value === 'string' && value.trim().length <= max && !/[\u0000-\u001f]/.test(value) ? value.trim() : ''
@@ -85,6 +108,81 @@ async function liteFetch(path: string, key: string, init?: RequestInit): Promise
   }
   return record(body)
 }
+
+type ResolvedCity = { city: string; countryCode: string; lat?: number; lon?: number }
+function normalizeCityName(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+}
+function countryFromFormattedAddress(value: string): string {
+  const parts = value.split(',').map(part => part.trim()).filter(Boolean)
+  for (const part of parts.slice().reverse()) {
+    const code = countryCodeFromName(part)
+    if (code) return code
+  }
+  return ''
+}
+function cityFromCountryCityList(input: string, rows: UnknownRecord[]): string {
+  const normalized = normalizeCityName(input.split(',')[0].split(/\s+-\s+/)[0])
+  const names = rows.map(row => text(row.city, 100)).filter(Boolean).sort((a, b) => b.length - a.length)
+  return names.find(name => normalized === normalizeCityName(name) || normalized.startsWith(normalizeCityName(name) + ' '))?.replace(/[,;]+$/g, '').trim() ?? ''
+}
+async function resolveWithPlaces(destination: string, key: string): Promise<ResolvedCity | null> {
+  const params = new URLSearchParams({ textQuery: destination, type: 'locality,airport', language: 'en' })
+  const placeSearch = await liteFetch('/data/places?' + params.toString(), key)
+  const places = list(placeSearch.data)
+  if (!places.length) return null
+  const selected = places.find(place => hasType(place.types, ['locality', 'postal_town'])) ?? places[0]
+  const placeId = text(selected.placeId, 180)
+  let details: UnknownRecord = {}
+  if (placeId) {
+    try { details = record((await liteFetch('/data/places/' + encodeURIComponent(placeId) + '?language=en', key)).data) } catch { /* use autocomplete address as a fallback */ }
+  }
+  const components = list(details.addressComponents)
+  const countryComponent = components.find(component => hasType(component.types, ['country']))
+  const countryCode = countryCodeFromName(firstText(countryComponent?.longText, countryComponent?.shortText)) ||
+    countryFromFormattedAddress(firstText(details.formattedAddress, selected.formattedAddress))
+  const cityComponent = components.find(component => hasType(component.types,
+    ['locality', 'postal_town', 'administrative_area_level_2', 'sublocality_level_1']))
+  let cityName = firstText(cityComponent?.longText, cityComponent?.shortText)
+  if (!cityName && hasType(selected.types, ['locality', 'postal_town'])) cityName = firstText(selected.displayName)
+  if (!cityName) {
+    const address = firstText(details.formattedAddress, selected.formattedAddress)
+    const parts = address.split(',').map(part => part.trim()).filter(Boolean)
+    cityName = parts.length > 1 ? parts[parts.length - 2] : firstText(selected.displayName)
+  }
+  if (!countryCode || !cityName) return null
+  try {
+    const cityData = await liteFetch('/data/cities?' + new URLSearchParams({ countryCode }).toString(), key)
+    cityName = cityFromCountryCityList(destination, list(cityData.data)) || cityName
+  } catch { /* the Places locality remains the fallback */ }
+  const location = record(details.location)
+  return { city: cityName, countryCode, lat: coordinate(location.latitude) ?? undefined, lon: coordinate(location.longitude) ?? undefined }
+}
+async function resolveDestination(destination: string, requestedCountryCode: string, key: string): Promise<ResolvedCity | null> {
+  const parts = destination.split(',').map(part => part.trim()).filter(Boolean)
+  const suffixCountry = parts.length > 1 ? countryCodeFromName(parts[parts.length - 1]) : ''
+  const suppliedCode = /^[A-Z]{2}$/.test(requestedCountryCode) ? requestedCountryCode : ''
+  const countryCode = suffixCountry || suppliedCode
+  const rawCity = (countryCode && parts.length > 1 ? parts.slice(0, -1).join(',') : destination).trim()
+  const normalizedCity = normalizeCityName(rawCity.split(/\s+-\s+/)[0])
+  const known = CITY_COUNTRIES[normalizedCity]
+  if (!countryCode && known) return known
+  if (countryCode) {
+    if (known && known.countryCode === countryCode) return known
+    try {
+      const cityData = await liteFetch('/data/cities?' + new URLSearchParams({ countryCode }).toString(), key)
+      const cityName = cityFromCountryCityList(rawCity, list(cityData.data))
+      if (cityName) return { city: cityName, countryCode, ...(known ? { lat: known.lat, lon: known.lon } : {}) }
+    } catch { /* Places resolution below can still identify the city */ }
+  }
+  const place = await resolveWithPlaces(destination, key)
+  if (place && (!countryCode || place.countryCode === countryCode)) return place
+  if (countryCode) {
+    const cleaned = rawCity.split(/\s+-\s+/)[0].replace(/\s+(?:international\s+)?airport.*$/i, '').trim()
+    if (cleaned) return { city: cleaned, countryCode }
+  }
+  return null
+}
 export async function handleLiteApiHotels(params: URLSearchParams, apiKey: string): Promise<{ status: number; body: unknown }> {
   if (!apiKey) return { status: 503, body: { error: 'Hotel search is not configured. Set LITEAPI_KEY on the server.' } }
   const destination = text(params.get('to') ?? '', 120)
@@ -100,10 +198,20 @@ export async function handleLiteApiHotels(params: URLSearchParams, apiKey: strin
       !Number.isInteger(rooms) || rooms < 1 || rooms > 6 || !/^[A-Z]{3}$/.test(currency) || !/^[A-Z]{2}$/.test(guestNationality)) {
     return { status: 400, body: { error: 'Invalid destination, dates, occupancy or currency.' } }
   }
-  const city = CITY_COUNTRIES[destination.toLowerCase()] ?? null
-  const cityName = city?.city ?? destination.split(',')[0].trim()
-  const countryCode = (params.get('countryCode') ?? city?.countryCode ?? '').toUpperCase()
-  if (!/^[A-Z]{2}$/.test(countryCode)) return { status: 400, body: { error: 'Please provide a supported destination country code.' } }
+  const requestedCode = (params.get('countryCode') ?? '').toUpperCase()
+  const normalizedRequestedCode = COUNTRY_ALIASES[normalizeCountryName(requestedCode)] ?? requestedCode
+  let city: ResolvedCity | null = null
+  try {
+    city = await resolveDestination(destination, normalizedRequestedCode, apiKey)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not resolve this destination.'
+    return { status: 502, body: { error: message, source: 'LiteAPI' } }
+  }
+  if (!city || !/^[A-Z]{2}$/.test(city.countryCode)) {
+    return { status: 400, body: { error: 'Could not identify the destination city and country. Please select a city or add its country.' } }
+  }
+  const cityName = city.city
+  const countryCode = city.countryCode
   try {
     const hotelParams = new URLSearchParams({ countryCode, cityName, limit: '80', offset: '0', language: 'en' })
     const hotelData = await liteFetch('/data/hotels?' + hotelParams.toString(), apiKey)
@@ -132,7 +240,7 @@ export async function handleLiteApiHotels(params: URLSearchParams, apiKey: strin
       const photo = firstText(hotel.main_photo, hotel.thumbnail, ...list(hotel.hotelImages).map(img => img.url), ...list(hotel.images).map(img => img.url))
       const lat = coordinate(hotel.latitude), lon = coordinate(hotel.longitude)
       if (!photo || lat === null || lon === null) return null
-      if (city && distanceKm(lat, lon, city.lat, city.lon) > 65) return null
+      if (city?.lat !== undefined && city.lon !== undefined && distanceKm(lat, lon, city.lat, city.lon) > 65) return null
       return {
         id, name: text(hotel.name, 180), address: text(hotel.address, 220), city: text(hotel.city, 100),
         latitude: lat, longitude: lon, stars: firstNumber(hotel.stars, hotel.starRating) ?? 0,
