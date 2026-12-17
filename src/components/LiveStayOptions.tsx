@@ -128,26 +128,26 @@ export function LiveStayOptions({ query }: Props) {
   }, [hotels, propertyType, minimumStars, maximumPrice, sort])
 
   const fitZoom = useMemo(() => {
-    if (hotels.length < 2) return 12
-    const points = hotels.map(hotel => mapPoint(hotel.latitude, hotel.longitude, 0))
+    if (filtered.length < 2) return filtered.length === 1 ? 16 : 12
+    const points = filtered.map(hotel => mapPoint(hotel.latitude, hotel.longitude, 0))
     const width = Math.max(...points.map(point => point.x)) - Math.min(...points.map(point => point.x))
     const height = Math.max(...points.map(point => point.y)) - Math.min(...points.map(point => point.y))
-    const scale = Math.min(340 / Math.max(width, 0.01), 400 / Math.max(height, 0.01))
-    return Math.max(9, Math.min(11, Math.floor(Math.log2(scale))))
-  }, [hotels])
-  useEffect(() => { if (hotels.length) setZoom(fitZoom) }, [fitZoom, hotels.length])
+    const scale = Math.min(390 / Math.max(width, 0.01), 420 / Math.max(height, 0.01))
+    return Math.max(9, Math.min(16, Math.floor(Math.log2(scale))))
+  }, [filtered])
+  useEffect(() => { if (filtered.length) setZoom(fitZoom) }, [fitZoom, filtered.length])
   const selected = filtered.find(h => h.id === selectedId) ?? null
   const hovered = filtered.find(h => h.id === hoveredId) ?? null
   const activeHotel = hovered ?? selected
   const inventoryCenter = useMemo(() => {
-    if (!hotels.length) return null
-    const latitudes = hotels.map(hotel => hotel.latitude)
-    const longitudes = hotels.map(hotel => hotel.longitude)
+    if (!filtered.length) return null
+    const latitudes = filtered.map(hotel => hotel.latitude)
+    const longitudes = filtered.map(hotel => hotel.longitude)
     return {
       lat: (Math.min(...latitudes) + Math.max(...latitudes)) / 2,
       lon: (Math.min(...longitudes) + Math.max(...longitudes)) / 2,
     }
-  }, [hotels])
+  }, [filtered])
   const mapCenter = activeHotel ? { lat: activeHotel.latitude, lon: activeHotel.longitude } : inventoryCenter ?? center
   const centerPixel = mapCenter ? mapPoint(mapCenter.lat, mapCenter.lon, zoom) : null
   const tileX = centerPixel ? Math.floor(centerPixel.x / 256) : 0
@@ -184,8 +184,8 @@ export function LiveStayOptions({ query }: Props) {
       html[data-theme="dark"] .stays-native-results .stay-filter{background:#14251F;color:#f8fafc;border-color:#355747}
       .stays-native-results .stay-card.is-selected{border-color:#0b805b;box-shadow:0 0 0 2px rgba(11,128,91,.18)}
       html[data-theme="dark"] .stays-native-results .stay-card.is-selected{border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.22)}
-      .stays-native-results .stay-pin{transform:translate(-50%,-50%);white-space:nowrap;border:2px solid white;border-radius:999px;padding:5px 9px;background:#0c684b;color:white;font-size:11px;font-weight:800;box-shadow:0 2px 9px #0f172a55;cursor:pointer}
-      .stays-native-results .stay-pin.is-selected{background:#d4af37;color:#14251f;z-index:30;transform:translate(-50%,-50%) scale(1.12)}
+      .stays-native-results .stay-pin{transform:translate(-50%,-100%);transform-origin:50% 100%;white-space:nowrap;border:2px solid white;border-radius:999px;padding:5px 9px;background:#0c684b;color:white;font-size:11px;font-weight:800;box-shadow:0 2px 9px #0f172a55;cursor:pointer}
+      .stays-native-results .stay-pin.is-selected{background:#d4af37;color:#14251f;z-index:30;transform:translate(-50%,-100%) scale(1.12)}
     `}</style>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Stays in {query.to}</h2><p className="stay-muted mt-1 text-xs text-slate-600 dark:text-slate-300">Live availability and room rates · {query.out} to {query.back} · {nights} nights</p></div>
