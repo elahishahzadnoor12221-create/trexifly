@@ -2255,3 +2255,50 @@ html[data-theme="dark"] #main .trexifly-location-suggestions {
   background: #FFFFFF !important;
   color-scheme: light !important;
 }
+
+
+/* Native Trexifly form controls only — intentionally excludes all Travelpayouts widget roots. */
+#search-widget form select,
+#search-widget form select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color-scheme: light !important;
+}
+
+/* Keep native date controls and their calendar affordance legible in every theme. */
+#search-widget form input[type="date"] {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+#search-widget form input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) saturate(100%) !important;
+  opacity: 1 !important;
+  cursor: pointer;
+}
+
+
+/* Dark-theme cascade guard for Trexifly's native search controls. */
+html[data-theme="dark"] #main #search-widget form select,
+html[data-theme="dark"] #main #search-widget form select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] #main #search-widget form input[type="date"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] #main #search-widget form input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) !important;
+  opacity: 1 !important;
+}
+#main #search-widget form input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) !important;
+  opacity: 1 !important;
+}
