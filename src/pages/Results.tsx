@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 import { SearchWidget } from '../components/SearchWidget'
@@ -70,29 +70,281 @@ function HotelCard({ hotel, query }: { hotel: HotelListing; query: SearchQuery }
   )
 }
 
+type OSMHotelLocation = {
+  id: string; name: string; lat: number; lon: number;
+  kind: 'hotel' | 'guest_house' | 'hostel' | 'apartment';
+  address: string; osmUrl: string; stars?: number; imageUrl: string; imageCredit: string;
+}
+type OSMSearchResult = {
+  osm_type: string; osm_id: number; lat: string; lon: string; category: string; type: string;
+  name?: string; display_name: string; address?: Record<string, string>; extratags?: Record<string, string>;
+}
+const STAYS_IMAGE_FALLBACKS: Record<OSMHotelLocation['kind'], string[]> = {
+  hotel: [
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85',
+  ],
+  guest_house: [
+    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85',
+  ],
+  hostel: [
+    'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85',
+  ],
+  apartment: [
+    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85',
+    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85',
+  ],
+}
+function fallbackStaysImage(kind: OSMHotelLocation['kind'], id: string) {
+  const photos = STAYS_IMAGE_FALLBACKS[kind]
+  const stableIndex = Array.from(id).reduce((sum, character) => sum + character.charCodeAt(0), 0) % photos.length
+  return photos[stableIndex]
+}
+const OSM_SESSION_CACHE_PREFIX = 'trexifly.stays.osm.v2:'
+const OSM_SESSION_CACHE_TTL = 12 * 60 * 60 * 1000
+let lastNominatimRequestAt = 0
+
+async function waitForNominatimSlot(signal: AbortSignal) {
+  const key = 'trexifly.stays.osm.last-nominatim-request'
+  let sessionLastRequestAt = 0
+  try { sessionLastRequestAt = Number(sessionStorage.getItem(key)) || 0 } catch { /* session storage is optional */ }
+  const previous = Math.max(lastNominatimRequestAt, sessionLastRequestAt)
+  const delay = Math.max(0, 1100 - (Date.now() - previous))
+  if (delay) await new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve() }, delay)
+    const onAbort = () => { window.clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')) }
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+  if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+  lastNominatimRequestAt = Date.now()
+  try { sessionStorage.setItem(key, String(lastNominatimRequestAt)) } catch { /* session storage is optional */ }
+}
+
+function readOSMHotelCache(destination: string): OSMHotelLocation[] | null {
+  try {
+    const key = OSM_SESSION_CACHE_PREFIX + destination.toLowerCase().trim()
+    const raw = sessionStorage.getItem(key)
+    if (!raw) return null
+    const cached = JSON.parse(raw) as { savedAt: number; locations: OSMHotelLocation[] }
+    if (!cached.savedAt || Date.now() - cached.savedAt > OSM_SESSION_CACHE_TTL || !Array.isArray(cached.locations)) {
+      sessionStorage.removeItem(key)
+      return null
+    }
+    return cached.locations
+  } catch { return null }
+}
+function writeOSMHotelCache(destination: string, locations: OSMHotelLocation[]) {
+  try {
+    sessionStorage.setItem(OSM_SESSION_CACHE_PREFIX + destination.toLowerCase().trim(), JSON.stringify({ savedAt: Date.now(), locations }))
+  } catch { /* Storage limits/private browsing must not break results. */ }
+}
+function osmImageUrl(tags: Record<string, string> | undefined, kind: OSMHotelLocation['kind'], id: string) {
+  const image = tags?.image?.trim()
+  if (image && /^https?:\/\//i.test(image)) return { url: image, credit: 'OpenStreetMap image tag' }
+  const commons = tags?.wikimedia_commons?.trim()
+  if (commons) {
+    const file = commons.replace(/^File:/i, '').trim()
+    if (file) return { url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1000', credit: 'Wikimedia Commons' }
+  }
+  return { url: fallbackStaysImage(kind, id), credit: 'Illustrative accommodation photo' }
+}
+function normalizeOSMHotel(item: OSMSearchResult): OSMHotelLocation | null {
+  const kind = item.type as OSMHotelLocation['kind']
+  if (item.category !== 'tourism' || !['hotel', 'guest_house', 'hostel', 'apartment'].includes(kind) || !item.name) return null
+  const lat = Number(item.lat), lon = Number(item.lon)
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+  const address = item.address ?? {}
+  const addressText = [address.road, address.neighbourhood, address.suburb, address.city || address.town || address.village].filter(Boolean).join(', ')
+  const rawStars = Number(item.extratags?.stars)
+  const stars = Number.isFinite(rawStars) && rawStars > 0 && rawStars <= 7 ? rawStars : undefined
+  const id = item.osm_type + '-' + item.osm_id
+  const photo = osmImageUrl(item.extratags, kind, id)
+  return {
+    id, name: item.name, lat, lon, kind, address: addressText,
+    osmUrl: 'https://www.openstreetmap.org/' + item.osm_type + '/' + item.osm_id, stars,
+    imageUrl: photo.url, imageCredit: photo.credit,
+  }
+}
+
 function StayOptions({ query }: { query: SearchQuery }) {
+  const [locations, setLocations] = useState<OSMHotelLocation[]>([])
+  const [selectedId, setSelectedId] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [view, setView] = useState<'list' | 'map'>('list')
+  const [partner, setPartner] = useState<'All' | 'Trip.com' | 'Klook'>('All')
+  const [propertyType, setPropertyType] = useState<'All' | 'Hotel' | 'Guest House' | 'Hostel' | 'Apartment'>('All')
+  const [starFilter, setStarFilter] = useState<'All' | '4+' | '3+'>('All')
+  const [sort, setSort] = useState<'Distance' | 'Name A-Z'>('Distance')
+  const [mapZoom, setMapZoom] = useState(12)
   const tripLink = buildHotelProviderLinks(query)[0]
-  const travelpayouts = getAffiliatePartners('hotels').filter(item => item.id === 'klook-hotels')
-  const categories = [
-    { id:'budget', title:'Budget stays', tier:'Budget / guesthouses', image:'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85', description:'Value-focused rooms, hostels and guesthouses' },
-    { id:'three-star', title:'3-Star hotels', tier:'Mid-range', image:'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=85', description:'Practical amenities and central locations' },
-    { id:'boutique', title:'Boutique stays', tier:'Independent properties', image:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85', description:'Design-led hotels and smaller properties' },
-    { id:'business', title:'4-Star business hotels', tier:'Business / upscale', image:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85', description:'Work-friendly amenities and full-service hotels' },
-    { id:'luxury', title:'5-Star luxury', tier:'Luxury', image:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=85', description:'Premium hotels, resort facilities and concierge service' },
-    { id:'apartments', title:'Serviced apartments', tier:'Apartment stays', image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85', description:'Kitchen and longer-stay accommodation options' },
-    { id:'family', title:'Family suites', tier:'Family accommodation', image:'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', description:'Larger rooms and multi-guest layouts' },
+  const klook = getAffiliatePartners('hotels').find(item => item.id === 'klook-hotels')
+  const partnerLinks = [
+    ...(tripLink ? [{ id: 'trip', name: 'Trip.com', url: tripLink.url, tracking: tripLink.tracking }] : []),
+    ...(klook ? [{ id: 'klook', name: 'Klook', url: klook.url, tracking: 'verified' as const }] : []),
   ]
-  return <section role="region" aria-label="Native stay options">
-    <div className="mb-4"><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Explore stays in {query.to}</h2><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Browse the full range of accommodation types. These are search categories, not named properties or confirmed inventory; live properties, ratings, room availability and prices are supplied by the booking partners.</p></div>
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{categories.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <img src={item.image} alt={item.title + ' accommodation category'} loading="lazy" onError={imgFallback} className="h-44 w-full object-cover"/>
-      <div className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold text-slate-900 dark:text-white">{item.title}</h3><span className="rounded-full bg-[var(--bg-mint)] px-2 py-1 text-[10px] font-bold text-[var(--primary-green)]">{item.tier}</span></div>
-        <p className="mt-2 min-h-10 text-xs leading-5 text-slate-600 dark:text-slate-300">{item.description} in {query.to}.</p>
-        <div className="mt-3 grid gap-2">{tripLink && <a href={tripLink.url} onClick={() => recordPartnerCheckout({ title:item.title + ' in ' + query.to, category:'hotels', origin:'', destination:query.to, departureDate:query.out, returnDate:query.back, partner:'Trip.com', partnerUrl:tripLink.url })} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner="trip.com" data-affiliate-status="dynamic" className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[var(--primary-green)] px-3 py-2.5 text-xs font-extrabold text-white">Search stays on Trip.com <Icon name="arrowUpRight" className="ml-1 size-4"/></a>}
-        {travelpayouts.map(partner => <a key={partner.id} href={partner.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={partner.id} className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-[var(--primary-green)] dark:border-slate-600 dark:bg-slate-800 dark:text-white">Search on {partner.name} <Icon name="arrowUpRight" className="ml-1 size-4"/></a>)}</div>
-      </div></article>)}</div>
-    <p className="mt-4 rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-xs leading-5 text-slate-700">Trexifly does not display live hotel listings or prices because no live hotel-property API is connected to this project at present. Partner links open destination-level searches; enter your dates and guest details there and verify the exact property, star class, guest score, nightly rate, taxes and cancellation policy before booking. Photos above illustrate accommodation categories and are not photos of a specific listed hotel.</p>
-  </section>
+  const visiblePartners = partner === 'All' ? partnerLinks : partnerLinks.filter(item => item.name === partner)
+  const selected = selectedId ? locations.find(item => item.id === selectedId) : undefined
+  const destinationCenter = useMemo(() => {
+    if (!locations.length) return null
+    return { lat: locations.reduce((sum, item) => sum + item.lat, 0) / locations.length, lon: locations.reduce((sum, item) => sum + item.lon, 0) / locations.length }
+  }, [locations])
+  const filteredLocations = useMemo(() => {
+    const rows = locations.filter(item => {
+      const typeMatches = propertyType === 'All' || (propertyType === 'Hotel' ? item.kind === 'hotel' : propertyType === 'Guest House' ? item.kind === 'guest_house' : propertyType === 'Hostel' ? item.kind === 'hostel' : item.kind === 'apartment')
+      const starMatches = starFilter === 'All' || (item.stars !== undefined && item.stars >= Number(starFilter.replace('+', '')))
+      return typeMatches && starMatches
+    })
+    return [...rows].sort((a, b) => {
+      if (sort === 'Name A-Z') return a.name.localeCompare(b.name)
+      if (!destinationCenter) return a.name.localeCompare(b.name)
+      const distance = (item: OSMHotelLocation) => {
+        const northSouth = (item.lat - destinationCenter.lat) * 111.32
+        const eastWest = (item.lon - destinationCenter.lon) * 111.32 * Math.cos(destinationCenter.lat * Math.PI / 180)
+        return Math.hypot(northSouth, eastWest)
+      }
+      return distance(a) - distance(b)
+    })
+  }, [locations, propertyType, starFilter, sort, destinationCenter])
+  const selectedVisible = selected && filteredLocations.some(item => item.id === selected.id)
+  const selectedForMap = selectedVisible ? selected : filteredLocations[0]
+  const mapTilePosition = (lat: number, lon: number, zoom: number) => {
+    const scale = Math.pow(2, zoom)
+    const latitude = Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180
+    return { x: ((lon + 180) / 360) * scale * 256, y: ((1 - Math.log(Math.tan(latitude) + 1 / Math.cos(latitude)) / Math.PI) / 2) * scale * 256 }
+  }
+  const centerTile = selectedForMap ? mapTilePosition(selectedForMap.lat, selectedForMap.lon, mapZoom) : null
+  const centerTileX = centerTile ? Math.floor(centerTile.x / 256) : 0
+  const centerTileY = centerTile ? Math.floor(centerTile.y / 256) : 0
+  const mapTiles = centerTile ? Array.from({ length: 9 }, (_, index) => {
+    const x = centerTileX + index % 3 - 1, y = centerTileY + Math.floor(index / 3) - 1
+    return { key: mapZoom + '-' + x + '-' + y, src: 'https://tile.openstreetmap.org/' + mapZoom + '/' + x + '/' + y + '.png', left: x * 256, top: y * 256 }
+  }) : []
+  const mapTransform = centerTile ? 'translate3d(calc(50% - ' + centerTile.x + 'px),calc(50% - ' + centerTile.y + 'px),0)' : 'translate3d(0,0,0)'
+  const markerPosition = (item: OSMHotelLocation) => mapTilePosition(item.lat, item.lon, mapZoom)
+  const selectLocation = (item: OSMHotelLocation) => { setSelectedId(item.id); setMapZoom(value => Math.max(value, 14)); setView('map') }
+
+  useEffect(() => {
+    const cached = readOSMHotelCache(query.to)
+    if (cached) { setLocations(cached); setSelectedId(''); setLoading(false); setLoadError(''); return }
+    const controller = new AbortController()
+    let active = true
+    const load = async () => {
+      setLoading(true); setLoadError('')
+      try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&addressdetails=1&extratags=1&q=' + encodeURIComponent('hotels in ' + query.to)
+        await waitForNominatimSlot(controller.signal)
+        const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } })
+        if (!response.ok) throw new Error('OpenStreetMap hotel search is temporarily unavailable. Please retry later.')
+        const payload = await response.json() as OSMSearchResult[]
+        const rows = payload.map(normalizeOSMHotel).filter((item): item is OSMHotelLocation => item !== null)
+        if (active) {
+          writeOSMHotelCache(query.to, rows); setLocations(rows); setSelectedId('')
+          if (!rows.length) setLoadError('No named hotel, guest house, hostel or apartment locations were returned for this destination. Partner searches remain available.')
+        }
+      } catch (error) {
+        if (active && !(error instanceof DOMException && error.name === 'AbortError')) { setLocations([]); setLoadError(error instanceof Error ? error.message : 'Could not load OpenStreetMap locations.') }
+      } finally { if (active) setLoading(false) }
+    }
+    void load()
+    return () => { active = false; controller.abort() }
+  }, [query.to])
+
+  const recordPartner = (item: { name: string; url: string }) => recordPartnerCheckout({
+    title: 'Hotels in ' + query.to, category: 'hotels', origin: '', destination: query.to,
+    departureDate: query.out, returnDate: query.back, partner: item.name, partnerUrl: item.url,
+  })
+
+  return (
+    <section aria-label="Hotel locations and partner searches" className="stays-native-results space-y-4">
+      <style>{' .stays-native-results .stays-hotel-card{cursor:pointer} html[data-theme="dark"] .stays-native-results .stays-hotel-card{background:#14251F!important;border-color:#355747!important} html[data-theme="dark"] .stays-native-results .stays-hotel-card h3{color:#F8FAFC!important} html[data-theme="dark"] .stays-native-results .stays-hotel-kind{color:#D4AF37!important} html[data-theme="dark"] .stays-native-results .stays-show-map{color:#F8FAFC!important;border-color:#D4AF37!important} html[data-theme="dark"] .stays-native-results .stays-map-popup{background:#FFFFFF!important;color:#0F172A!important} html[data-theme="dark"] #main .stays-native-results .stays-map-panel .stays-map-popup h4.text-slate-900{color:#0F172A!important} html[data-theme="dark"] #main .stays-native-results .stays-map-panel .stays-map-popup p.text-slate-600{color:#475569!important} html[data-theme="dark"] .stays-native-results .stays-map-status{color:#D4AF37!important} html[data-theme="dark"] .stays-native-results .stays-filter-bar,html[data-theme="dark"] .stays-native-results .stays-map-panel,html[data-theme="dark"] .stays-native-results .stays-disclaimer{background:#14251F!important;border-color:#355747!important} html[data-theme="dark"] .stays-native-results .stays-disclaimer{color:#CBD5E1!important} html[data-theme="dark"] .stays-native-results .stays-partner-link{background:#FFFFFF!important;color:#134E3A!important}'}</style>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Stays in {query.to}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Mapped OpenStreetMap accommodation · confirm live rooms and rates with booking partners</p></div>
+        <p className="rounded-full bg-[var(--bg-mint)] px-3 py-1.5 text-[11px] font-bold text-[var(--primary-green)] dark:bg-[var(--primary-green-dark)] dark:text-white">Trip.com &amp; Klook partner search</p>
+      </div>
+      <div className="stays-filter-bar flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-light)] bg-[var(--bg-white)] p-3 dark:border-[#355747] dark:bg-[#14251F]">
+        <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-200">Property Type
+          <select aria-label="Property Type" value={propertyType} onChange={event => setPropertyType(event.target.value as typeof propertyType)} className="min-h-9 rounded-lg border border-[var(--border-light)] bg-[var(--bg-white)] px-2 text-xs font-semibold text-[var(--text-dark)] dark:border-[#355747] dark:bg-[#1B3028] dark:text-white">
+            {(['All', 'Hotel', 'Guest House', 'Hostel', 'Apartment'] as const).map(value => <option key={value}>{value}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-200">Star Rating
+          <select aria-label="Star Rating" value={starFilter} onChange={event => setStarFilter(event.target.value as typeof starFilter)} className="min-h-9 rounded-lg border border-[var(--border-light)] bg-[var(--bg-white)] px-2 text-xs font-semibold text-[var(--text-dark)] dark:border-[#355747] dark:bg-[#1B3028] dark:text-white">
+            <option value="All">All</option><option value="4+">4★+</option><option value="3+">3★+</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-200">Sort
+          <select aria-label="Sort" value={sort} onChange={event => setSort(event.target.value as typeof sort)} className="min-h-9 rounded-lg border border-[var(--border-light)] bg-[var(--bg-white)] px-2 text-xs font-semibold text-[var(--text-dark)] dark:border-[#355747] dark:bg-[#1B3028] dark:text-white">
+            <option value="Distance">Distance</option><option value="Name A-Z">Name A-Z</option>
+          </select>
+        </label>
+        <label className="ml-auto flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-200">Partner
+          <select aria-label="Partner" value={partner} onChange={event => setPartner(event.target.value as typeof partner)} className="min-h-9 rounded-lg border border-[var(--border-light)] bg-[var(--bg-white)] px-2 text-xs font-semibold text-[var(--text-dark)] dark:border-[#355747] dark:bg-[#1B3028] dark:text-white"><option>All</option><option>Trip.com</option><option>Klook</option></select>
+        </label>
+      </div>
+      <div className="flex gap-2 lg:hidden">
+        <button type="button" onClick={() => setView('list')} aria-pressed={view === 'list'} className={'flex-1 rounded-lg px-4 py-2.5 text-xs font-bold ' + (view === 'list' ? 'bg-[var(--primary-green)] text-white' : 'border border-[var(--border-light)] bg-[var(--bg-white)] text-[var(--text-dark)] dark:bg-[#14251F] dark:text-white')}>List</button>
+        <button type="button" onClick={() => setView('map')} aria-pressed={view === 'map'} className={'flex-1 rounded-lg px-4 py-2.5 text-xs font-bold ' + (view === 'map' ? 'bg-[var(--primary-green)] text-white' : 'border border-[var(--border-light)] bg-[var(--bg-white)] text-[var(--text-dark)] dark:bg-[#14251F] dark:text-white')}>Map</button>
+      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
+        <div className={(view === 'map' ? 'hidden lg:block' : '') + ' min-w-0 space-y-3'}>
+          <div className="flex items-center justify-between"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{loading ? 'Searching OpenStreetMap…' : filteredLocations.length + ' accommodation locations'}</p><span className="text-[10px] text-slate-500 dark:text-slate-400">Select a card to locate it on the map</span></div>
+          {loading && <div className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-white)] p-6 text-sm text-slate-600 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-300">Looking up mapped hotels and stays…</div>}
+          {!loading && loadError && <div role="status" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-xs leading-5 text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-200">{loadError}</div>}
+          {!loading && !loadError && !filteredLocations.length && <div role="status" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-5 text-sm text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-200">{starFilter !== 'All' && locations.every(item => item.stars === undefined) ? 'OpenStreetMap has no star-rating tags for these properties, so no rating-based matches can be shown.' : 'No mapped properties match these filters. Try another property type or star threshold.'}</div>}
+          {filteredLocations.map(item => {
+            const isSelected = selectedForMap?.id === item.id
+            return <article key={item.id} onClick={() => selectLocation(item)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectLocation(item) } }} tabIndex={0} aria-label={'Show ' + item.name + ' on the map'} className={'stays-hotel-card overflow-hidden rounded-xl border bg-[var(--bg-white)] p-3 transition hover:border-[var(--primary-green)] hover:shadow-md dark:bg-[#14251F] ' + (isSelected ? 'border-[var(--primary-green)] shadow-sm dark:border-[#D4AF37]' : 'border-[var(--border-light)] dark:border-[#355747]')}>
+              <div className="flex gap-3 sm:gap-4">
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-mint)] sm:h-32 sm:w-36">
+                  <div className="absolute inset-0 grid place-items-center text-[var(--primary-green)] opacity-30" aria-hidden="true"><Icon name="bed" className="size-10"/></div>
+                  <img src={item.imageUrl} alt={item.name + ' accommodation in ' + query.to} loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = fallbackStaysImage(item.kind, item.id) }} className="h-full w-full object-cover"/>
+                  <span className="absolute bottom-1 left-1 rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold text-white">{item.imageCredit}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="stays-hotel-kind text-[10px] font-extrabold uppercase tracking-wide text-[var(--primary-green)]">{item.kind.replace('_', ' ')} · OpenStreetMap</p>
+                  <h3 className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">{item.name}</h3>
+                  {item.stars !== undefined && <p className="mt-1 text-xs font-bold text-amber-500">{item.stars}★ OSM-tagged rating</p>}
+                  {item.address && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{item.address}</p>}
+                  <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">Mapped location · availability and booking terms confirmed by partner</p>
+                  <button type="button" onClick={event => { event.stopPropagation(); selectLocation(item) }} className="stays-show-map mt-2 inline-flex min-h-8 items-center rounded-lg border border-[var(--primary-green)] px-3 py-1.5 text-[11px] font-bold text-[var(--primary-green)] hover:bg-[var(--bg-mint)] dark:text-white">Show map</button>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2" onClick={event => event.stopPropagation()}>
+                {visiblePartners.map(link => <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={link.name.toLowerCase()} data-affiliate-status={link.tracking} onClick={() => recordPartner(link)} className="inline-flex min-h-9 items-center rounded-lg bg-[var(--primary-green)] px-3 py-2 text-[11px] font-bold text-white hover:bg-[var(--primary-green-dark)]">Go to {link.name} <Icon name="arrowUpRight" className="ml-1 size-3.5"/></a>)}
+                <a href={item.osmUrl} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()} className="inline-flex min-h-9 items-center rounded-lg border border-[var(--border-light)] px-3 py-2 text-[11px] font-semibold text-slate-700 dark:border-[#355747] dark:text-slate-200">OSM details</a>
+              </div>
+            </article>
+          })}
+        </div>
+        <div className={(view === 'list' ? 'hidden lg:block' : '') + ' min-w-0 lg:sticky lg:top-5'}>
+          <div className="stays-map-panel overflow-hidden rounded-2xl border border-[var(--border-light)] bg-[var(--bg-white)] shadow-sm dark:border-[#355747] dark:bg-[#14251F]">
+            <div className="flex items-center justify-between border-b border-[var(--border-light)] px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Explore on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{selectedForMap?.name ?? query.to}</p></div><span className="stays-map-status text-[10px] font-semibold text-[var(--primary-green)] dark:text-[#D4AF37]">Interactive map</span></div>
+            {selectedForMap && centerTile ? <div className="relative h-[440px] w-full overflow-hidden bg-[#E7EDE8] lg:h-[620px]" aria-label="Interactive hotel map">
+              <div className="absolute inset-0" style={{ transform: mapTransform, transition: 'transform 480ms cubic-bezier(.2,.75,.25,1)' }}>
+                {mapTiles.map(tile => <img key={tile.key} src={tile.src} alt="" loading="lazy" draggable={false} onError={event => { event.currentTarget.style.opacity = '0' }} className="absolute size-64 max-w-none" style={{ left: tile.left, top: tile.top }}/>)}
+                {filteredLocations.map((item, index) => { const point = markerPosition(item); return <button key={item.id} type="button" title={item.name} aria-label={'Show ' + item.name + ' on map'} onClick={() => setSelectedId(item.id)} className={'absolute z-10 grid size-7 -translate-x-1/2 -translate-y-full place-items-center rounded-full border-2 border-white text-[10px] font-extrabold text-white shadow-lg ' + (selectedForMap.id === item.id ? 'bg-[#D4AF37] !text-[#0D3829] ring-2 ring-[#0D3829]' : 'bg-[#134E3A] hover:bg-[#0D3829]')} style={{ left: point.x, top: point.y }}>{index + 1}</button> })}
+              </div>
+              <div className="absolute right-3 top-3 z-20 flex flex-col overflow-hidden rounded-lg border border-[#CBD5CE] bg-white shadow-md"><button type="button" aria-label="Zoom in" onClick={() => setMapZoom(value => Math.min(17, value + 1))} className="grid size-9 place-items-center border-b border-slate-200 text-lg font-bold text-slate-800">+</button><button type="button" aria-label="Zoom out" onClick={() => setMapZoom(value => Math.max(10, value - 1))} className="grid size-9 place-items-center text-lg font-bold text-slate-800">−</button></div>
+              <div className="stays-map-popup absolute bottom-3 left-3 right-3 z-20 rounded-xl border border-white/80 bg-white/95 p-3 shadow-lg backdrop-blur-sm">
+                <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-wide text-[var(--primary-green)]">Selected accommodation</p><h4 className="mt-0.5 truncate text-sm font-extrabold text-slate-900">{selectedForMap.name}</h4><p className="mt-0.5 truncate text-[10px] text-slate-600">{selectedForMap.address || query.to}</p></div><a href={selectedForMap.osmUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[10px] font-semibold text-[var(--primary-green)] underline">OSM</a></div>
+                <div className="mt-2 flex flex-wrap gap-2">{visiblePartners.map(link => <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer sponsored" data-affiliate-partner={link.name.toLowerCase()} data-affiliate-status={link.tracking} onClick={() => recordPartner(link)} className="inline-flex min-h-9 items-center rounded-lg bg-[var(--primary-green)] px-3 py-2 text-[11px] font-extrabold text-white">Go to {link.name} <Icon name="arrowUpRight" className="ml-1 size-3.5"/></a>)}</div>
+              </div>
+            </div> : <div className="grid h-72 place-items-center p-6 text-center text-xs text-slate-600 dark:text-slate-300">{loading ? 'Loading destination map…' : 'No properties match the current filters.'}</div>}
+            <p className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[10px] text-slate-500 dark:text-slate-400"><span>© OpenStreetMap contributors</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--primary-green)] underline dark:text-[#D4AF37]">Map data &amp; attribution</a></p>
+          </div>
+        </div>
+      </div>
+      <p className="stays-disclaimer rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-xs leading-5 text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-200">OpenStreetMap provides mapped accommodation locations and community-contributed tags, not verified room inventory. Star filters include only properties with an OSM <code>stars</code> tag; missing tags are not inferred. Photos use OSM/Wikimedia image tags when present, otherwise clearly labelled illustrative property-type photos. Fallback photos are not photos of the named property. Distance sorting uses the centre of the mapped OSM result set, not a live GPS position. Confirm availability, room details, cancellation terms, taxes and final prices with Trip.com or Klook before booking. Existing Trexifly affiliate redirects, including marker 806576, are retained.</p>
+    </section>
+  )
 }
 
 type SortMode = 'Best' | 'Cheapest' | 'Fastest' | 'Earliest Departure'
@@ -443,7 +695,7 @@ export function Results() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Link to="/" className="inline-flex items-center rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">Back to search</Link>
       <div className="mb-5 mt-3 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{heading}</h1><p className="mt-1 text-xs text-slate-600">{query.type === 'hotels' ? 'Trexifly does not display live hotel listings or prices. Use the official partner link below to check current properties, availability and final rates.' : sampleKind ? 'Continue to partner websites to review their own current options, availability, final prices and booking terms. Some search details may need to be entered again.' : 'Illustrative estimates only. Final prices and availability must be confirmed with the booking provider.'}</p>{savedNotice && <p role="status" className="mt-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}</div><div className="flex flex-wrap gap-2"><button type="button" onClick={saveCurrentItinerary} className="rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-4 py-2.5 text-xs font-bold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]">Save itinerary to My Trips</button></div></div>
-      <TripSearchSummary query={query} params={params} transfer={transfer}/>
+      {query.type !== 'hotels' && <TripSearchSummary query={query} params={params} transfer={transfer}/>}
       {transfer && <style>{`
         @layer trexifly-override {
         .airport-transfers-results-summary > div.mt-4 > div {
