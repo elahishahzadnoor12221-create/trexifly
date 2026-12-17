@@ -94,6 +94,70 @@ function validIsoDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
+type TripIdentity = { cityId: string; hotelId?: string }
+
+export async function resolveTripIdentity(query: Record<string, string | string[] | undefined>): Promise<TripIdentity | null> {
+  const cityName = safeText(queryValue(query.city), 100)
+  const hotelName = safeText(queryValue(query.hotel), 180)
+  if (!cityName) return null
+  const normalizedHotelName = (hotelName || cityName).replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+  const hotelOnlyName = normalizedHotelName.toLocaleLowerCase().endsWith(cityName.toLocaleLowerCase())
+    ? normalizedHotelName.slice(0, -cityName.length).trim()
+    : normalizedHotelName
+  const keyword = [hotelOnlyName, cityName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Origin: 'https://www.trip.com',
+    Referer: 'https://www.trip.com/hotels/',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+  }
+  const lookup = async (searchType: 'H' | 'D', searchKeyword: string) => {
+    const response = await fetch('https://m.ctrip.com/restapi/soa2/21881/json/gaHotelSearchEngine', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        keyword: searchKeyword,
+        searchType,
+        platform: 'online',
+        pageID: '102001',
+        head: {
+          Locale: 'en-US',
+          LocaleController: 'en',
+          Currency: 'USD',
+          PageId: '102001',
+          clientID: 'trexifly',
+          group: 'ctrip',
+          Frontend: { sessionID: 1, pvid: 1 },
+          HotelExtension: { group: 'CTRIP', WebpSupport: false },
+        },
+      }),
+      signal: AbortSignal.timeout(7000),
+    })
+    if (!response.ok) return []
+    const payload = await response.json() as { Result?: boolean; Response?: { searchResults?: Array<Record<string, unknown>> } }
+    return payload.Result === true && Array.isArray(payload.Response?.searchResults) ? payload.Response.searchResults : []
+  }
+  try {
+    if (hotelName) {
+      const hotels = await lookup('H', keyword)
+      const cityMatched = hotels.filter(item => item.type === 'Hotel' && Number(item.cityId) > 0 &&
+        String(item.cityEName ?? '').toLocaleLowerCase() === cityName.toLocaleLowerCase())
+      const match = cityMatched[0]
+      if (match) return { cityId: String(match.cityId), hotelId: String(match.id) }
+    }
+    const cities = await lookup('D', cityName)
+    const city = cities.find(item =>
+      (item.type === 'IntlCity' || item.type === 'City') &&
+      Number(item.cityId) > 0 &&
+      String(item.cityEName ?? item.eName ?? '').toLocaleLowerCase() === cityName.toLocaleLowerCase()
+    )
+    return city ? { cityId: String(city.cityId) } : null
+  } catch {
+    return null
+  }
+}
+
 function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | string[] | undefined>): SafeLink | null {
   const destination = queryValue(query.to).trim()
   const hotelName = safeText(queryValue(query.hotel), 180)
@@ -108,13 +172,24 @@ function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | s
   if (!destination || destination.length > 180 || [...destination].some(char => char.charCodeAt(0) < 32)) return null
   if (!validIsoDate(checkin) || !validIsoDate(checkout) || checkout <= checkin) return null
   if (!Number.isInteger(adults) || adults < 1 || adults > 9 || !Number.isInteger(children) || children < 0 || children > 6 || !Number.isInteger(rooms) || rooms < 1 || rooms > 6 || (ages.length !== 0 && ages.length !== children) || ages.some(age => !Number.isInteger(age) || age < 0 || age > 17)) return null
-  const url = id === 'trip' ? new URL('https://www.trip.com/hotels/list') : new URL('https://www.klook.com/en-US/hotels/searchresult/')
+  const tripHotelId = queryValue(query.tripHotelId)
+  const tripCityId = queryValue(query.tripCityId)
+  if (id === 'trip' && (!Number.isSafeInteger(Number(tripCityId)) || Number(tripCityId) < 1 || (tripHotelId && (!Number.isSafeInteger(Number(tripHotelId)) || Number(tripHotelId) < 1)))) return null
+  const url = id === 'trip'
+    ? new URL(tripHotelId ? 'https://www.trip.com/hotels/detail/' : 'https://www.trip.com/hotels/list')
+    : new URL('https://www.klook.com/en-US/hotels/searchresult/')
   if (id === 'trip') {
     const normalizedHotelName = (hotelName || destination).replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
-    const keyword = (cityName && normalizedHotelName.toLocaleLowerCase().endsWith(cityName.toLocaleLowerCase()) ? normalizedHotelName : [normalizedHotelName, cityName].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim()
-    url.searchParams.set('searchWord', keyword)
+    const hotelOnlyName = cityName && normalizedHotelName.toLocaleLowerCase().endsWith(cityName.toLocaleLowerCase())
+      ? normalizedHotelName.slice(0, -cityName.length).trim()
+      : normalizedHotelName
+    const keyword = [hotelOnlyName, cityName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+    url.searchParams.set('city', tripCityId)
+    url.searchParams.set('cityId', tripCityId)
+    url.searchParams.set('cityName', cityName)
+    url.searchParams.set('searchWord', cityName || destination)
     url.searchParams.set('keyword', keyword)
-    if (cityName) url.searchParams.set('cityName', cityName)
+    if (tripHotelId) url.searchParams.set('hotelId', tripHotelId)
     url.searchParams.set('checkin', checkin); url.searchParams.set('checkout', checkout)
     url.searchParams.set('adult', String(adults)); url.searchParams.set('children', String(children)); url.searchParams.set('crn', String(rooms)); url.searchParams.set('rooms', String(rooms)); url.searchParams.set('curr', 'USD')
     url.searchParams.set('Allianceid', TRIP_ALLIANCE_ID)
@@ -216,7 +291,13 @@ export default async function handler(req: Request, res: Response) {
     if (dynamicKeys.some(key => key in query)) {
       const allowedKeys = new Set(['id', ...dynamicKeys])
       if (Object.keys(query).some(key => !allowedKeys.has(key))) return res.status(400).json({ error: 'Unsupported partner search parameter.' })
-      const safe = buildSearchDestination(id as PartnerId, query)
+      let resolvedQuery = query
+      if (id === 'trip') {
+        const identity = await resolveTripIdentity(query)
+        if (!identity) return res.status(502).json({ error: 'Trip.com could not resolve this hotel and city. Please try the city search again.' })
+        resolvedQuery = { ...query, tripCityId: identity.cityId, tripHotelId: identity.hotelId ?? '' }
+      }
+      const safe = buildSearchDestination(id as PartnerId, resolvedQuery)
       if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
       const generated = id === 'trip' ? null : await createPartnerLink(safe)
       // Keep the selected property and stay dates; never downgrade a hotel-specific URL to a generic homepage.
