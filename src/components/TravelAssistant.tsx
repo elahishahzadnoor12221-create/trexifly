@@ -57,8 +57,8 @@ export function TravelAssistant() {
   }
 
   return createPortal(
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[1000] flex flex-col items-end gap-3 [&>*]:pointer-events-auto">
-      {open && <section aria-label="Trexifly AI travel assistant" className="flex h-[min(76vh,620px)] max-h-[calc(100vh-7rem)] w-[min(92vw,390px)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-[var(--primary-green)] bg-white shadow-[0_24px_80px_rgba(13,56,41,0.25)]">
+    <div className="pointer-events-none fixed bottom-24 right-5 z-[1000] flex flex-col items-end gap-3 [&>*]:pointer-events-auto">
+      {open && <section aria-label="Trexifly AI travel assistant" className="flex h-[min(76vh,620px)] max-h-[calc(100vh-10rem)] w-[min(92vw,390px)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-[var(--primary-green)] bg-white shadow-[0_24px_80px_rgba(13,56,41,0.25)]">
         <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#134E3A] to-[#0D3829] px-4 py-4 text-white">
           <div><p className="text-xs font-bold uppercase tracking-[.14em] text-white">Trexifly AI</p><h2 className="text-base font-extrabold">Travel assistant</h2><p className="mt-0.5 text-[11px] text-white">Multilingual AI travel advisor</p></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close travel assistant" className="rounded-full bg-white/15 px-3 py-2 text-sm font-bold hover:bg-white/25">×</button>
