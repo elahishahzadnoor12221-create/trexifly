@@ -46,7 +46,25 @@ function SelectField({ title, value, onChange, options, wide = false }: { title:
   return <label data-search-field={title} className={cell + (wide ? ' sm:min-w-[250px] sm:flex-[1.7]' : title === 'Trip type' ? ' sm:min-w-[174px] sm:flex-[0.9] lg:min-w-[174px] lg:flex-[0_0_174px]' : '')}><span className={label}>{title}</span><select className={field + (title === 'Trip type' ? ' min-w-[132px] max-w-[162px]' : '')} value={value} onChange={e => onChange(e.target.value)}>{options.map(option => <option key={option}>{option}</option>)}</select></label>
 }
 function TextField({ title, value, onChange, placeholder, type = 'text', min }: { title: string; value: string; onChange: (value: string) => void; placeholder: string; type?: string; min?: string }) {
-  return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[156px]' : type === 'time' ? ' sm:min-w-[136px]' : '')}><span className={label}>{title}</span><input className={field + (type === 'date' || type === 'time' ? ' pr-10' : '')} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
+  return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[156px]' : '')}><span className={label}>{title}</span><input className={field + (type === 'date' ? ' pr-10' : '')} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
+}
+const TRANSFER_TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
+  const hour = Math.floor(index / 2)
+  const minute = index % 2 === 0 ? '00' : '30'
+  const displayHour = hour % 12 || 12
+  const period = hour < 12 ? 'AM' : 'PM'
+  return { value: `${String(hour).padStart(2, '0')}:${minute}`, label: `${displayHour}:${minute} ${period}` }
+})
+function TransferTimeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return <label data-search-field="Pick-up time" className={cell + ' relative sm:min-w-[125px]'}>
+    <span className={label}>Pick-up time</span>
+    <div className="relative min-w-0">
+      <select className={field + ' appearance-none pr-7'} value={value} onChange={event => onChange(event.target.value)}>
+        {TRANSFER_TIME_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+      <Icon name="chevronDown" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-300" />
+    </div>
+  </label>
 }
 
 type AirportCitySelection = { kind: 'Airport' | 'City'; code: string; city: string; country: string; countryCode: string; latitude: number | null; longitude: number | null }
@@ -396,7 +414,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
         <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
-        <TextField title="Pick-up time" value={pickupTime} onChange={setPickupTime} placeholder="Time" type="time" />
+        <TransferTimeField value={pickupTime} onChange={setPickupTime} />
         <SelectField title="Passengers" value={passengers} onChange={setPassengers} options={['1 passenger','2 passengers','3 passengers','4 passengers','5 passengers','6 passengers']} />
         <SelectField title="Luggage" value={luggage} onChange={setLuggage} options={['0 bags','1 bag','2 bags','3 bags','4 bags','5 bags','6 bags','7 bags','8 bags']} />
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>

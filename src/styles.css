@@ -2303,28 +2303,23 @@ html[data-theme="dark"] #main #search-widget form input[type="date"]::-webkit-ca
   opacity: 1 !important;
 }
 
-/* Airport Transfers: reserve space for native date/time picker indicators. */
 #search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up date"] {
   min-width: 156px !important;
 }
-#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] {
-  min-width: 136px !important;
-}
-#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up date"] input[type="date"],
-#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] input[type="time"] {
+#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up date"] input[type="date"] {
   padding-right: 40px !important;
 }
-#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] input[type="time"]::-webkit-calendar-picker-indicator {
-  display: block !important;
-  opacity: 1 !important;
-  cursor: pointer !important;
-  filter: brightness(0) saturate(100%) invert(18%) sepia(12%) saturate(1050%) hue-rotate(178deg) brightness(92%) contrast(90%);
+/* Airport Transfers: keep the custom time select wide enough for its label and chevron. */
+#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] {
+  min-width: 125px !important;
 }
-html[data-theme="dark"] #search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: brightness(0) invert(1) !important;
+#search-widget form .trexifly-transfer-fields > [data-search-field="Pick-up time"] select {
+  min-width: 0;
+  width: 100%;
+  padding-right: 1.75rem !important;
 }
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(156px, 1.05fr) minmax(136px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr) !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(156px, 1.05fr) minmax(125px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr) !important;
   }
 }
