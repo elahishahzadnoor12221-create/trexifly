@@ -46,7 +46,7 @@ function SelectField({ title, value, onChange, options, wide = false }: { title:
   return <label data-search-field={title} className={cell + (wide ? ' sm:min-w-[250px] sm:flex-[1.7]' : title === 'Trip type' ? ' sm:min-w-[174px] sm:flex-[0.9] lg:min-w-[174px] lg:flex-[0_0_174px]' : '')}><span className={label}>{title}</span><select className={field + (title === 'Trip type' ? ' min-w-[132px] max-w-[162px]' : '')} value={value} onChange={e => onChange(e.target.value)}>{options.map(option => <option key={option}>{option}</option>)}</select></label>
 }
 function TextField({ title, value, onChange, placeholder, type = 'text', min }: { title: string; value: string; onChange: (value: string) => void; placeholder: string; type?: string; min?: string }) {
-  return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[150px]' : '')}><span className={label}>{title}</span><input className={field} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
+  return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[156px]' : type === 'time' ? ' sm:min-w-[136px]' : '')}><span className={label}>{title}</span><input className={field + (type === 'date' || type === 'time' ? ' pr-10' : '')} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
 }
 
 type AirportCitySelection = { kind: 'Airport' | 'City'; code: string; city: string; country: string; countryCode: string; latitude: number | null; longitude: number | null }
