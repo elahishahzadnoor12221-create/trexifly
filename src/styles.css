@@ -1123,6 +1123,13 @@ html[data-theme="dark"] #search-widget form input::placeholder {
   padding-top: 4px;
   padding-bottom: 4px;
 }
+#search-widget form .trexifly-transfer-fields > [data-search-field="Luggage"] select {
+  height: auto;
+  min-height: 40px;
+  line-height: 1.5;
+  padding-block: 4px;
+  overflow: visible;
+}
 #search-widget form .trexifly-transfer-fields > [data-search-field] input[type="date"],
 #search-widget form .trexifly-transfer-fields > [data-search-field] input[type="time"] {
   padding-right: 2px;
@@ -1152,7 +1159,7 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
 }
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(124px, .9fr) minmax(140px, 1fr);
     gap: 12px !important;
   }
   #search-widget form .trexifly-transfer-fields > button { grid-column: auto; }
@@ -1210,7 +1217,7 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
   #search-widget form .trexifly-flights-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #search-widget form .trexifly-cars-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   #search-widget form .trexifly-tours-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #search-widget form .trexifly-transfer-fields { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr); }
+  #search-widget form .trexifly-transfer-fields { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(120px, 1fr) minmax(118px, .95fr) minmax(168px, 1.2fr) minmax(124px, .9fr) minmax(140px, 1fr); }
   #search-widget form .trexifly-search-row > button { grid-column: auto; }
 }
 @supports not selector(input::-webkit-calendar-picker-indicator) {
@@ -2320,6 +2327,6 @@ html[data-theme="dark"] #main #search-widget form input[type="date"]::-webkit-ca
 }
 @media (min-width: 1024px) {
   #search-widget form .trexifly-transfer-fields {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(156px, 1.05fr) minmax(125px, .95fr) minmax(168px, 1.2fr) minmax(112px, .8fr) minmax(140px, 1fr) !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(156px, 1.05fr) minmax(125px, .95fr) minmax(168px, 1.2fr) minmax(124px, .9fr) minmax(140px, 1fr) !important;
   }
 }
