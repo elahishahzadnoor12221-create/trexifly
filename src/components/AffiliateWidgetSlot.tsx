@@ -11,15 +11,8 @@ const HEIGHT: Record<Variant, string> = {
 }
 
 /**
- * Modular mount point for affiliate / white-label widgets.
- *
- * - `data-affiliate-slot` and `data-affiliate-variant` identify the frame, so a
- *   partner script can target it, e.g. `document.querySelector('[data-affiliate-slot="results-inline"]')`.
- * - Pass the widget as `children` to render it inside the reserved frame.
- * - The frame keeps its height whether or not a script has loaded, so the
- *   layout never jumps.
- *
- * Slots in use: `results-rail`, `results-inline`, `results-booking`, `home-partner-band`.
+ * Isolated affiliate mount point. External partner code may target either the
+ * element ID or data-affiliate-slot. Empty slots collapse completely.
  */
 export function AffiliateWidgetSlot({
   id,
@@ -36,26 +29,17 @@ export function AffiliateWidgetSlot({
 }) {
   return (
     <div
+      id={id}
       data-affiliate-slot={id}
       data-affiliate-variant={variant}
+      data-affiliate-label={label}
       className={cx(
-        'relative flex flex-col justify-center gap-2 overflow-hidden rounded-card border border-dashed border-white/15 bg-white/[0.015] p-4',
+        'relative flex flex-col justify-center gap-2 overflow-hidden rounded-card border border-dashed border-white/15 bg-white/[0.015] p-4 empty:hidden',
         HEIGHT[variant],
         className,
       )}
     >
-      <span className="absolute right-3 top-2.5 text-[9px] font-medium uppercase tracking-[0.2em] text-faint/80">
-        Sponsored
-      </span>
-      <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-faint">{label}</p>
-
-      {children ?? (
-        <>
-          <div className="h-2.5 w-2/3 animate-shimmer rounded-pill bg-white/10" />
-          <div className="h-2.5 w-1/2 animate-shimmer rounded-pill bg-white/[0.07] [animation-delay:300ms]" />
-          <p className="mt-0.5 text-[10px] text-faint/80">White-label widget mounts here.</p>
-        </>
-      )}
+      {children}
     </div>
   )
 }
