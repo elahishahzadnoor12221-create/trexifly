@@ -22,10 +22,10 @@ function PhotoGallery({ images, label }: { images: GalleryImage[]; label: string
   const [active, setActive] = useState<number | null>(null)
   return <>
     <div className="relative overflow-hidden rounded-2xl bg-slate-200">
-      <img src={images[0].src} alt={images[0].alt} onError={imgFallback} className="h-48 w-full object-cover transition duration-500 hover:scale-[1.03]" loading="lazy" />
+      <img src={images[0].src} alt={images[0].alt} onError={imgFallback} className="h-48 w-full object-cover transition duration-500 hover:scale-[1.03]" loading="lazy" decoding="async" />
       <button type="button" onClick={() => setActive(0)} className="absolute bottom-3 right-3 rounded-full border border-white/70 bg-[var(--primary-green)] px-4 py-2 text-xs font-bold text-white shadow-lg">View {images.length} photos</button>
     </div>
-    <div className="mt-2 grid grid-cols-3 gap-2">{images.slice(1).map((item, index) => <button type="button" key={item.src} onClick={() => setActive(index + 1)} className="overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--primary-green)]"><img src={item.src} alt={item.alt} onError={imgFallback} className="h-16 w-full object-cover sm:h-20" loading="lazy" /></button>)}</div>
+    <div className="mt-2 grid grid-cols-3 gap-2">{images.slice(1).map((item, index) => <button type="button" key={item.src} onClick={() => setActive(index + 1)} className="overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--primary-green)]"><img src={item.src} alt={item.alt} onError={imgFallback} className="h-16 w-full object-cover sm:h-20" loading="lazy" decoding="async" /></button>)}</div>
     {active !== null && <div role="dialog" aria-modal="true" aria-label={`${label} photo gallery`} className="fixed inset-0 z-[250] flex items-center justify-center bg-black/90 p-4" onClick={() => setActive(null)}>
       <button type="button" aria-label="Close gallery" onClick={() => setActive(null)} className="absolute right-5 top-5 rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-900">Close ✕</button>
       <button type="button" aria-label="Previous photo" onClick={event => { event.stopPropagation(); setActive((active + images.length - 1) % images.length) }} className="absolute left-3 rounded-full bg-white/90 px-4 py-3 font-black text-slate-900 sm:left-8">‹</button>

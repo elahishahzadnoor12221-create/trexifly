@@ -13,7 +13,7 @@ function KlookProductCard({ product }: { product: KlookProduct }) {
   return (
     <article className="overflow-hidden rounded-xl border border-[var(--border-light)] bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary-green)] hover:shadow-md dark:border-[#355747] dark:bg-[#14251F]">
       <div className="relative aspect-[16/10] overflow-hidden bg-[var(--bg-mint)] dark:bg-[#1B3028]">
-        <img src={product.image} alt={product.title} loading="lazy" className="h-full w-full object-cover" />
+        <img src={product.image} alt={product.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         <span className="absolute left-2 top-2 rounded-full bg-[#14251F]/90 px-2.5 py-1 text-[10px] font-bold text-white">{product.country} · {product.city}</span>
         {promoActive && product.promo && <span className="absolute right-2 top-2 rounded-full bg-[#D4AF37] px-2.5 py-1 text-[10px] font-extrabold text-[#14251F]">{product.promo.discount}</span>}
       </div>
