@@ -253,7 +253,7 @@ function SampleCard({item,query}:{item:SampleListing;query:SearchQuery}){
  </article>
 }
 
-const BACKEND_REDIRECT_PARTNERS = new Set(['autoeurope', 'qeeq', 'tiqets', 'gettransfer', 'kiwitaxi', 'intui'])
+const BACKEND_REDIRECT_PARTNERS = new Set(['autoeurope', 'qeeq', 'tiqets', 'gettransfer', 'kiwitaxi'])
 
 function buildPartnerRedirectUrl(partner: ReturnType<typeof getAffiliatePartners>[number], query: SearchQuery): string {
   if (!BACKEND_REDIRECT_PARTNERS.has(partner.id)) return partner.url
