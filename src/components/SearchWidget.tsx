@@ -55,9 +55,9 @@ const TRANSFER_TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
   const period = hour < 12 ? 'AM' : 'PM'
   return { value: `${String(hour).padStart(2, '0')}:${minute}`, label: `${displayHour}:${minute} ${period}` }
 })
-function TransferTimeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return <label data-search-field="Pick-up time" className={cell + ' relative sm:min-w-[125px]'}>
-    <span className={label}>Pick-up time</span>
+function TransferTimeField({ value, onChange, title = 'Pick-up time' }: { value: string; onChange: (value: string) => void; title?: string }) {
+  return <label data-search-field={title} className={cell + ' relative sm:min-w-[125px]'}>
+    <span className={label}>{title}</span>
     <div className="relative min-w-0">
       <select className={field + ' appearance-none pr-7'} value={value} onChange={event => onChange(event.target.value)}>
         {TRANSFER_TIME_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -348,7 +348,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       } else if (tab === 'tours') {
         query.set('to', destination); query.set('out', activityDate || depart); query.set('back', activityDate || back); query.set('duration', '5-7 days'); query.set('pkg', 'Private')
       } else {
-        query.set('from', pickup); query.set('to', dropoff); query.set('out', depart); query.set('back', transferType === 'Return' ? back : depart); query.set('pax', passengers); query.set('passengers', passengers.replace(/\D/g, '') || '2'); query.set('luggage', luggage.replace(/\D/g, '') || '2'); query.set('service', 'airport-transfer'); query.set('pickupTime', pickupTime); query.set('dropTime', dropTime)
+        query.set('from', pickup); query.set('to', dropoff); query.set('out', depart); query.set('back', transferType === 'Return' ? (back || (() => { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); return next.toISOString().slice(0, 10) })()) : depart); query.set('pax', passengers); query.set('passengers', passengers.replace(/\D/g, '') || '2'); query.set('luggage', luggage.replace(/\D/g, '') || '2'); query.set('service', 'airport-transfer'); query.set('pickupTime', pickupTime); query.set('dropTime', dropTime)
       }
 
       if (tab === 'flights') {
@@ -410,11 +410,12 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <TextField title="Dates" value={activityDate} onChange={setActivityDate} placeholder="Select dates" type="date" />
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
       </div>}
-      {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[var(--primary-green)]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => setTransferType('Return')} className="accent-[var(--primary-green)]" />Return</label></div><div className="trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
+      {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[var(--primary-green)]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => { setTransferType('Return'); if (!back) { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); setBack(next.toISOString().slice(0, 10)) } }} className="accent-[var(--primary-green)]" />Return</label></div><div className={'trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch ' + (transferType === 'Return' ? 'lg:flex-wrap lg:items-end' : 'lg:flex-nowrap lg:items-center')}>
         <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
         <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
         <TransferTimeField value={pickupTime} onChange={setPickupTime} />
+        {transferType === 'Return' && <><TextField title="Drop-off date" value={back || (() => { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); return next.toISOString().slice(0, 10) })()} onChange={setBack} placeholder="Date" type="date" min={depart || undefined} /><TransferTimeField title="Drop-off time" value={dropTime} onChange={setDropTime} /></>}
         <SelectField title="Passengers" value={passengers} onChange={setPassengers} options={['1 passenger','2 passengers','3 passengers','4 passengers','5 passengers','6 passengers']} />
         <SelectField title="Luggage" value={luggage} onChange={setLuggage} options={['0 bags','1 bag','2 bags','3 bags','4 bags','5 bags','6 bags','7 bags','8 bags']} />
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>

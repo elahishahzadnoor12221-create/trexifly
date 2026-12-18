@@ -27,6 +27,7 @@ const PARTNERS = {
   intui: { category: 'transfers', hosts: ['intui.travel', 'www.intui.travel'], shortName: 'intui', clickDestination: 'https://www.intui.travel/', fallback: 'https://intui.tpx.lv/6QOOPhJd' },
   kiwitaxi: { category: 'transfers', hosts: ['kiwitaxi.com', 'www.kiwitaxi.com'], shortName: 'kiwitaxi', clickDestination: 'https://kiwitaxi.com/', fallback: 'https://kiwitaxi.tpx.lv/wN8KUFkg' },
   klook: { category: 'hotels', hosts: ['klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://www.klook.com/hotels/?aid=148954&_currency=USD&aff_label1=trexifly_stays', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2F&aff_label1=trexifly' },
+  klook_transfers: { category: 'transfers', hosts: ['affiliate.klook.com', 'klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers' },
   kkday: { category: 'hotels', hosts: ['kkday.com', 'www.kkday.com'], shortName: 'kkday', clickDestination: 'https://www.kkday.com/en', fallback: 'https://kkday.tpx.lv/x5gqHfDJ' }
 } as const
 
@@ -221,6 +222,7 @@ function safeText(value: string, max = 120): string {
 }
 
 export function buildSearchDestination(id: PartnerId, query: Record<string, string | string[] | undefined>): SafeLink | null {
+  if (id === 'klook_transfers') return normalizeAffiliateLinks([{ id, url: PARTNERS.klook_transfers.clickDestination }])[0] ?? null
   if (id === 'trip' || id === 'klook') return buildHotelSearch(id, query)
   const from = safeText(queryValue(query.from))
   const to = safeText(queryValue(query.to))
@@ -304,7 +306,7 @@ export default async function handler(req: Request, res: Response) {
       }
       const safe = buildSearchDestination(id as PartnerId, resolvedQuery)
       if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
-      const generated = id === 'trip' ? null : await createPartnerLink(safe)
+      const generated = id === 'trip' || id === 'klook_transfers' ? null : await createPartnerLink(safe)
       // Keep the selected property and stay dates; never downgrade a hotel-specific URL to a generic homepage.
       res.setHeader('Cache-Control', 'no-store')
       res.setHeader('Location', generated ?? safe.url)
