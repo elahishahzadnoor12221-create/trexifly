@@ -321,7 +321,7 @@ export default async function handler(req: Request, res: Response) {
       }
       const safe = buildSearchDestination(id as PartnerId, resolvedQuery)
       if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
-      const generated = id === 'trip' || id === 'klook_transfers' || id === 'trip_transfers' ? null : await createPartnerLink(safe)
+      const generated = id === 'trip' || id === 'klook' || id === 'klook_transfers' || id === 'trip_transfers' ? null : await createPartnerLink(safe)
       // Keep the selected property and stay dates; never downgrade a hotel-specific URL to a generic homepage.
       res.setHeader('Cache-Control', 'no-store')
       res.setHeader('Location', generated ?? safe.url)
@@ -333,7 +333,7 @@ export default async function handler(req: Request, res: Response) {
     if (!('clickDestination' in partner) || !('fallback' in partner)) return res.status(400).json({ error: 'No customer redirect is configured for this provider.' })
     const safe = normalizeAffiliateLinks([{ id, url: partner.clickDestination }])
     if (!safe.length || (id !== 'trip_transfers' && !isTravelpayoutsShortLink(partner.fallback, id as PartnerId))) return res.status(500).json({ error: 'Provider redirect configuration failed validation.' })
-    const generated = id === 'trip_transfers' || id === 'klook_transfers' ? null : await createPartnerLink(safe[0])
+    const generated = id === 'trip_transfers' || id === 'klook' || id === 'klook_transfers' ? null : await createPartnerLink(safe[0])
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400')
     res.setHeader('Location', generated ?? partner.fallback)
     res.status(302)
