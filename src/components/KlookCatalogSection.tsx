@@ -41,9 +41,9 @@ export function KlookCatalogSection({ category }: { category: KlookCategory }) {
   const products = klookCatalog[category]
   const copy = sectionCopy[category]
   return (
-    <section data-klook-catalog-ready aria-label={copy.title} className="mt-7 rounded-2xl border border-[var(--border-light)] bg-white/80 p-4 shadow-sm dark:border-[#355747] dark:bg-[#14251F] sm:p-5">
+    <section data-klook-catalog-ready aria-label={copy.title} className="mt-7 rounded-2xl border border-[var(--border-light)] bg-white/80 p-4 text-slate-900 shadow-sm dark:border-[#355747] dark:bg-[#111e19] dark:text-white sm:p-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary-green)] dark:text-[#D4AF37]">{copy.eyebrow}</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">{copy.title}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{copy.intro}</p></div>
+        <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary-green)] dark:text-[#F0D77A]">{copy.eyebrow}</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">{copy.title}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-200">{copy.intro}</p></div>
         <span className="rounded-full bg-[var(--bg-mint)] px-3 py-1.5 text-[10px] font-bold text-[var(--primary-green)] dark:bg-[#1B3028] dark:text-[#D4AF37]">{products.length} selected products</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{products.map(product => <KlookProductCard key={product.id} product={product}/>)}</div>
