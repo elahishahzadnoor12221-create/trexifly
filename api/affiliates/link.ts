@@ -20,6 +20,7 @@ const PARTNERS = {
   booking: { category: 'hotels', hosts: ['booking.com', 'www.booking.com'], shortName: 'booking' },
   expedia: { category: 'hotels', hosts: ['expedia.com', 'www.expedia.com', 'hotels.com', 'www.hotels.com'], shortName: 'expedia' },
   trip: { category: 'hotels', hosts: ['trip.com', 'www.trip.com'], shortName: 'trip', fallback: 'https://www.trip.com/t/SsY6ZaegIX2' },
+  trip_transfers: { category: 'transfers', hosts: ['trip.com', 'www.trip.com'], shortName: 'trip', clickDestination: 'https://www.trip.com/airport-transfers/?Allianceid=11493329&SID=336979756', fallback: 'https://www.trip.com/airport-transfers/?Allianceid=11493329&SID=336979756' },
   qeeq: { category: 'cars', hosts: ['qeeq.com', 'www.qeeq.com'], shortName: 'qeeq', clickDestination: 'https://www.qeeq.com/', fallback: 'https://qeeq.tpx.lv/n9oGqafJ' },
   autoeurope: { category: 'cars', hosts: ['autoeurope.com', 'www.autoeurope.com'], shortName: 'autoeurope', clickDestination: 'https://www.autoeurope.com/', fallback: 'https://autoeurope.tpx.lv/1NuZscel' },
   tiqets: { category: 'tours', hosts: ['tiqets.com', 'www.tiqets.com'], shortName: 'tiqets', clickDestination: 'https://www.tiqets.com/en/', fallback: 'https://tiqets.tpx.lv/sSYehXWU' },
@@ -63,9 +64,9 @@ export function isTravelpayoutsShortLink(value: unknown, id: PartnerId): value i
     const url = new URL(value)
     const shortName = PARTNERS[id].shortName
     const isTravelpayoutsHost = url.hostname === `${shortName}.tp.st` || url.hostname === `${shortName}.tpx.lv`
-    const isKlookAffiliateRedirect = id === 'klook' && url.hostname === 'affiliate.klook.com' &&
-      url.searchParams.get('aid') === '148954' && url.searchParams.get('aff_label1') === 'trexifly' &&
-      url.searchParams.get('_currency') === 'USD' && url.searchParams.get('k_site') === 'https://www.klook.com/en-US/'
+    const isKlookAffiliateRedirect = (id === 'klook' || id === 'klook_transfers') && url.hostname === 'affiliate.klook.com' &&
+      url.searchParams.get('aid') === '148954' && url.searchParams.get('aff_label1') === (id === 'klook_transfers' ? 'trexifly_transfers' : 'trexifly') &&
+      url.searchParams.get('_currency') === 'USD' && url.searchParams.get('k_site') === (id === 'klook_transfers' ? 'https://www.klook.com/en-US/airport-transfers/' : 'https://www.klook.com/en-US/')
     return url.protocol === 'https:' && !url.username && !url.password && !url.port && (isTravelpayoutsHost || isKlookAffiliateRedirect)
   } catch { return false }
 }
@@ -223,6 +224,7 @@ function safeText(value: string, max = 120): string {
 
 export function buildSearchDestination(id: PartnerId, query: Record<string, string | string[] | undefined>): SafeLink | null {
   if (id === 'klook_transfers') return normalizeAffiliateLinks([{ id, url: PARTNERS.klook_transfers.clickDestination }])[0] ?? null
+  if (id === 'trip_transfers') return normalizeAffiliateLinks([{ id, url: PARTNERS.trip_transfers.clickDestination }])[0] ?? null
   if (id === 'trip' || id === 'klook') return buildHotelSearch(id, query)
   const from = safeText(queryValue(query.from))
   const to = safeText(queryValue(query.to))
@@ -306,7 +308,7 @@ export default async function handler(req: Request, res: Response) {
       }
       const safe = buildSearchDestination(id as PartnerId, resolvedQuery)
       if (!safe) return res.status(400).json({ error: 'Invalid or incomplete partner search details.' })
-      const generated = id === 'trip' || id === 'klook_transfers' ? null : await createPartnerLink(safe)
+      const generated = id === 'trip' || id === 'klook_transfers' || id === 'trip_transfers' ? null : await createPartnerLink(safe)
       // Keep the selected property and stay dates; never downgrade a hotel-specific URL to a generic homepage.
       res.setHeader('Cache-Control', 'no-store')
       res.setHeader('Location', generated ?? safe.url)
@@ -317,8 +319,8 @@ export default async function handler(req: Request, res: Response) {
     if (Object.keys(query).length !== 1) return res.status(400).json({ error: 'Provide only a supported provider ID.' })
     if (!('clickDestination' in partner) || !('fallback' in partner)) return res.status(400).json({ error: 'No customer redirect is configured for this provider.' })
     const safe = normalizeAffiliateLinks([{ id, url: partner.clickDestination }])
-    if (!safe.length || !isTravelpayoutsShortLink(partner.fallback, id as PartnerId)) return res.status(500).json({ error: 'Provider redirect configuration failed validation.' })
-    const generated = await createPartnerLink(safe[0])
+    if (!safe.length || (id !== 'trip_transfers' && !isTravelpayoutsShortLink(partner.fallback, id as PartnerId))) return res.status(500).json({ error: 'Provider redirect configuration failed validation.' })
+    const generated = id === 'trip_transfers' || id === 'klook_transfers' ? null : await createPartnerLink(safe[0])
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400')
     res.setHeader('Location', generated ?? partner.fallback)
     res.status(302)

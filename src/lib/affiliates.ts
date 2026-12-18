@@ -16,8 +16,8 @@ export const KLOOK_HOTELS_AFFILIATE_URL = 'https://affiliate.klook.com/redirect?
 /** Trip.com direct affiliate short link supplied by the account owner (Alliance ID 11493329). */
 export const TRIP_HOTELS_AFFILIATE_URL = 'https://www.trip.com/t/SsY6ZaegIX2'
 
-/** Existing configured Trip.com tracked link; transfer-specific prefill and tracking verification are not confirmed. */
-export const TRIP_TRANSFERS_AFFILIATE_URL = TRIP_HOTELS_AFFILIATE_URL
+/** Trip.com airport-transfer landing page tracked with the existing Alliance ID and site ID. */
+export const TRIP_TRANSFERS_AFFILIATE_URL = 'https://www.trip.com/airport-transfers/?Allianceid=11493329&SID=336979756'
 
 /** Klook airport-transfer redirect configured with the supplied AID; not independently click-verified. */
 export const KLOOK_TRANSFERS_PARTNER: AffiliatePartner = { id: 'klook_transfers', name: 'Klook', category: 'transfers', url: '/api/affiliates/link?id=klook_transfers', status: 'unverified' }
