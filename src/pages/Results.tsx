@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 import { SearchWidget } from '../components/SearchWidget'
@@ -9,6 +9,7 @@ import { buildHotelProviderLinks } from '../lib/hotelLinks'
 import { buildWhiteLabelSearchCode, parseWhiteLabelSearchCode } from '../lib/whiteLabel'
 import { TravelpayoutsFlightsWidget } from '../components/TravelpayoutsFlightsWidget'
 import { TrexiflySearchLoader } from '../components/TrexiflySearchLoader'
+import { useUnifiedSearchLoader } from '../lib/useUnifiedSearchLoader'
 import { recordPartnerCheckout, saveTrip, type TripCategory } from '../lib/trips'
 import { usePrefs } from '../lib/prefs'
 import { imgFallback } from '../lib/imageFallback'
@@ -144,51 +145,29 @@ function flightAirportCode(value: string): string { return resolveFlightLocation
 
 function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady, flightApiProbeUrl }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean; flightApiProbeUrl: string }) {
   const [savedNotice, setSavedNotice] = useState('')
-  const [showSearchLoader, setShowSearchLoader] = useState(true)
   const [disclaimerReadyForCode, setDisclaimerReadyForCode] = useState('')
-  const loaderStartedAtRef = useRef(Date.now())
+  const [widgetReadyCode, setWidgetReadyCode] = useState('')
   const multiCity = params.get('tripType') === 'multi-city'
+  const handleWidgetReady = useCallback(() => setWidgetReadyCode(flightSearchCode), [flightSearchCode])
+  useEffect(() => { setWidgetReadyCode('') }, [flightSearchCode])
+  const flightLoaderKey = multiCity ? 'multi-city:' + (params.get('flightSegments') ?? '') : flightSearchCode
+  const showSearchLoader = useUnifiedSearchLoader(flightLoaderKey, multiCity || widgetReadyCode === flightSearchCode, Boolean(flightSearchCode) || multiCity)
   useEffect(() => {
-    setShowSearchLoader(true)
     setDisclaimerReadyForCode('')
-    loaderStartedAtRef.current = Date.now()
-    const minimumLoadingMs = multiCity ? 900 : 2500
-    const finish = () => {
-      if (!multiCity && Date.now() - loaderStartedAtRef.current < minimumLoadingMs) return
-      setShowSearchLoader(false)
-    }
-    if (multiCity) {
-      const multiCityWait = window.setTimeout(finish, minimumLoadingMs)
-      return () => window.clearTimeout(multiCityWait)
-    }
+    if (multiCity) { setDisclaimerReadyForCode(flightSearchCode); return }
     const resultsRoot = document.querySelector('.results-page')
     const hasTicketCards = () => {
       const tickets = document.getElementById('tpwl-tickets')
       if (!tickets) return false
       const text = tickets.textContent?.trim() ?? ''
       const card = tickets.querySelector('[class*="ticket-card"], [class*="flight-card"], [data-testid*="ticket"], article')
-      return Boolean(card || (tickets.children.length > 0 && text.length > 50 && /[0-9]{2,}|[$Ã¢â€šÂ¬Ã‚Â£]|select ticket|book/i.test(text)))
+      return Boolean(card || (tickets.children.length > 0 && text.length > 50 && /[0-9]{2,}|[$€£]|select ticket|book/i.test(text)))
     }
-    const maxWait = window.setTimeout(() => {
-      finish()
-      if (hasTicketCards()) setDisclaimerReadyForCode(flightSearchCode)
-    }, minimumLoadingMs)
-    if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) {
-      window.clearTimeout(maxWait)
-      finish()
-      setDisclaimerReadyForCode(flightSearchCode)
-      return
-    }
-    const observer = new MutationObserver(() => {
-      if (hasTicketCards() && Date.now() - loaderStartedAtRef.current >= minimumLoadingMs) {
-        observer.disconnect()
-        window.clearTimeout(maxWait)
-        finish()
-        setDisclaimerReadyForCode(flightSearchCode)
-      }
-    })
+    const updateDisclosure = () => { if (hasTicketCards()) setDisclaimerReadyForCode(flightSearchCode) }
+    updateDisclosure()
+    const observer = new MutationObserver(updateDisclosure)
     if (resultsRoot) observer.observe(resultsRoot, { childList: true, subtree: true, characterData: true })
-    return () => { observer.disconnect(); window.clearTimeout(maxWait) }
+    return () => observer.disconnect()
   }, [flightSearchCode, multiCity])
   let multiSegments: Array<{origin:string;destination:string;date:string}> = []
   if (multiCity) { try { multiSegments = JSON.parse(params.get('flightSegments') ?? '[]') as Array<{origin:string;destination:string;date:string}> } catch { multiSegments = [] } }
@@ -215,7 +194,7 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
       </div>
       {savedNotice && <p role="status" className="mb-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}
       {multiCity && <section className="mb-3 rounded-xl border border-[var(--border-light)] !bg-[var(--bg-white)] p-3 !text-slate-700"><p className="text-sm font-bold !text-[var(--text-dark)]">Your multi-city itinerary</p><ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700"><span>Leg {index+1}: <strong>{leg.origin} Ã¢â€ â€™ {leg.destination}</strong> · {leg.date}</span>{multiLegSearches[index] ? <a href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[var(--primary-green)] px-3 py-2 font-bold text-white hover:bg-[var(--primary-green-dark)]">Search this leg Ã¢â€ â€”</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}</li>)}</ol><p className="mt-2 text-xs leading-5 !text-slate-600">Each button opens a prefilled live search for that leg, including its date and passenger count. Travelpayouts does not document multi-city prefill in the White Label link format, so these are separate searchesÃ¢â‚¬â€not one combined fare, ticket, or protected connection. A combined multi-city result requires Travelpayouts Search API access.</p></section>}
-      {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode} apiProbeUrl={flightApiProbeUrl}/>)}
+      {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode} apiProbeUrl={flightApiProbeUrl} onReady={handleWidgetReady}/>)}
       {!multiCity && (() => {
         const disclosureReady = Boolean(flightSearchCode && flightSearchReady && !showSearchLoader && disclaimerReadyForCode === flightSearchCode)
         return <aside
@@ -239,7 +218,7 @@ type SamplePartnerLink = { id: string; name: string; url: string }
 type SampleListing = {id:string;kind:SampleKind;title:string;category:string;subtitle:string;price:number;displayPrice?:string;score:number;duration:string;perks:string[];affiliateUrl:string;affiliateLinks:SamplePartnerLink[];transmission?:string;fuel?:string;capacity?:string;provider:string;imageUrl:string;seats?:string;bags?:string;actionLabel?:string}
 function SampleCard({item,query}:{item:SampleListing;query:SearchQuery}){
  const {money}=usePrefs()
- return <article className={'overflow-hidden rounded-xl border shadow-sm transition hover:border-[var(--primary-green)] hover:shadow-md ' + (item.kind === 'transfers' ? 'airport-transfer-vehicle-card border-slate-200 bg-white dark:border-[#355747] dark:bg-[#14251F]' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900')}>
+ return <article data-search-inventory-card className={'overflow-hidden rounded-xl border shadow-sm transition hover:border-[var(--primary-green)] hover:shadow-md ' + (item.kind === 'transfers' ? 'airport-transfer-vehicle-card border-slate-200 bg-white dark:border-[#355747] dark:bg-[#14251F]' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900')}>
    <div className="grid sm:grid-cols-[220px_minmax(0,1fr)]">
      <div className={'relative flex h-44 items-center justify-center p-3 sm:h-full sm:min-h-[190px] ' + (item.kind === 'transfers' ? 'bg-gradient-to-br from-white to-slate-100 dark:bg-[#1B3028] dark:bg-none' : 'bg-gradient-to-br from-white to-slate-100')}><img src={item.imageUrl} alt={item.title} loading="lazy" onError={imgFallback} className={'h-full w-full ' + (item.kind === 'tours' || item.kind === 'transfers' ? 'object-cover' : 'object-contain')}/><span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold text-[var(--text-dark)] shadow">{item.provider}</span></div>
      <div className="flex min-w-0 flex-col justify-between gap-3 p-4 sm:p-5">
@@ -275,15 +254,13 @@ export function Results() {
     return () => { active = false }
   }, [])
   const baseQuery = readQuery(params)
-  const isStayOrTransferSearch = baseQuery.type === 'hotels' || params.get('type') === 'transfers' || params.get('service') === 'airport-transfer'
-  const [showCategoryLoader, setShowCategoryLoader] = useState(false)
-  const categoryLoaderKey = [params.get('type'), params.get('service'), params.get('from'), params.get('to'), params.get('out'), params.get('back')].join('|')
-  useEffect(() => {
-    if (!isStayOrTransferSearch) { setShowCategoryLoader(false); return }
-    setShowCategoryLoader(true)
-    const timer = window.setTimeout(() => setShowCategoryLoader(false), 900)
-    return () => window.clearTimeout(timer)
-  }, [isStayOrTransferSearch, categoryLoaderKey])
+  const isStayOrTransferSearch = baseQuery.type === 'hotels' || baseQuery.type === 'tours' || params.get('type') === 'transfers' || params.get('service') === 'airport-transfer'
+  const categoryLoaderKey = params.toString()
+  const [categoryReadyKey, setCategoryReadyKey] = useState('')
+  const categoryInventoryRef = useRef<HTMLElement | null>(null)
+  const handleCategoryReady = useCallback(() => setCategoryReadyKey(categoryLoaderKey), [categoryLoaderKey])
+  useEffect(() => { setCategoryReadyKey('') }, [categoryLoaderKey])
+  const showCategoryLoader = useUnifiedSearchLoader(categoryLoaderKey, categoryReadyKey === categoryLoaderKey, isStayOrTransferSearch)
   const parsedFlightSearch = useMemo(() => params.get('flightSearch') ? parseWhiteLabelSearchCode(params.get('flightSearch')!) : null, [params])
   const flightQuerySnapshot = useRef<SearchQuery | null>(null)
   if (baseQuery.type === 'flights' && params.has('from') && params.has('to')) flightQuerySnapshot.current = baseQuery
@@ -391,6 +368,18 @@ export function Results() {
     { id:'activity-landmark', kind:'tours', title:'Top Landmark & Observation Deck', category:'Landmarks', subtitle:'Discover signature views and attractions in ' + query.to, price:0, displayPrice:'Live ticket prices on Tiqets', score:0, duration:'Date: ' + query.out, perks:['Timed-entry options may apply','Check age and access rules'], provider:'Tiqets', imageUrl:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000&q=85', actionLabel:'Check Availability', affiliateUrl:'', affiliateLinks:partnerLinksFor(['tiqets']) },
     { id:'activity-culture', kind:'tours', title:'Guided Cultural / Day Tour', category:'Guided tours', subtitle:'Explore local culture and highlights around ' + query.to, price:0, displayPrice:'Live tour prices on Tiqets', score:0, duration:'Date: ' + query.out, perks:['Guided experience','Duration and language vary by tour'], provider:'Tiqets', imageUrl:'https://images.unsplash.com/photo-1512632578888-169bbbc64f33?w=1000&q=85', actionLabel:'Check Availability', affiliateUrl:'', affiliateLinks:partnerLinksFor(['tiqets']) },
   ] : []
+  useEffect(() => {
+    if (query.type !== 'tours' && !transfer) return
+    const root = categoryInventoryRef.current
+    if (!root) return
+    const checkReady = () => {
+      if (root.querySelector('[data-search-inventory-grid]') && root.querySelector('[data-klook-catalog-ready]')) setCategoryReadyKey(categoryLoaderKey)
+    }
+    checkReady()
+    const observer = new MutationObserver(checkReady)
+    observer.observe(root, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [categoryLoaderKey, query.type, transfer, sampleRows.length])
   const max = deals.length ? Math.max(...deals.map(d=>d.price)) : 0
   const [cap,setCap] = useState(max)
   const [stops,setStops] = useState<string[]>([])
@@ -544,9 +533,9 @@ export function Results() {
             <p className="mt-2 text-[11px] leading-5 text-slate-500">Filters apply to the indicative comparison examples shown here.</p>
           </>}
         </aside>}
-        <section className="min-w-0">
+        <section ref={categoryInventoryRef} className="min-w-0">
           {(sampleKind === 'transfers' || sampleKind === 'tours') && <Suspense fallback={<div className="min-h-24" aria-busy="true" />}><KlookCatalogSection category={sampleKind}/></Suspense>}
-          {query.type === 'hotels' ? <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}><LiveStayOptions query={query} destination={{ type: params.get('destinationType') ?? '', code: params.get('destinationCode') ?? '', city: params.get('destinationCity') ?? '', country: params.get('destinationCountry') ?? '', countryCode: params.get('destinationCountryCode') ?? '', lat: params.get('destinationLat') ?? '', lon: params.get('destinationLon') ?? '' }}/></Suspense> : sampleKind ? <div><div className="mb-4"><h2 className="font-extrabold text-slate-900 dark:text-white">{sampleKind==='cars'?'Vehicle categories':sampleKind==='transfers'?'Transfer vehicle options':'Experiences in '+query.to}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{sampleKind==='cars'?'Indicative planning ranges only · final live prices confirmed by QEEQ or AutoEurope':sampleKind==='transfers'?routeLabel+' · '+passengerCountForTransfer+' passenger(s)':'Activity date: '+query.out+' · live availability and ticket prices confirmed by Tiqets'}</p></div><div className="grid gap-4">{filteredSamples.length ? filteredSamples.map(item=><SampleCard key={item.id} item={item} query={query}/>) : sampleKind==='transfers' ? <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No vehicle fits this group size. Please contact WhatsApp support.</div> : null}</div><p className="mt-4 rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-xs leading-5 text-slate-700">{sampleKind==='cars'?'Daily ranges are planning estimates, not cached partner quotes. Current QEEQ and AutoEurope tracked links do not carry pickup/drop-off dates, so re-enter those details on partner checkout. Confirm vehicle class, taxes, insurance and deposit there.':sampleKind==='transfers'?'Vehicle capacities vary by supplier. The current tracked GetTransfer link does not prefill route/date; the Kiwitaxi redirect can build a route URL when dynamic tracking succeeds, but production currently falls back to its static link. Confirm route, date, passengers, luggage and fare on partner checkout.':'These are experience categories, not confirmed ticket inventory. The current Tiqets tracked link does not prefill city/date, so reselect them on Tiqets. Confirm available products, date slots and final ticket prices there.'}</p></div> : <>
+          {query.type === 'hotels' ? <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}><LiveStayOptions query={query} destination={{ type: params.get('destinationType') ?? '', code: params.get('destinationCode') ?? '', city: params.get('destinationCity') ?? '', country: params.get('destinationCountry') ?? '', countryCode: params.get('destinationCountryCode') ?? '', lat: params.get('destinationLat') ?? '', lon: params.get('destinationLon') ?? ''}} onDataReady={handleCategoryReady}/></Suspense> : sampleKind ? <div><div className="mb-4"><h2 className="font-extrabold text-slate-900 dark:text-white">{sampleKind==='cars'?'Vehicle categories':sampleKind==='transfers'?'Transfer vehicle options':'Experiences in '+query.to}</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{sampleKind==='cars'?'Indicative planning ranges only · final live prices confirmed by QEEQ or AutoEurope':sampleKind==='transfers'?routeLabel+' · '+passengerCountForTransfer+' passenger(s)':'Activity date: '+query.out+' · live availability and ticket prices confirmed by Tiqets'}</p></div><div data-search-inventory-grid className="grid gap-4">{filteredSamples.length ? filteredSamples.map(item=><SampleCard key={item.id} item={item} query={query}/>) : sampleKind==='transfers' ? <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No vehicle fits this group size. Please contact WhatsApp support.</div> : null}</div><p className="mt-4 rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-xs leading-5 text-slate-700">{sampleKind==='cars'?'Daily ranges are planning estimates, not cached partner quotes. Current QEEQ and AutoEurope tracked links do not carry pickup/drop-off dates, so re-enter those details on partner checkout. Confirm vehicle class, taxes, insurance and deposit there.':sampleKind==='transfers'?'Vehicle capacities vary by supplier. The current tracked GetTransfer link does not prefill route/date; the Kiwitaxi redirect can build a route URL when dynamic tracking succeeds, but production currently falls back to its static link. Confirm route, date, passengers, luggage and fare on partner checkout.':'These are experience categories, not confirmed ticket inventory. The current Tiqets tracked link does not prefill city/date, so reselect them on Tiqets. Confirm available products, date slots and final ticket prices there.'}</p></div> : <>
             <div className="mb-4"><h2 className="font-bold text-slate-900 dark:text-white">{sampleKind ? filteredSamples.length : String(query.type)==='hotels'?filteredHotels.length:filtered.length} options to compare</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Select a provider to continue</p></div>
             {sampleKind ? <div className="mb-4 flex flex-wrap items-center gap-2">{(['Price','Rating'] as const).map(mode=><button key={mode} type="button" onClick={()=>setSampleSort(mode)} aria-pressed={sampleSort===mode} className={'rounded-lg px-3 py-2 text-xs font-bold '+(sampleSort===mode?'bg-[var(--primary-green)] text-white':'bg-white text-slate-600')}>{mode==='Price'?'Lowest Price':'Top Rated'}</button>)}</div> : String(query.type)==='hotels' ? <div className="mb-4 flex flex-wrap items-center gap-2">{(['Lowest Price','Highest Price','Top Rated','Star Rating'] as const).map(mode=><button key={mode} type="button" onClick={()=>setHotelSort(mode)} aria-pressed={hotelSort===mode} className={'rounded-lg px-3 py-2 text-xs font-bold '+(hotelSort===mode?'bg-[var(--primary-green)] text-white':'bg-white text-slate-600 hover:bg-[var(--bg-mint)] dark:bg-slate-800 dark:text-slate-200')}>{mode}</button>)}</div> : <div className="mb-4 flex gap-2">{(['Best','Cheapest','Fastest'] as SortMode[]).map(v=><button key={v} onClick={()=>setSort(v)} className={'rounded-lg px-3 py-2 text-xs font-bold '+(sort===v?'bg-[var(--primary-green)] text-white':'bg-white text-slate-600 hover:bg-[var(--bg-mint)]')}>{v}</button>)}</div>}
             <div className="space-y-3">{sampleKind ? (filteredSamples.length ? filteredSamples.map(item=><SampleCard key={item.id} item={item} query={query}/>) : <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No listings match these filters. Reset filters to see all examples.</div>) : String(query.type)==='hotels' ? (filteredHotels.length ? filteredHotels.map(hotel=><HotelCard key={hotel.id} hotel={hotel} query={query}/>) : <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No hotels match this star filter. Choose All Stars to see every sample.</div>) : (filtered.length?filtered.map(deal=><OfferCard key={deal.id} deal={deal}/>):<div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No offers match these filters. Reset your filters to see all options.</div>)}</div>
@@ -556,6 +545,6 @@ export function Results() {
         </section>
       </div>}
     </div>
-    {isStayOrTransferSearch && <TrexiflySearchLoader active={showCategoryLoader} resultsBrandAssets label={baseQuery.type === 'hotels' ? 'Finding your stay options' : 'Finding airport transfer options'} />}
+    {isStayOrTransferSearch && <TrexiflySearchLoader active={showCategoryLoader} resultsBrandAssets label={baseQuery.type === 'hotels' ? 'Finding your stay options' : baseQuery.type === 'tours' ? 'Finding your experiences' : 'Finding airport transfer options'} />}
   </div>
 }

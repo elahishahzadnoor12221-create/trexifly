@@ -21,7 +21,7 @@ type HotelResponse = {
   candidateHotelCount?: number; rateCount?: number; searchArea?: 'city' | 'radius'
 }
 type StructuredDestination = { type: string; code: string; city: string; country: string; countryCode: string; lat: string; lon: string }
-type Props = { query: SearchQuery; destination?: StructuredDestination }
+type Props = { query: SearchQuery; destination?: StructuredDestination; onDataReady?: () => void }
 type SortMode = 'Recommended' | 'Price Low-to-High' | 'Star Rating'
 type PropertyType = 'All' | 'Hotel' | 'Apartment' | 'Resort' | 'Guest House' | 'Hostel'
 
@@ -49,7 +49,7 @@ function buildHotelLinks(query: SearchQuery, hotel: Hotel, resolvedCity = '') {
   return [{ id: 'trip', name: 'Trip.com', url: '/api/affiliates/link?' + trip.toString() }, { id: 'klook', name: 'Klook', url: '/api/affiliates/link?' + klook.toString() }]
 }
 
-export function LiveStayOptions({ query, destination }: Props) {
+export function LiveStayOptions({ query, destination, onDataReady }: Props) {
   const { currency } = usePrefs()
   const [hotels, setHotels] = useState<Hotel[]>([])
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null)
@@ -58,6 +58,7 @@ export function LiveStayOptions({ query, destination }: Props) {
   const [hoveredId, setHoveredId] = useState('')
   const suppressHover = useRef(false)
   const [loading, setLoading] = useState(true)
+  const [loadedInventoryKey, setLoadedInventoryKey] = useState('')
   const [error, setError] = useState('')
   const [propertyType, setPropertyType] = useState<PropertyType>('All')
   const [minimumStars, setMinimumStars] = useState('All')
@@ -71,12 +72,13 @@ export function LiveStayOptions({ query, destination }: Props) {
   const [view, setView] = useState<'list' | 'map'>('list')
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
   const key = cityKey(query.to)
+  const inventoryKey = [query.to, query.out, query.back, query.adults ?? 1, query.children ?? 0, query.rooms ?? 1, (query.childAges ?? []).join(','), currency, destination?.type, destination?.code, destination?.city, destination?.country, destination?.countryCode, destination?.lat, destination?.lon].join('|')
 
   useEffect(() => {
     const controller = new AbortController()
     let active = true
     async function load() {
-      setLoading(true); setError(''); setHotels([]); setSelectedId('')
+      setLoading(true); setLoadedInventoryKey(''); setError(''); setHotels([]); setSelectedId('')
       setCenter(CITY_CENTER[key] ?? null)
       const params = new URLSearchParams({
         to: query.to, checkin: query.out, checkout: query.back,
@@ -111,11 +113,17 @@ export function LiveStayOptions({ query, destination }: Props) {
         }
       } catch (err) {
         if (active && !(err instanceof DOMException && err.name === 'AbortError')) setError(err instanceof Error ? err.message : 'Could not load live hotel rates.')
-      } finally { if (active) setLoading(false) }
+      } finally { if (active) { setLoading(false); setLoadedInventoryKey(inventoryKey) } }
     }
     void load()
     return () => { active = false; controller.abort() }
-  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, key, destination?.type, destination?.code, destination?.city, destination?.country, destination?.countryCode, destination?.lat, destination?.lon])
+  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, key, inventoryKey, destination?.type, destination?.code, destination?.city, destination?.country, destination?.countryCode, destination?.lat, destination?.lon])
+
+  useEffect(() => {
+    if (loading || loadedInventoryKey !== inventoryKey) return
+    const frame = window.requestAnimationFrame(() => onDataReady?.())
+    return () => window.cancelAnimationFrame(frame)
+  }, [loading, loadedInventoryKey, inventoryKey, hotels.length, error, onDataReady])
 
   const filtered = useMemo(() => {
     const rows = hotels.filter(hotel => {

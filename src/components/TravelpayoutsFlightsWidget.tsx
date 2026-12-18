@@ -1,11 +1,20 @@
 import { useEffect } from 'react'
 
-type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string }
+type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string; onReady?: () => void }
 
-export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props) {
+export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady }: Props) {
   useEffect(() => {
     if (window.location.pathname !== '/results') return
 
+    let readyReported = false
+    const notifyReady = () => { if (!readyReported) { readyReported = true; onReady?.() } }
+    const hasMountedProviderContent = () => {
+      const search = document.getElementById('tpwl-search')
+      const tickets = document.getElementById('tpwl-tickets')
+      return Boolean(search?.querySelector('iframe') || tickets?.querySelector('iframe') || (search && search.children.length > 0) || (tickets && tickets.children.length > 0))
+    }
+    const readinessObserver = new MutationObserver(() => { if (hasMountedProviderContent()) notifyReady() })
+    readinessObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'], characterData: true })
     document.body.classList.add('tpwl-provider-css-guard')
     const setImportant = (element: HTMLElement, property: string, value: string) => {
       const probe = document.createElement('span').style
@@ -440,6 +449,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
       script.src = 'https://tpwdg.com/wl_web/main.js?wl_id=24990'
       script.dataset.trexiflyWidget = '24990'
       script.addEventListener('load', () => {
+        notifyReady()
         installProviderOverrides()
         applyBrandStyles()
       }, { once: true })
@@ -448,6 +458,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
 
     return () => {
       observer.disconnect()
+      readinessObserver.disconnect()
       modalShadowObserver?.disconnect()
       searchShadowObservers.forEach(shadowObserver => shadowObserver.disconnect())
       const modalRoot = document.getElementById('tpwl-modals')
@@ -461,7 +472,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode }: Props)
       })
       document.body.classList.remove('tpwl-provider-css-guard')
     }
-  }, [enabled, flightSearchCode])
+  }, [enabled, flightSearchCode, onReady])
 
   if (!flightSearchCode) {
     return <div role="status" className="w-full rounded-xl bg-white px-4 py-12 text-center text-sm text-slate-600">Preparing your live flight search...</div>
