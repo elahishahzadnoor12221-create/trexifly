@@ -26,7 +26,7 @@ export function isPromoActive(validUntil: string): boolean {
 
 function buildKlookUrl(pathAndQuery: string, label: string): string {
   const fullTarget = `https://www.klook.com${pathAndQuery}`;
-  return `https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=${encodeURIComponent(fullTarget)}&aff_label1=${label}`;
+  return `https://affiliate.klook.com/redirect?aid=148954&aff_adid=1682660&_currency=USD&k_site=${encodeURIComponent(fullTarget)}&aff_label1=${label}`;
 }
 
 function buildKlookImg(imgPath: string): string {

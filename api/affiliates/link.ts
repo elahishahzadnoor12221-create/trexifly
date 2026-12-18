@@ -27,8 +27,8 @@ const PARTNERS = {
   gettransfer: { category: 'transfers', hosts: ['gettransfer.com', 'www.gettransfer.com'], shortName: 'gettransfer', clickDestination: 'https://www.gettransfer.com/', fallback: 'https://gettransfer.tpx.lv/yYXGNhMm' },
   intui: { category: 'transfers', hosts: ['intui.travel', 'www.intui.travel'], shortName: 'intui', clickDestination: 'https://www.intui.travel/', fallback: 'https://intui.tpx.lv/6QOOPhJd' },
   kiwitaxi: { category: 'transfers', hosts: ['kiwitaxi.com', 'www.kiwitaxi.com'], shortName: 'kiwitaxi', clickDestination: 'https://kiwitaxi.com/', fallback: 'https://kiwitaxi.tpx.lv/wN8KUFkg' },
-  klook: { category: 'hotels', hosts: ['klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://www.klook.com/hotels/?aid=148954&_currency=USD&aff_label1=trexifly_stays', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2F&aff_label1=trexifly' },
-  klook_transfers: { category: 'transfers', hosts: ['affiliate.klook.com', 'klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers' },
+  klook: { category: 'hotels', hosts: ['affiliate.klook.com', 'klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://affiliate.klook.com/redirect?aid=148954&aff_adid=1682660&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fhotels%2F&aff_label1=trexifly_stays', fallback: 'https://affiliate.klook.com/redirect?aid=148954&aff_adid=1682660&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2F&aff_label1=trexifly' },
+  klook_transfers: { category: 'transfers', hosts: ['affiliate.klook.com', 'klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://affiliate.klook.com/redirect?aid=148954&aff_adid=1682660&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers', fallback: 'https://affiliate.klook.com/redirect?aid=148954&aff_adid=1682660&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2F&aff_label1=trexifly_transfers' },
   kkday: { category: 'hotels', hosts: ['kkday.com', 'www.kkday.com'], shortName: 'kkday', clickDestination: 'https://www.kkday.com/en', fallback: 'https://kkday.tpx.lv/x5gqHfDJ' }
 } as const
 
@@ -64,9 +64,19 @@ export function isTravelpayoutsShortLink(value: unknown, id: PartnerId): value i
     const url = new URL(value)
     const shortName = PARTNERS[id].shortName
     const isTravelpayoutsHost = url.hostname === `${shortName}.tp.st` || url.hostname === `${shortName}.tpx.lv`
+    const klookTarget = url.searchParams.get('k_site')
+    let validKlookTarget = false
+    try {
+      const target = new URL(klookTarget ?? '')
+      validKlookTarget = target.protocol === 'https:' && target.hostname === 'www.klook.com' &&
+        (id === 'klook_transfers' ? target.pathname.startsWith('/en-US/airport-transfers/') : target.pathname.startsWith('/en-US/'))
+    } catch { validKlookTarget = false }
+    const validKlookLabel = id === 'klook_transfers'
+      ? url.searchParams.get('aff_label1') === 'trexifly_transfers'
+      : ['trexifly', 'trexifly_stays'].includes(url.searchParams.get('aff_label1') ?? '')
     const isKlookAffiliateRedirect = (id === 'klook' || id === 'klook_transfers') && url.hostname === 'affiliate.klook.com' &&
-      url.searchParams.get('aid') === '148954' && url.searchParams.get('aff_label1') === (id === 'klook_transfers' ? 'trexifly_transfers' : 'trexifly') &&
-      url.searchParams.get('_currency') === 'USD' && url.searchParams.get('k_site') === (id === 'klook_transfers' ? 'https://www.klook.com/en-US/airport-transfers/' : 'https://www.klook.com/en-US/')
+      url.searchParams.get('aid') === '148954' && url.searchParams.get('aff_adid') === '1682660' &&
+      validKlookLabel && url.searchParams.get('_currency') === 'USD' && validKlookTarget
     return url.protocol === 'https:' && !url.username && !url.password && !url.port && (isTravelpayoutsHost || isKlookAffiliateRedirect)
   } catch { return false }
 }
@@ -182,7 +192,7 @@ function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | s
   if (id === 'trip' && (!Number.isSafeInteger(Number(tripCityId)) || Number(tripCityId) < 1 || (tripHotelId && (!Number.isSafeInteger(Number(tripHotelId)) || Number(tripHotelId) < 1)))) return null
   const url = id === 'trip'
     ? new URL(tripHotelId ? 'https://www.trip.com/hotels/detail/' : 'https://www.trip.com/hotels/list')
-    : new URL('https://www.klook.com/en-US/hotels/searchresult/')
+    : new URL('https://affiliate.klook.com/redirect')
   if (id === 'trip') {
     const normalizedHotelName = (hotelName || destination).replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
     const hotelOnlyName = cityName && normalizedHotelName.toLocaleLowerCase().endsWith(cityName.toLocaleLowerCase())
@@ -201,19 +211,22 @@ function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | s
     url.searchParams.set('SID', TRIP_SITE_ID)
     if (ages.length) url.searchParams.set('childAges', ages.join(','))
   } else {
+    const target = new URL('https://www.klook.com/en-US/hotels/searchresult/')
+    target.searchParams.set('title', destination)
+    target.searchParams.set('override', hotelName || destination)
+    target.searchParams.set('hotel', hotelName || destination)
+    if (cityName) target.searchParams.set('city', cityName)
+    target.searchParams.set('check_in', checkin)
+    target.searchParams.set('check_out', checkout)
+    target.searchParams.set('adult_num', String(adults))
+    target.searchParams.set('child_num', String(children))
+    target.searchParams.set('room_num', String(rooms))
+    if (ages.length) target.searchParams.set('age', ages.join(','))
     url.searchParams.set('aid', '148954')
+    url.searchParams.set('aff_adid', '1682660')
     url.searchParams.set('_currency', 'USD')
+    url.searchParams.set('k_site', target.toString())
     url.searchParams.set('aff_label1', 'trexifly_stays')
-    url.searchParams.set('title', destination)
-    url.searchParams.set('override', hotelName || destination)
-    url.searchParams.set('hotel', hotelName || destination)
-    if (cityName) url.searchParams.set('city', cityName)
-    url.searchParams.set('check_in', checkin)
-    url.searchParams.set('check_out', checkout)
-    url.searchParams.set('adult_num', String(adults))
-    url.searchParams.set('child_num', String(children))
-    url.searchParams.set('room_num', String(rooms))
-    if (ages.length) url.searchParams.set('age', ages.join(','))
   }
   return normalizeAffiliateLinks([{ id, url: url.toString() }])[0] ?? null
 }
