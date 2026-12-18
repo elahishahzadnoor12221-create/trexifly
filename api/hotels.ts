@@ -207,6 +207,24 @@ async function resolveDestination(destination: string, requestedCountryCode: str
   }
   return null
 }
+function resolveStructuredDestination(params: URLSearchParams): ResolvedCity | null {
+  const type = text(params.get('destinationType') ?? '', 16).toLowerCase()
+  const code = text(params.get('destinationCode') ?? '', 3).toUpperCase()
+  const suppliedCity = text(params.get('destinationCity') ?? '', 100)
+  const suppliedCountry = text(params.get('destinationCountryCode') ?? '', 2).toUpperCase()
+  if (!['airport', 'city'].includes(type) || !/^[A-Z]{3}$/.test(code) || !suppliedCity || !/^[A-Z]{2}$/.test(suppliedCountry)) return null
+  const airport = AIRPORT_BY_IATA.get(code)
+  const cityAirport = AIRPORT_RECORDS.find(item => item.type === 'airport' && item.flightable && item.cityCode?.toUpperCase() === code)
+  const matched = type === 'airport' ? airport : cityAirport ?? airport
+  if (!matched || !matched.city || !matched.countryCode || matched.countryCode.toUpperCase() !== suppliedCountry) return null
+  const city = matched.city.trim()
+  if (normalizeCityName(city) !== normalizeCityName(suppliedCity)) return null
+  const lat = coordinate(params.get('destinationLat')) ?? coordinate(matched.latitude)
+  const lon = coordinate(params.get('destinationLon')) ?? coordinate(matched.longitude)
+  if (lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
+  return { city, countryCode: matched.countryCode.toUpperCase(), lat, lon }
+}
+
 async function fetchLiteApiHotelsUncached(params: URLSearchParams, apiKey: string): Promise<{ status: number; body: unknown }> {
   if (!apiKey) return { status: 503, body: { error: 'Hotel search is not configured. Set LITEAPI_KEY on the server.' } }
   const destination = text(params.get('to') ?? '', 120)
@@ -225,22 +243,32 @@ async function fetchLiteApiHotelsUncached(params: URLSearchParams, apiKey: strin
   const requestedCode = (params.get('countryCode') ?? '').toUpperCase()
   const normalizedRequestedCode = COUNTRY_ALIASES[normalizeCountryName(requestedCode)] ?? requestedCode
   let city: ResolvedCity | null = null
+  const hasStructuredDestination = params.has('destinationType') || params.has('destinationCode') || params.has('destinationCity') || params.has('destinationCountryCode')
   try {
-    city = await resolveDestination(destination, normalizedRequestedCode, apiKey)
+    city = hasStructuredDestination ? resolveStructuredDestination(params) : await resolveDestination(destination, normalizedRequestedCode, apiKey)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not resolve this destination.'
     return { status: 502, body: { error: message, source: 'LiteAPI' } }
   }
   if (!city || !/^[A-Z]{2}$/.test(city.countryCode)) {
-    return { status: 400, body: { error: 'Could not identify the destination city and country. Please select a city or add its country.' } }
+    return { status: 400, body: { error: hasStructuredDestination ? 'The selected airport/city details do not match the worldwide airport directory.' : 'Could not identify the destination city and country. Please select a city or add its country.' } }
   }
   const cityName = city.city
   const countryCode = city.countryCode
   try {
     const hotelParams = new URLSearchParams({ countryCode, cityName, limit: '80', offset: '0', language: 'en' })
-    const hotelData = await liteFetch('/data/hotels?' + hotelParams.toString(), apiKey)
-    const hotels = list(hotelData.data)
-    if (!hotels.length) return { status: 200, body: { hotels: [], destination: { city: cityName, countryCode, latitude: city?.lat ?? null, longitude: city?.lon ?? null }, currency, nights: Math.round((Date.parse(checkout + 'T00:00:00Z') - Date.parse(checkin + 'T00:00:00Z')) / 86400000), source: 'LiteAPI', message: 'No hotel records were returned for this city.' } }
+    let hotelData = await liteFetch('/data/hotels?' + hotelParams.toString(), apiKey)
+    let hotels = list(hotelData.data)
+    let searchArea: 'city' | 'radius' = 'city'
+    const requestedRadiusKm = Number(params.get('radiusKm') ?? 30)
+    const radiusKm = Number.isFinite(requestedRadiusKm) ? Math.min(60, Math.max(30, requestedRadiusKm)) : 30
+    if (!hotels.length && city.lat !== undefined && city.lon !== undefined) {
+      const nearbyParams = new URLSearchParams({ countryCode, latitude: String(city.lat), longitude: String(city.lon), radius: String(Math.round(radiusKm * 1000)), limit: '80', offset: '0', language: 'en' })
+      hotelData = await liteFetch('/data/hotels?' + nearbyParams.toString(), apiKey)
+      hotels = list(hotelData.data)
+      searchArea = 'radius'
+    }
+    if (!hotels.length) return { status: 200, body: { hotels: [], destination: { city: cityName, countryCode, latitude: city?.lat ?? null, longitude: city?.lon ?? null }, currency, nights: Math.round((Date.parse(checkout + 'T00:00:00Z') - Date.parse(checkin + 'T00:00:00Z')) / 86400000), source: 'LiteAPI', searchArea, radiusKm: searchArea === 'radius' ? radiusKm : null, candidateHotelCount: 0, rateCount: 0, inventoryCount: 0, message: 'No hotel records were returned for this city or the ' + radiusKm + ' km nearby area.' } }
     const hotelIds = hotels.map(h => text(h.id, 80)).filter(Boolean).slice(0, 60)
     const childAges = (params.get('childAges') ?? '').split(',').filter(Boolean).map(value => Number(value))
     if (children > 0 && (childAges.length !== children || childAges.some(age => !Number.isInteger(age) || age < 0 || age > 17))) {
@@ -264,7 +292,7 @@ async function fetchLiteApiHotelsUncached(params: URLSearchParams, apiKey: strin
       const photo = firstText(hotel.main_photo, hotel.thumbnail, ...list(hotel.hotelImages).map(img => img.url), ...list(hotel.images).map(img => img.url))
       const lat = coordinate(hotel.latitude), lon = coordinate(hotel.longitude)
       if (!photo || lat === null || lon === null) return null
-      if (city?.lat !== undefined && city.lon !== undefined && distanceKm(lat, lon, city.lat, city.lon) > 65) return null
+      if (city?.lat !== undefined && city.lon !== undefined && distanceKm(lat, lon, city.lat, city.lon) > (searchArea === 'radius' ? radiusKm + 5 : 65)) return null
       return {
         id, name: text(hotel.name, 180), address: text(hotel.address, 220), city: text(hotel.city, 100),
         latitude: lat, longitude: lon, stars: firstNumber(hotel.stars, hotel.starRating) ?? 0,
@@ -282,7 +310,7 @@ async function fetchLiteApiHotelsUncached(params: URLSearchParams, apiKey: strin
     })
     const firstHotelLat = coordinate(hotels[0]?.latitude)
     const firstHotelLon = coordinate(hotels[0]?.longitude)
-    return { status: 200, body: { hotels: normalized, destination: { city: cityName, countryCode, latitude: city?.lat ?? firstHotelLat, longitude: city?.lon ?? firstHotelLon }, currency, nights, source: 'LiteAPI', liveRates: true, inventoryCount: normalized.length } }
+    return { status: 200, body: { hotels: normalized, destination: { city: cityName, countryCode, latitude: city?.lat ?? firstHotelLat, longitude: city?.lon ?? firstHotelLon }, currency, nights, source: 'LiteAPI', searchArea, radiusKm: searchArea === 'radius' ? radiusKm : null, liveRates: rateRows.length > 0, candidateHotelCount: hotels.length, rateCount: rateRows.length, inventoryCount: normalized.length } }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Hotel inventory provider is unavailable.'
     const status = /401|403/.test(message) ? 502 : 502

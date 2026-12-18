@@ -17,8 +17,10 @@ type HotelResponse = {
   hotels?: Hotel[]
   destination?: { city?: string; countryCode?: string; latitude?: number | null; longitude?: number | null }
   currency?: string; nights?: number; error?: string; message?: string
+  candidateHotelCount?: number; rateCount?: number; searchArea?: 'city' | 'radius'
 }
-type Props = { query: SearchQuery }
+type StructuredDestination = { type: string; code: string; city: string; country: string; countryCode: string; lat: string; lon: string }
+type Props = { query: SearchQuery; destination?: StructuredDestination }
 type SortMode = 'Recommended' | 'Price Low-to-High' | 'Star Rating'
 type PropertyType = 'All' | 'Hotel' | 'Apartment' | 'Resort' | 'Guest House' | 'Hostel'
 
@@ -46,7 +48,7 @@ function buildHotelLinks(query: SearchQuery, hotel: Hotel, resolvedCity = '') {
   return [{ id: 'trip', name: 'Trip.com', url: '/api/affiliates/link?' + trip.toString() }, { id: 'klook', name: 'Klook', url: '/api/affiliates/link?' + klook.toString() }]
 }
 
-export function LiveStayOptions({ query }: Props) {
+export function LiveStayOptions({ query, destination }: Props) {
   const { currency } = usePrefs()
   const [hotels, setHotels] = useState<Hotel[]>([])
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null)
@@ -80,6 +82,15 @@ export function LiveStayOptions({ query }: Props) {
         adults: String(query.adults ?? 1), children: String(query.children ?? 0),
         rooms: String(query.rooms ?? 1), currency, nationality: 'PK', childAges: (query.childAges ?? []).join(','),
       })
+      if (destination?.type && destination.code && destination.city && destination.countryCode) {
+        params.set('destinationType', destination.type)
+        params.set('destinationCode', destination.code)
+        params.set('destinationCity', destination.city)
+        params.set('destinationCountry', destination.country)
+        params.set('destinationCountryCode', destination.countryCode)
+        if (destination.lat) params.set('destinationLat', destination.lat)
+        if (destination.lon) params.set('destinationLon', destination.lon)
+      }
       try {
         const response = await fetch('/api/hotels?' + params.toString(), { signal: controller.signal, headers: { Accept: 'application/json' } })
         const payload = await response.json() as HotelResponse
@@ -90,14 +101,20 @@ export function LiveStayOptions({ query }: Props) {
         setResolvedCity(payload.destination?.city || query.to)
         const lat = payload.destination?.latitude, lon = payload.destination?.longitude
         if (typeof lat === 'number' && typeof lon === 'number') setCenter({ lat, lon })
-        if (!rows.length) setError(payload.message || 'No hotels with available rates were returned for these dates. Try changing your dates or destination.')
+        if (!rows.length) {
+          const candidates = Number(payload.candidateHotelCount ?? 0)
+          const rates = Number(payload.rateCount ?? 0)
+          if (candidates > 0 && rates === 0) setError('Hotels are listed in ' + (payload.destination?.city || query.to) + ', but the supplier returned no live room rates for these dates. Try different check-in/check-out dates or a nearby city.')
+          else if (candidates === 0) setError('No hotel listings were returned for ' + (payload.destination?.city || query.to) + ' or its nearby search area. Try different dates or search a nearby city.')
+          else setError('No bookable hotel prices could be displayed for these dates. Try different dates or a nearby city.')
+        }
       } catch (err) {
         if (active && !(err instanceof DOMException && err.name === 'AbortError')) setError(err instanceof Error ? err.message : 'Could not load live hotel rates.')
       } finally { if (active) setLoading(false) }
     }
     void load()
     return () => { active = false; controller.abort() }
-  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, key])
+  }, [query.to, query.out, query.back, query.adults, query.children, query.rooms, query.childAges?.join(','), currency, key, destination?.type, destination?.code, destination?.city, destination?.country, destination?.countryCode, destination?.lat, destination?.lon])
 
   const filtered = useMemo(() => {
     const rows = hotels.filter(hotel => {
@@ -118,7 +135,7 @@ export function LiveStayOptions({ query }: Props) {
   const mapCenter = center ?? (filtered.length ? { lat: filtered[0].latitude, lon: filtered[0].longitude } : null)
 
   useEffect(() => {
-    if (!mapElementRef.current || !mapCenter) return
+    if (!mapElementRef.current || !mapCenter || error) return
     const map = L.map(mapElementRef.current, { zoomControl: false, scrollWheelZoom: true }).setView([mapCenter.lat, mapCenter.lon], zoom)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri — Sources: Esri, HERE, Garmin, FAO, NOAA, USGS', maxZoom: 19, crossOrigin: true }).addTo(map)
     const markerLayer = L.layerGroup().addTo(map)
@@ -128,7 +145,7 @@ export function LiveStayOptions({ query }: Props) {
     requestAnimationFrame(() => map.invalidateSize({ pan: false }))
     return () => { map.remove(); mapRef.current = null; markerLayerRef.current = null }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapCenter?.lat, mapCenter?.lon])
+  }, [mapCenter?.lat, mapCenter?.lon, error])
 
   useEffect(() => {
     const map = mapRef.current
@@ -232,6 +249,14 @@ export function LiveStayOptions({ query }: Props) {
   return <section aria-label="Live hotel inventory and map" className="stays-native-results space-y-4">
     <style>{`
       .stays-native-results .stay-card{background:#fff;color:#0f172a;border:1px solid #e2e8f0}
+      .stays-native-results .stay-empty-state{background:#fff7e6!important;color:#1f2937!important;border-color:#f59e0b!important}
+      .stays-native-results .stay-empty-state h3,.stays-native-results .stay-empty-state p,.stays-native-results .stay-empty-state li{color:#1f2937!important}
+      .stays-native-results .stay-disclaimer{background:#f0fdf4!important;color:#334155!important}
+      .stays-native-results .stay-empty-map{background:#f1f5f9!important;color:#334155!important}
+      html[data-theme="dark"] .stays-native-results .stay-empty-map{background:#1B3028!important;color:#e2e8f0!important}
+      html[data-theme="dark"] .stays-native-results .stay-disclaimer{background:#14251F!important;color:#cbd5e1!important}
+      html[data-theme="dark"] .stays-native-results .stay-empty-state{background:#2b281b!important;color:#f8fafc!important;border-color:#b45309!important}
+      html[data-theme="dark"] .stays-native-results .stay-empty-state h3,html[data-theme="dark"] .stays-native-results .stay-empty-state p,html[data-theme="dark"] .stays-native-results .stay-empty-state li{color:#f8fafc!important}
       html[data-theme="dark"] .stays-native-results .stay-card{background:#14251F;color:#f8fafc;border-color:#355747}
       html[data-theme="dark"] .stays-native-results .stay-muted{color:#cbd5e1}
       html[data-theme="dark"] .stays-native-results .stay-filter{background:#14251F;color:#f8fafc;border-color:#355747}
@@ -276,7 +301,7 @@ export function LiveStayOptions({ query }: Props) {
       <div className={(view === 'map' ? 'hidden lg:block' : '') + ' min-w-0 space-y-3'}>
         <div className="flex items-center justify-between"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{loading ? 'Loading live hotel rates…' : filtered.length + ' hotels with available rates'}</p><span className="text-[10px] text-slate-500 dark:text-slate-400">Select a card to locate it on the map</span></div>
         {loading && <div className="stay-card animate-pulse rounded-xl p-6 text-sm">Searching live hotel inventory and room prices…</div>}
-        {!loading && error && <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{error}</div>}
+        {!loading && error && <div role="status" aria-live="polite" className="stay-empty-state rounded-2xl border border-amber-300 bg-amber-50 p-5 text-slate-800 shadow-sm dark:border-amber-700 dark:bg-[#2b281b] dark:text-slate-100"><div className="flex items-start gap-3"><span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-xl dark:bg-amber-900/50">⌕</span><div className="min-w-0"><h3 className="text-base font-extrabold">No available stays for these dates</h3><p className="mt-1 text-sm leading-6">{error}</p><p className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">What to try</p><ul className="mt-1 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600 dark:text-slate-300"><li>Choose different check-in and check-out dates.</li><li>Try a nearby city or a larger destination.</li></ul></div></div></div>}
         {!loading && !error && !filtered.length && <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">No available hotels match the current filters. Adjust the price, rating or property type.</div>}
         {filtered.map(hotel => {
           const selectedCard = hotel.id === selectedId
@@ -297,12 +322,12 @@ export function LiveStayOptions({ query }: Props) {
       </div>
       <div className={(view === 'list' ? 'hidden lg:block' : '') + ' min-w-0 lg:sticky lg:top-5'}>
         <div className="overflow-hidden rounded-2xl border border-[var(--border-light)] bg-white shadow-sm dark:border-[#355747] dark:bg-[#14251F]">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Hotel prices on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{activeHotel?.name ?? (resolvedCity || query.to)} · English labels</p></div><div className="flex gap-1"><button type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">−</button><button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">+</button></div></div>
-          {mapCenter ? <div ref={mapElementRef} className="relative h-[520px] w-full overflow-hidden bg-[#e8edf0]" aria-label="Interactive English Leaflet hotel map" role="application" /> : <div className="grid h-[420px] place-items-center bg-slate-100 p-5 text-center text-sm text-slate-600">Destination coordinates will appear here when the hotel search loads.</div>}
-          <div className="border-t border-slate-200 px-4 py-3 text-[10px] text-slate-500 dark:border-[#355747] dark:text-slate-400">{filtered.length} visible price pins · Drag to pan, scroll or use controls to zoom. Select a price to fly to its hotel.</div>
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#355747]"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Hotel prices on map</h3><p className="text-[10px] text-slate-500 dark:text-slate-300">{activeHotel?.name ?? (resolvedCity || query.to)} · English labels</p></div>{!error && <div className="flex gap-1"><button type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">−</button><button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()} className="size-8 rounded border text-sm dark:border-[#355747] dark:text-white">+</button></div>}</div>
+          {mapCenter && !error ? <div ref={mapElementRef} className="relative h-[520px] w-full overflow-hidden bg-[#e8edf0]" aria-label="Interactive English Leaflet hotel map" role="application" /> : <div className={'stay-empty-map grid place-items-center bg-slate-100 p-5 text-center text-sm text-slate-600 dark:bg-[#1B3028] dark:text-slate-200 ' + (error ? 'h-[180px]' : 'h-[420px]')}>{error ? 'No hotel price pins are available for these dates. Try different dates or a nearby city.' : 'Destination coordinates will appear here when the hotel search loads.'}</div>}
+          <div className="border-t border-slate-200 px-4 py-3 text-[10px] text-slate-500 dark:border-[#355747] dark:text-slate-400">{error ? 'No hotel price pins are available until a search returns bookable rates.' : filtered.length + ' visible price pins · Drag to pan, scroll or use controls to zoom. Select a price to fly to its hotel.'}</div>
         </div>
       </div>
     </div>
-    <p className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-[11px] leading-5 text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-300">Live room rates and property data are supplied by LiteAPI for the selected dates and occupancy. Prices can change before checkout; final taxes, cancellation terms and availability are confirmed by the booking partner. Trexifly does not process hotel bookings through LiteAPI. Trip.com and Klook affiliate handoffs are retained.</p>
+    <p className="stay-disclaimer rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-[11px] leading-5 text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-300">Live room rates and property data are supplied by LiteAPI for the selected dates and occupancy. Prices can change before checkout; final taxes, cancellation terms and availability are confirmed by the booking partner. Trexifly does not process hotel bookings through LiteAPI. Trip.com and Klook affiliate handoffs are retained.</p>
   </section>
 }

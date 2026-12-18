@@ -49,13 +49,31 @@ function TextField({ title, value, onChange, placeholder, type = 'text', min }: 
   return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[150px]' : '')}><span className={label}>{title}</span><input className={field} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
 }
 
-function LocationField({ fieldId, title, value, onChange, placeholder, options = [], countryCode, airportLookup = false, airportDirectoryReady = false }: { fieldId: string; title: string; value: string; onChange: (value: string) => void; placeholder: string; options?: string[]; countryCode?: string; airportLookup?: boolean; airportDirectoryReady?: boolean }) {
+type AirportCitySelection = { kind: 'Airport' | 'City'; code: string; city: string; country: string; countryCode: string; latitude: number | null; longitude: number | null }
+function LocationField({ fieldId, title, value, onChange, placeholder, options = [], countryCode, airportLookup = false, airportDirectoryReady = false, airportRecords = [], cityRecords = [], onSelectLocation }: { fieldId: string; title: string; value: string; onChange: (value: string) => void; placeholder: string; options?: string[]; countryCode?: string; airportLookup?: boolean; airportDirectoryReady?: boolean; airportRecords?: AirportRecord[]; cityRecords?: CityRecord[]; onSelectLocation?: (location: AirportCitySelection) => void }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const [remote, setRemote] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
+  const selectedStructuredValueRef = useRef('')
   const exactIataMatch = airportLookup && airportDirectoryReady && hasExactIataLocationMatch(value)
   const iataSuggestions = airportLookup && airportDirectoryReady ? getIataLocationSuggestions(value) : []
+  const resolveAirportCitySelection = (item: string): AirportCitySelection | null => {
+    const code = item.match(/\(([A-Z]{3})\)/)?.[1]
+    if (!code) return null
+    const airport = airportRecords.find(record => record.code === code)
+    if (airport) return { kind: 'Airport', code: airport.code, city: airport.city, country: airport.country, countryCode: airport.countryCode, latitude: airport.latitude, longitude: airport.longitude }
+    const city = cityRecords.find(record => record.code === code)
+    if (city) return { kind: 'City', code: city.code, city: city.name, country: city.country, countryCode: city.countryCode, latitude: city.latitude, longitude: city.longitude }
+    return null
+  }
+  const selectSuggestion = (item: string) => {
+    const structured = resolveAirportCitySelection(item)
+    selectedStructuredValueRef.current = structured ? item : ''
+    onChange(item)
+    if (structured) onSelectLocation?.(structured)
+    setOpen(false)
+  }
   useEffect(() => { const onOpen=(e:Event)=>setOpen((e as CustomEvent<string>).detail===fieldId); const outside=(e:PointerEvent)=>{if(!rootRef.current?.contains(e.target as Node))setOpen(false)}; const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)}; window.addEventListener('trexifly:location-open',onOpen); document.addEventListener('pointerdown',outside); document.addEventListener('keydown',esc); return ()=>{window.removeEventListener('trexifly:location-open',onOpen);document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',esc)} },[fieldId])
   const local = useMemo(() => {
     const curated:Record<string,string[]> = {
@@ -72,7 +90,9 @@ function LocationField({ fieldId, title, value, onChange, placeholder, options =
   useEffect(() => {
     const term=value.trim()
     if(term.length<2){setRemote([]);setLoading(false);return}
-    if(airportLookup && airportDirectoryReady && hasExactIataLocationMatch(term)){setRemote([]);setLoading(false);return}
+    const selectedCode = term.match(/\(([A-Z]{3})\)/)?.[1]
+    const isSelectedDirectorySuggestion = Boolean(onSelectLocation && airportLookup && airportDirectoryReady && selectedCode && getIataLocationSuggestions(selectedCode).includes(term))
+    if(selectedStructuredValueRef.current === term || isSelectedDirectorySuggestion || (airportLookup && airportDirectoryReady && hasExactIataLocationMatch(term))){setRemote([]);setLoading(false);return}
     const controller=new AbortController()
     const timer=window.setTimeout(async()=>{
       setLoading(true)
@@ -104,11 +124,11 @@ function LocationField({ fieldId, title, value, onChange, placeholder, options =
       }finally{if(!controller.signal.aborted)setLoading(false)}
     },300)
     return ()=>{window.clearTimeout(timer);controller.abort()}
-  },[value, airportLookup, airportDirectoryReady])
+  },[value, airportLookup, airportDirectoryReady, onSelectLocation])
   const suggestions = [...new Set([...iataSuggestions, ...(exactIataMatch ? [] : local), ...(exactIataMatch ? [] : remote)])].slice(0,20)
-  return <div data-search-field={title} ref={rootRef} className={cell + ' relative min-w-0' + (fieldId === 'flight-from' || fieldId === 'flight-to' ? ' sm:min-w-[160px] sm:flex-[1.1] lg:min-w-[135px] lg:flex-[1_1_145px]' : '')}><label className="block"><span className={label}>{title}</span><div className="flex min-w-0 items-center gap-1"><input className={field + ' min-w-0 flex-1'} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={fieldId+'-options'} value={value} placeholder={placeholder} autoComplete="off" onFocus={() => window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))} onChange={e => {onChange(e.target.value);window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))}} onKeyDown={e => {if(e.key==='Enter'&&suggestions[0]&&open){e.preventDefault();onChange(suggestions[0]);setOpen(false)}}} /></div></label>
+  return <div data-search-field={title} ref={rootRef} className={cell + ' relative min-w-0' + (fieldId === 'flight-from' || fieldId === 'flight-to' ? ' sm:min-w-[160px] sm:flex-[1.1] lg:min-w-[135px] lg:flex-[1_1_145px]' : '')}><label className="block"><span className={label}>{title}</span><div className="flex min-w-0 items-center gap-1"><input className={field + ' min-w-0 flex-1'} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={fieldId+'-options'} value={value} placeholder={placeholder} autoComplete="off" onFocus={() => window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))} onChange={e => {selectedStructuredValueRef.current='';onChange(e.target.value);window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))}} onKeyDown={e => {if(e.key==='Enter'&&suggestions[0]&&open){e.preventDefault();selectSuggestion(suggestions[0])}}} /></div></label>
     {open && (suggestions.length > 0 || loading || value.trim().length >= 2) && <div role="listbox" id={fieldId+'-options'} className="trexifly-location-suggestions absolute left-0 top-full z-[999] mt-1 max-h-64 min-w-[290px] w-max max-w-[min(90vw,480px)] overflow-y-auto rounded-xl border border-[var(--primary-green)]/20 bg-white p-1.5 text-[#0f172a] shadow-[0_14px_35px_rgba(30,20,10,.18)]">
-      {suggestions.map((item) => <button type="button" role="option" aria-selected={item === value} key={item} onMouseDown={e => e.preventDefault()} onClick={() => { onChange(item); setOpen(false) }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-[var(--bg-mint)]"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--bg-mint)] text-[var(--primary-green)]"><Icon name="mapPin" className="size-4"/></span><span className="min-w-0 flex-1 whitespace-normal break-words leading-5">{item}</span></button>)}
+      {suggestions.map((item) => { const structured = onSelectLocation ? resolveAirportCitySelection(item) : null; return <button type="button" role="option" aria-selected={item === value} key={item} onMouseDown={e => e.preventDefault()} onClick={() => selectSuggestion(item)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-[var(--bg-mint)]"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--bg-mint)] text-[var(--primary-green)]"><Icon name="mapPin" className="size-4"/></span><span className="min-w-0 flex-1 whitespace-normal break-words leading-5">{item}</span>{structured && <span className="shrink-0 rounded-md bg-[var(--bg-mint)] px-2 py-1 text-[10px] font-bold text-[var(--primary-green)]">{structured.kind}</span>}</button>})}
       {loading && <p className="px-3 py-2 text-xs text-slate-500">Searching worldwide locations…</p>}{!loading && suggestions.length === 0 && value.trim().length >= 2 && <p className="px-3 py-3 text-xs text-slate-500">No geocoding match yet. You can still use the entered location.</p>}
     </div>}
     <p className="mt-1 text-[9px] text-slate-500">Worldwide address suggestions · OpenStreetMap contributors · <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer" className="underline">Usage policy</a></p>
@@ -121,13 +141,16 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [params, setParams] = useSearchParams()
   const [searching, setSearching] = useState(false)
   const [flightLocations, setFlightLocations] = useState<string[]>(() => [...PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
+  const [airportDirectoryRecords, setAirportDirectoryRecords] = useState<AirportRecord[]>([])
+  const [cityDirectoryRecords, setCityDirectoryRecords] = useState<CityRecord[]>([])
   useEffect(() => {
     let active = true
     fetch('/data/airport-directory-all.json').then((response) => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> }).then((data) => {
       if (!active || !Array.isArray(data.airports)) return
       setAirportDirectory(data.airports)
+      setAirportDirectoryRecords(data.airports)
       setFlightLocations([...data.airports.map((airport) => `${airport.city} (${airport.code}) - ${airport.name}, ${getAirportDisplayRegion(airport)}${airport.flightable ? '' : ' ? no scheduled service'}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
-      fetch('/data/city-directory.json').then(response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<{ cities: CityRecord[] }> }).then(cityData => { if (active && Array.isArray(cityData.cities)) { setCityDirectory(cityData.cities); setFlightLocations(current => [...current]) } }).catch(() => { /* Airport code lookup remains available without city suggestions. */ })
+      fetch('/data/city-directory.json').then(response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<{ cities: CityRecord[] }> }).then(cityData => { if (active && Array.isArray(cityData.cities)) { setCityDirectory(cityData.cities); setCityDirectoryRecords(cityData.cities); setFlightLocations(current => [...current]) } }).catch(() => { /* Airport code lookup remains available without city suggestions. */ })
     }).catch(() => { /* Curated airport fallback remains available. */ })
     return () => { active = false }
   }, [])
@@ -138,6 +161,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [tab, setTab] = useState<Tab>(params.get('type') === 'transfers' || params.get('service') === 'airport-transfer' ? 'transfers' : initial?.type === 'hotels' ? 'hotels' : initial?.type === 'flights' ? 'flights' : initial?.type === 'cars' ? 'cars' : initial?.type === 'tours' ? 'tours' : validTab ?? 'hotels')
   useEffect(() => { if (validTab) setTab(validTab) }, [validTab])
   const [destination, setDestination] = useState(initial?.to ?? 'Dubai')
+  const [selectedStayLocation, setSelectedStayLocation] = useState<AirportCitySelection | null>(null)
   const [from, setFrom] = useState(initial?.from ?? 'Lahore (LHE)')
   const [to, setTo] = useState(initial?.to ?? 'Dubai (DXB)')
   const tabRef = useRef<Tab>(tab)
@@ -300,7 +324,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
           if (originCode && destinationCode) query.set('flightSearch', buildWhiteLabelSearchCode({ origin: originCode, destination: destinationCode, departDate: depart, returnDate: trip === 'One-way' ? undefined : back, adults, children, infants, cabin }))
         }
       } else if (tab === 'hotels') {
-        query.set('to', destination); query.set('out', depart); query.set('back', back); query.set('adults', String(adults)); query.set('children', String(children)); query.set('rooms', String(roomCount)); query.set('childAges', childAges.slice(0, children).join(',')); query.set('pax', adults + (adults === 1 ? ' adult' : ' adults') + ' / ' + children + (children === 1 ? ' child' : ' children') + ' / ' + roomCount + (roomCount === 1 ? ' room' : ' rooms'))
+        query.set('to', destination); query.set('out', depart); query.set('back', back); if (selectedStayLocation) { query.set('destinationType', selectedStayLocation.kind.toLowerCase()); query.set('destinationCode', selectedStayLocation.code); query.set('destinationCity', selectedStayLocation.city); query.set('destinationCountry', selectedStayLocation.country); query.set('destinationCountryCode', selectedStayLocation.countryCode); if (selectedStayLocation.latitude !== null) query.set('destinationLat', String(selectedStayLocation.latitude)); if (selectedStayLocation.longitude !== null) query.set('destinationLon', String(selectedStayLocation.longitude)); } query.set('adults', String(adults)); query.set('children', String(children)); query.set('rooms', String(roomCount)); query.set('childAges', childAges.slice(0, children).join(',')); query.set('pax', adults + (adults === 1 ? ' adult' : ' adults') + ' / ' + children + (children === 1 ? ' child' : ' children') + ' / ' + roomCount + (roomCount === 1 ? ' room' : ' rooms'))
       } else if (tab === 'cars') {
         query.set('from', pickup); query.set('to', carDifferent ? dropoff : pickup); query.set('out', depart); query.set('back', back); query.set('vehicle', 'Standard'); query.set('pickupTime', pickupTime); query.set('dropTime', dropTime); query.set('driverAge', driverAgeValue)
       } else if (tab === 'tours') {
@@ -336,7 +360,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars' || tab === 'transfers') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm traveling for work</Check></div>}
       {tab === 'hotels' && <div className="trexifly-search-row trexifly-stays-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
-        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={setDestination} placeholder="Search worldwide cities and destinations" options={LOCATIONS} />
+        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={value => { setDestination(value); setSelectedStayLocation(null) }} placeholder="Search worldwide cities and destinations" options={LOCATIONS} airportLookup airportDirectoryReady={airportDirectoryRecords.length > 100} airportRecords={airportDirectoryRecords} cityRecords={cityDirectoryRecords} onSelectLocation={setSelectedStayLocation} />
         <TextField title="Check-in" value={depart} onChange={setDepart} placeholder="Check-in" type="date" min={todayIsoDate()} />
         <TextField title="Check-out" value={back} onChange={setBack} placeholder="Check-out" type="date" min={nextIsoDate(depart)} />
         {guestSelector(true, false)}
