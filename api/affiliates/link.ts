@@ -26,7 +26,7 @@ const PARTNERS = {
   gettransfer: { category: 'transfers', hosts: ['gettransfer.com', 'www.gettransfer.com'], shortName: 'gettransfer', clickDestination: 'https://www.gettransfer.com/', fallback: 'https://gettransfer.tpx.lv/yYXGNhMm' },
   intui: { category: 'transfers', hosts: ['intui.travel', 'www.intui.travel'], shortName: 'intui', clickDestination: 'https://www.intui.travel/', fallback: 'https://intui.tpx.lv/6QOOPhJd' },
   kiwitaxi: { category: 'transfers', hosts: ['kiwitaxi.com', 'www.kiwitaxi.com'], shortName: 'kiwitaxi', clickDestination: 'https://kiwitaxi.com/', fallback: 'https://kiwitaxi.tpx.lv/wN8KUFkg' },
-  klook: { category: 'hotels', hosts: ['klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://www.klook.com/hotels/?aid=148954&aff_label1=trexifly_stays', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2F&aff_label1=trexifly' },
+  klook: { category: 'hotels', hosts: ['klook.com', 'www.klook.com'], shortName: 'klook', clickDestination: 'https://www.klook.com/hotels/?aid=148954&_currency=USD&aff_label1=trexifly_stays', fallback: 'https://affiliate.klook.com/redirect?aid=148954&_currency=USD&k_site=https%3A%2F%2Fwww.klook.com%2Fen-US%2F&aff_label1=trexifly' },
   kkday: { category: 'hotels', hosts: ['kkday.com', 'www.kkday.com'], shortName: 'kkday', clickDestination: 'https://www.kkday.com/en', fallback: 'https://kkday.tpx.lv/x5gqHfDJ' }
 } as const
 
@@ -200,6 +200,7 @@ function buildHotelSearch(id: 'trip' | 'klook', query: Record<string, string | s
     if (ages.length) url.searchParams.set('childAges', ages.join(','))
   } else {
     url.searchParams.set('aid', '148954')
+    url.searchParams.set('_currency', 'USD')
     url.searchParams.set('aff_label1', 'trexifly_stays')
     url.searchParams.set('title', destination)
     url.searchParams.set('override', hotelName || destination)

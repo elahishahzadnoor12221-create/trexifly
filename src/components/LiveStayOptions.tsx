@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { SearchQuery } from '../lib/data'
 import { usePrefs } from '../lib/prefs'
-import { KlookCatalogSection } from './KlookCatalogSection'
+const KlookCatalogSection = lazy(() => import('./KlookCatalogSection').then(module => ({ default: module.KlookCatalogSection })))
 import { recordPartnerCheckout } from '../lib/trips'
 import { Icon } from './Icons'
 
@@ -330,6 +330,6 @@ export function LiveStayOptions({ query, destination }: Props) {
       </div>
     </div>
     <p className="stay-disclaimer rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-3 text-[11px] leading-5 text-slate-700 dark:border-[#355747] dark:bg-[#14251F] dark:text-slate-300">Live room rates and property data are supplied by LiteAPI for the selected dates and occupancy. Prices can change before checkout; final taxes, cancellation terms and availability are confirmed by the booking partner. Trexifly does not process hotel bookings through LiteAPI. Trip.com and Klook affiliate handoffs are retained.</p>
-    <KlookCatalogSection category="stays"/>
+    <Suspense fallback={<div className="min-h-24" aria-busy="true" />}><KlookCatalogSection category="stays"/></Suspense>
   </section>
 }

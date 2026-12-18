@@ -97,7 +97,7 @@ const RAW_KLOOK_ROWS: RawRow[] = [
 export const klookCatalog: Record<'stays' | 'transfers' | 'tours', KlookProduct[]> = {
   stays: RAW_KLOOK_ROWS.filter(([category]) => category === 'stays').map(([category, id, country, city, title, imgPath, price, instant, targetPath, promo]) => ({
     id, category, country, city, title, image: buildKlookImg(imgPath), currency: 'USD', price, instantConfirmation: instant,
-    affiliateUrl: buildKlookUrl(targetPath, 'trexifly'), promo,
+    affiliateUrl: buildKlookUrl(targetPath, 'trexifly_stays'), promo,
   })),
   transfers: RAW_KLOOK_ROWS.filter(([category]) => category === 'transfers').map(([category, id, country, city, title, imgPath, price, instant, targetPath, promo]) => ({
     id, category, country, city, title, image: buildKlookImg(imgPath), currency: 'USD', price, instantConfirmation: instant,

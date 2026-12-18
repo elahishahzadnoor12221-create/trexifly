@@ -1,21 +1,25 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { Footer, Header, MobileTabBar } from './components/Chrome'
 import { PrefsProvider } from './lib/prefs'
-import { Home } from './pages/Home'
-import { Results } from './pages/Results'
-import { MyTrips } from './pages/MyTrips'
-import { Landing, type LandingConfig } from './pages/Landing'
+const Home = lazy(() => import('./pages/Home').then(module => ({ default: module.Home })))
+const Results = lazy(() => import('./pages/Results').then(module => ({ default: module.Results })))
+const MyTrips = lazy(() => import('./pages/MyTrips').then(module => ({ default: module.MyTrips })))
+import type { LandingConfig } from './pages/Landing'
+const Landing = lazy(() => import('./pages/Landing').then(module => ({ default: module.Landing })))
 import { GuidesPage, LegalPage, WhatsAppFloat } from './pages/TrustPages'
-import { GuideIndexEnhancements, TravelGuideArticle } from './pages/TravelGuidePages'
+const GuideIndexEnhancements = lazy(() => import('./pages/TravelGuidePages').then(module => ({ default: module.GuideIndexEnhancements })))
+const TravelGuideArticle = lazy(() => import('./pages/TravelGuidePages').then(module => ({ default: module.TravelGuideArticle })))
 import { TravelAssistant } from './components/TravelAssistant'
 import { CookieConsent } from './components/CookieConsent'
 import { RouteMeta } from './components/RouteMeta'
-import { AdminAlertsPage } from './pages/AdminAlertsPage'
-import { AdminAffiliatePage } from './pages/AdminAffiliatePage'
-import { StaysGuideArticle, StaysGuideIndex } from './pages/StaysGuides'
-import { UmrahPage, PakistanToursPage } from './pages/PakistanOfferings'
+const AdminAlertsPage = lazy(() => import('./pages/AdminAlertsPage').then(module => ({ default: module.AdminAlertsPage })))
+const AdminAffiliatePage = lazy(() => import('./pages/AdminAffiliatePage').then(module => ({ default: module.AdminAffiliatePage })))
+const StaysGuideArticle = lazy(() => import('./pages/StaysGuides').then(module => ({ default: module.StaysGuideArticle })))
+const StaysGuideIndex = lazy(() => import('./pages/StaysGuides').then(module => ({ default: module.StaysGuideIndex })))
+const UmrahPage = lazy(() => import('./pages/PakistanOfferings').then(module => ({ default: module.UmrahPage })))
+const PakistanToursPage = lazy(() => import('./pages/PakistanOfferings').then(module => ({ default: module.PakistanToursPage })))
 
 const seoPages: LandingConfig[] = [
   {
@@ -81,8 +85,7 @@ function ScrollManager() {
 }
 
 function ResultsRoute() {
-  const [params] = useSearchParams()
-  return params.get('type') === 'tours' ? <Navigate to="/" replace /> : <Results />
+  return <Results />
 }
 
 function NotFound() {
@@ -100,7 +103,7 @@ export function App() {
     <RouteMeta />
     <a href="#main" className="sr-only z-[70] rounded-pill bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
     <Header />
-    <main id="main"><Routes>
+    <main id="main"><Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}><Routes>
       <Route index element={<Home />} />
       <Route path="admin/alerts" element={<AdminAlertsPage />} />
       <Route path="admin/affiliates" element={<AdminAffiliatePage />} />
@@ -127,7 +130,7 @@ export function App() {
       <Route path="guides/northern-pakistan-road-safety-packing" element={<TravelGuideArticle guide="road" />} />
       {seoPages.map((page) => <Route key={page.path} path={page.path} element={<Landing config={page} />} />)}
       <Route path="*" element={<NotFound />} />
-    </Routes></main>
+    </Routes></Suspense></main>
     <Footer /><MobileTabBar /><WhatsAppFloat /><TravelAssistant /><CookieConsent />
   </PrefsProvider></BrowserRouter>
 }
