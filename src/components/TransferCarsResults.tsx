@@ -19,7 +19,7 @@ type Provider = 'Klook' | 'Trip.com' | 'Kiwitaxi' | 'GetTransfer'
 type Vehicle = {
   id: string
   name: string
-  category: 'Economy' | 'Mid-size Sedan' | 'Compact SUV' | 'Luxury Sedan' | 'Family Minivan' | 'Passenger Van'
+  category: 'Economy' | 'Mid-size Sedan' | 'Compact SUV' | 'Full-size SUV' | 'Luxury Sedan' | 'Family Minivan' | 'Passenger Van'
   seats: number
   bags: number
   transmission: 'Automatic'
@@ -48,10 +48,12 @@ const vehicles: Vehicle[] = [
   { id: 'get-camry', name: 'Toyota Camry', category: 'Luxury Sedan', seats: 3, bags: 3, transmission: 'Automatic', minFare: 60, maxFare: 98, shape: 'business', provider: 'GetTransfer', highlight: 'Compare driver offers', extras: ['Meet & Greet'] },
   { id: 'get-carnival', name: 'Kia Carnival', category: 'Family Minivan', seats: 6, bags: 6, transmission: 'Automatic', minFare: 58, maxFare: 94, shape: 'minivan', provider: 'GetTransfer', highlight: 'Compare driver offers', extras: ['Meet & Greet', 'Child seats'] },
   { id: 'get-coaster', name: 'Luxury Coaster', category: 'Passenger Van', seats: 20, bags: 18, transmission: 'Automatic', minFare: 155, maxFare: 245, shape: 'coaster', provider: 'GetTransfer', highlight: 'Group transfer option', extras: ['Meet & Greet'] },
+  { id: 'kiwi-e-class', name: 'Mercedes-Benz E-Class', category: 'Luxury Sedan', seats: 3, bags: 3, transmission: 'Automatic', minFare: 82, maxFare: 132, shape: 'business', provider: 'Kiwitaxi', highlight: 'Chauffeur meet & greet where offered', extras: ['Meet & Greet'] },
+  { id: 'kiwi-prado', name: 'Toyota Land Cruiser Prado', category: 'Full-size SUV', seats: 5, bags: 5, transmission: 'Automatic', minFare: 105, maxFare: 175, shape: 'suv', provider: 'Kiwitaxi', highlight: 'Flight tracking where offered', extras: ['Meet & Greet', 'Flight tracking'] },
 ]
 
 const providers: Provider[] = ['Klook', 'Trip.com', 'Kiwitaxi', 'GetTransfer']
-const categories = ['Economy', 'Mid-size Sedan', 'Compact SUV', 'Luxury Sedan', 'Family Minivan', 'Passenger Van'] as const
+const categories = ['Economy', 'Mid-size Sedan', 'Compact SUV', 'Full-size SUV', 'Luxury Sedan', 'Family Minivan', 'Passenger Van'] as const
 const providerIds: Record<Provider, string[]> = {
   Klook: ['klook_transfers', 'klook'],
   'Trip.com': ['trip_transfers'],
@@ -114,13 +116,21 @@ export function TransferCarsResults({ from, to, pickupDate, dropoffDate, pickupT
     <section className="space-y-4" aria-label="Airport transfer vehicle options" data-transfer-vehicle-count={vehicles.length}>
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <span className="text-sm font-bold text-slate-800 [html[data-theme=dark]_&]:!text-white">Filter vehicles</span>
-        <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#14251F] [html[data-theme=dark]_&]:!text-white">
+        <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-white">
           {mobileFiltersOpen ? 'Hide filters' : 'Show filters'}
         </button>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[245px_minmax(0,1fr)]">
-        <aside className={(mobileFiltersOpen ? 'block ' : 'hidden ') + 'rounded-xl border border-slate-200 bg-white p-4 lg:sticky lg:top-4 lg:block [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d]'}>
+      {mobileFiltersOpen && <div className="rounded-xl border border-slate-200 bg-white p-4 lg:hidden [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d]">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-base font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-white">Filters</h2>
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="rounded-md px-2 py-1 text-xs font-bold text-slate-600 [html[data-theme=dark]_&]:!text-slate-200">Close</button>
+        </div>
+        {filters}
+      </div>}
+
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+        <aside className="hidden lg:block w-[260px] shrink-0 rounded-xl border border-slate-200 bg-white p-4 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d]">
           <h2 className="mb-3 text-base font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-white">Filters</h2>
           {filters}
         </aside>
@@ -140,49 +150,53 @@ export function TransferCarsResults({ from, to, pickupDate, dropoffDate, pickupT
             const partner = providerLink(vehicle.provider)
             const providerUrl = partner?.url
             return (
-              <article key={vehicle.id} data-provider={vehicle.provider.toLowerCase().replace(/[^a-z]+/g, '-')} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-emerald-600 hover:shadow-md [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#14251F]">
-                <div className="grid items-center gap-4 p-4 sm:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[180px_minmax(0,1fr)_205px]">
-                  <VehicleStudioVisual shape={vehicle.shape} title={vehicle.name} variant={vehicle.id} />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-extrabold leading-snug text-slate-900 [html[data-theme=dark]_&]:!text-white">{vehicle.name}</h3>
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 [html[data-theme=dark]_&]:!bg-[#203b30] [html[data-theme=dark]_&]:!text-emerald-200">or similar</span>
-                      <span className="text-[10px] font-semibold text-slate-500 [html[data-theme=dark]_&]:!text-slate-300">{vehicle.category}</span>
+              <article key={vehicle.id} data-provider={vehicle.provider.toLowerCase().replace(/[^a-z]+/g, '-')} className="min-h-[716px] w-full rounded-xl md:min-h-[328px] border border-slate-200 bg-white shadow-sm overflow-hidden transition hover:border-emerald-600 hover:shadow-md [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d]">
+                <div className="grid grid-cols-1 gap-3 items-center p-4 md:grid-cols-[240px_minmax(0,1fr)_200px] md:gap-5">
+                  <VehicleStudioVisual title={vehicle.name} />
+                  <div className="min-w-0 min-h-[239px] md:min-h-0">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[13px] font-bold text-emerald-800 [html[data-theme=dark]_&]:!bg-[#203b30] [html[data-theme=dark]_&]:!text-emerald-200">{vehicle.id === 'klook-yaris' ? 'Popular choice' : vehicle.highlight.toLowerCase().includes('instant confirmation') ? 'Instant confirmation · where offered' : 'Compare provider offer'}</span>
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-slate-200 sm:max-w-[330px]">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <h3 data-transfer-vehicle-title className="text-lg font-bold leading-snug text-slate-900 [html[data-theme=dark]_&]:!text-white">{vehicle.name}</h3>
+                      <span className="text-[13px] text-slate-500 [html[data-theme=dark]_&]:!text-slate-300">or similar</span>
+                      <span className="text-[13px] font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-slate-200">{vehicle.category}</span>
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] leading-relaxed text-slate-700 [html[data-theme=dark]_&]:!text-slate-200">
                       <Spec icon="users">{vehicle.seats} seats</Spec>
                       <Spec icon="settings">{vehicle.transmission}</Spec>
                       <Spec icon="briefcase">{vehicle.bags} checked bags</Spec>
                       <Spec icon="gauge">Unlimited mileage</Spec>
+                      <Spec icon="users">Flight tracking · where offered</Spec>
                     </div>
-                    <p className="mt-3 text-[10px] leading-4 text-slate-500 [html[data-theme=dark]_&]:!text-slate-300">
+                    <p className="mt-2.5 text-[13px] font-medium leading-relaxed text-emerald-700 [html[data-theme=dark]_&]:!text-emerald-400">
                       {from} → {to} · {pickupLabel}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:col-span-2 xl:col-span-1 xl:flex-col xl:items-end xl:justify-center xl:border-l xl:border-t-0 xl:pl-4 xl:pt-0 [html[data-theme=dark]_&]:!border-[#355747]">
-                    <div className="xl:text-right">
-                      <p className="text-[10px] font-semibold text-slate-500 [html[data-theme=dark]_&]:!text-slate-300">Indicative route fare · {currency}</p>
-                      <p className="mt-0.5 text-lg font-black tracking-tight text-slate-900 [html[data-theme=dark]_&]:!text-white">{fareRange(vehicle)}</p>
-                      <p className="mt-1 text-[10px] font-semibold text-emerald-700 [html[data-theme=dark]_&]:!text-emerald-300">Free cancellation where offered</p>
+                  <div className="col-span-full flex flex-col items-stretch gap-3 border-t border-slate-100 pt-3 md:col-span-1 md:flex md:h-full md:flex-col md:items-end md:justify-between md:border-l md:border-t-0 md:pl-4 md:pt-0 [html[data-theme=dark]_&]:!border-[#355747]">
+                    <div className="text-left md:text-right">
+                      <p className="text-xs text-slate-500 [html[data-theme=dark]_&]:!text-slate-300">Indicative route fare:</p>
+                      <p className="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900 [html[data-theme=dark]_&]:!text-white">{fareRange(vehicle)}</p>
+                      <p className="mt-1 text-xs font-semibold text-emerald-600 [html[data-theme=dark]_&]:!text-emerald-400">Free cancellation · where offered</p>
                     </div>
-                    {providerUrl ? <a href={providerUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" data-affiliate-status={partner?.trackingNote ?? 'partner-link'} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                    {providerUrl ? <a href={providerUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" data-affiliate-status={partner?.trackingNote ?? 'partner-link'} className="inline-flex w-full min-h-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
                       View deal
                     </a> : <span className="text-xs font-semibold text-slate-500">Provider link unavailable</span>}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-3 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#182D24]">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div data-transfer-supplier-footer className="flex h-[153px] min-h-[153px] flex-wrap items-center justify-between gap-2 border-t md:h-[100px] md:min-h-[100px] border-slate-100 bg-slate-50/70 px-4 py-3 text-[13px] leading-relaxed [html[data-theme=dark]_&]:!border-[#264136] [html[data-theme=dark]_&]:!bg-[#0f1d17]">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <ProviderBadge provider={vehicle.provider} />
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-900 [html[data-theme=dark]_&]:!bg-[#254536] [html[data-theme=dark]_&]:!text-emerald-100">{vehicle.highlight}</span>
+                    <span className="text-slate-700 [html[data-theme=dark]_&]:!text-slate-200">Supplied by {vehicle.provider} · {vehicle.highlight}.</span>
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-slate-300">
-                    <details className="group relative">
+                  <div className="flex shrink-0 items-center gap-3 text-[13px] font-semibold text-slate-700 [html[data-theme=dark]_&]:!text-slate-200">
+                    <details className="group">
                       <summary className="cursor-pointer list-none underline decoration-dotted underline-offset-2">Transfer terms</summary>
-                      <p className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-5 text-slate-700 shadow-xl [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-100">Cancellation windows, waiting time, tolls, child seats and luggage limits vary by provider and route. Confirm the final terms before payment.</p>
+                      <p className="mt-2 w-64 max-w-[80vw] rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-5 text-slate-700 shadow-xl [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-100">Cancellation windows, waiting time, tolls, child seats and luggage limits vary by provider and route. Confirm the final terms before payment.</p>
                     </details>
-                    <details className="group relative">
+                    <details className="group">
                       <summary className="cursor-pointer list-none underline decoration-dotted underline-offset-2">Quick summary</summary>
-                      <p className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-5 text-slate-700 shadow-xl [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-100">{vehicle.seats} passengers · {vehicle.bags} checked bags · {vehicle.transmission} · {vehicle.category}. Vehicle model is illustrative, not guaranteed.</p>
+                      <p className="mt-2 w-64 max-w-[80vw] rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-5 text-slate-700 shadow-xl [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-100">{vehicle.seats} passengers · {vehicle.bags} checked bags · {vehicle.transmission} · {vehicle.category}. Vehicle model is illustrative, not guaranteed.</p>
                     </details>
                   </div>
                 </div>
@@ -190,9 +204,9 @@ export function TransferCarsResults({ from, to, pickupDate, dropoffDate, pickupT
             )
           })}
 
-          {!visibleVehicles.length && <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#14251F] [html[data-theme=dark]_&]:!text-slate-200">No vehicle classes match these filters. Reset filters to view all options.</div>}
-          <p className="rounded-xl border border-slate-200 bg-emerald-50 p-3 text-xs leading-5 text-slate-700 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#14251F] [html[data-theme=dark]_&]:!text-slate-200">
-            These 16 provider-specific vehicle cards are illustrative comparison examples, not live supplier inventory or confirmed quotes. Vehicle models, capacity, fares, availability, mileage, cancellation and partner features must be confirmed with the selected provider before payment. Pickup: {pickupDate || 'date selected'} at {pickupTime}; return/drop-off details: {dropoffDate || pickupDate || 'not specified'} at {dropoffTime}.
+          {!visibleVehicles.length && <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-200">No vehicle classes match these filters. Reset filters to view all options.</div>}
+          <p className="rounded-xl border border-slate-200 bg-emerald-50 p-3 text-[13px] leading-relaxed text-slate-700 [html[data-theme=dark]_&]:!border-[#355747] [html[data-theme=dark]_&]:!bg-[#13241d] [html[data-theme=dark]_&]:!text-slate-200">
+            These 18 provider-specific vehicle cards are illustrative comparison examples, not live supplier inventory or confirmed quotes. Vehicle models, capacity, fares, availability, mileage, cancellation and partner features must be confirmed with the selected provider before payment. Pickup: {pickupDate || 'date selected'} at {pickupTime}; return/drop-off details: {dropoffDate || pickupDate || 'not specified'} at {dropoffTime}.
           </p>
         </div>
       </div>
@@ -212,56 +226,42 @@ function Spec({ icon, children }: { icon: 'users' | 'settings' | 'briefcase' | '
 
 function ProviderBadge({ provider }: { provider: Provider }) {
   const initials: Record<Provider, string> = { Klook: 'K', 'Trip.com': 'T', Kiwitaxi: 'KT', GetTransfer: 'GT' }
-  return <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800 shadow-sm [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#203b30] [html[data-theme=dark]_&]:!text-white"><span className="grid size-5 place-items-center rounded bg-[#13241d] text-[9px] text-white">{initials[provider]}</span>{provider}</span>
+  return <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-slate-800 shadow-sm [html[data-theme=dark]_&]:!border-[#456b58] [html[data-theme=dark]_&]:!bg-[#203b30] [html[data-theme=dark]_&]:!text-white"><span className="grid size-5 place-items-center rounded bg-[#13241d] text-[9px] text-white">{initials[provider]}</span>{provider}</span>
 }
 
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return <fieldset className="border-b border-slate-100 pb-3 last:border-0 [html[data-theme=dark]_&]:!border-[#355747]">
-    <legend className="mb-2 text-xs font-extrabold leading-snug text-slate-900 [html[data-theme=dark]_&]:!text-white">{title}</legend>
+    <legend data-transfer-filter-heading className="mb-2 text-[13px] font-extrabold leading-relaxed text-slate-900 [html[data-theme=dark]_&]:!text-white">{title}</legend>
     <div className="space-y-0.5">{children}</div>
   </fieldset>
 }
 
 function FilterCheck({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
-  return <label className="flex cursor-pointer items-start gap-2 py-1.5 text-xs leading-snug text-slate-700 [html[data-theme=dark]_&]:!text-slate-200">
+  return <label className="flex cursor-pointer items-start gap-2 py-1.5 text-[13px] leading-relaxed text-slate-700 [html[data-theme=dark]_&]:!text-slate-200">
     <input type="checkbox" checked={checked} onChange={onChange} className="mt-0.5 size-4 shrink-0 accent-emerald-700" />{label}
   </label>
 }
 
-function VehicleStudioVisual({ shape, title, variant }: { shape: Shape; title: string; variant: string }) {
-  const body: Record<Shape, string> = {
-    hatchback: 'M28 83 L35 65 Q40 57 55 55 L72 43 Q79 37 92 37 L137 37 Q149 38 159 52 L178 62 Q188 67 191 82 Z',
-    sedan: 'M22 84 L32 67 Q37 59 52 57 L76 40 Q83 34 98 34 L143 34 Q156 35 165 50 L185 63 Q194 68 198 83 Z',
-    business: 'M18 84 L29 67 Q34 58 51 56 L77 36 Q85 29 103 29 L150 29 Q165 30 174 48 L192 62 Q200 68 203 83 Z',
-    suv: 'M17 84 L27 61 Q32 52 48 50 L64 32 Q71 25 89 25 L150 25 Q165 27 175 45 L193 61 Q201 68 204 83 Z',
-    minivan: 'M16 84 L24 62 Q29 53 43 51 L55 36 Q61 29 78 29 L153 29 Q169 30 179 48 L196 63 Q202 70 204 83 Z',
-    van: 'M14 84 L20 55 Q24 45 39 43 L49 27 Q55 20 73 20 L161 20 Q177 21 185 41 L199 59 Q205 68 207 83 Z',
-    coaster: 'M12 84 L18 51 Q22 39 38 37 L48 22 Q54 15 74 15 L166 15 Q182 16 190 38 L203 58 Q209 68 210 83 Z',
+function VehicleStudioVisual({ title }: { title: string }) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const imageByModel: Record<string, string> = {
+    'Toyota Yaris': '/vehicles/economy-hatchback.jpg',
+    'Toyota Corolla': '/vehicles/midsize-sedan.jpg',
+    'Toyota Camry': '/vehicles/luxury-executive.jpg',
+    'Honda Civic': '/vehicles/midsize-sedan.jpg',
+    'Mercedes-Benz E-Class': '/vehicles/luxury-executive.jpg',
+    'Toyota Raize': '/vehicles/compact-suv.jpg',
+    'Hyundai Creta': '/vehicles/compact-suv.jpg',
+    'Hyundai Tucson': '/vehicles/compact-suv.jpg',
+    'Toyota Land Cruiser Prado': '/vehicles/fullsize-suv.jpg',
+    'Toyota Sienna': '/vehicles/family-mpv-van.jpg',
+    'Kia Carnival': '/vehicles/family-mpv-van.jpg',
+    'Toyota HiAce': '/vehicles/airport-shuttle-minibus.jpg',
+    'Toyota Coaster': '/vehicles/airport-shuttle-minibus.jpg',
+    'Luxury Coaster': '/vehicles/airport-shuttle-minibus.jpg',
   }
-  const palette: Record<Shape, [string, string, string]> = {
-    hatchback: ['#d9e8e2', '#a9c7bc', '#4e796c'],
-    sedan: ['#e8e8e4', '#c1c9c4', '#657a72'],
-    business: ['#d7dce2', '#8e9ba8', '#3c5264'],
-    suv: ['#d8e4d5', '#a0b79c', '#4e6d4d'],
-    minivan: ['#e6dfd1', '#c5b69d', '#806c4e'],
-    van: ['#e2e7ec', '#b4c3d0', '#536d82'],
-    coaster: ['#e7e0cc', '#c9b879', '#806b35'],
-  }
-  const [top, bottom, trim] = palette[shape]
-  const uid = variant.replace(/[^a-z0-9-]/gi, '')
-  return <div className="flex h-28 w-full max-w-[180px] shrink-0 items-center justify-center rounded-xl bg-white p-2" role="img" aria-label={'Studio vehicle illustration: ' + title}>
-    <svg viewBox="0 0 220 112" className="h-full w-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id={'body-' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top}/><stop offset="1" stopColor={bottom}/></linearGradient>
-        <linearGradient id={'glass-' + uid} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#effbff"/><stop offset="1" stopColor="#7894a0"/></linearGradient>
-      </defs>
-      <ellipse cx="110" cy="94" rx="94" ry="6" fill="#e4e9e6"/>
-      <path d={body[shape]} fill={'url(#body-' + uid + ')'} stroke={trim} strokeWidth="2.2" strokeLinejoin="round"/>
-      <path d={shape === 'hatchback' ? 'M70 55 83 41 133 41 151 55Z' : shape === 'van' || shape === 'coaster' ? 'M53 48 63 25 163 25 178 49Z' : shape === 'suv' || shape === 'minivan' ? 'M65 52 79 31 148 31 169 52Z' : 'M73 55 91 38 145 38 164 55Z'} fill={'url(#glass-' + uid + ')'} stroke="#718d91" strokeWidth="1.4" strokeLinejoin="round"/>
-      <path d="M109 39v16M154 56h16" stroke={trim} strokeWidth="1.5"/>
-      <rect x="23" y="70" width="10" height="5" rx="2" fill="#f6d68a"/><rect x="190" y="70" width="9" height="5" rx="2" fill="#d88970"/>
-      <circle cx="60" cy="85" r="14" fill="#24352e"/><circle cx="60" cy="85" r="7" fill="#cbd5d0"/><circle cx="60" cy="85" r="3" fill="#82938b"/>
-      <circle cx="166" cy="85" r="14" fill="#24352e"/><circle cx="166" cy="85" r="7" fill="#cbd5d0"/><circle cx="166" cy="85" r="3" fill="#82938b"/>
-    </svg>
+  const imageSrc = imageByModel[title]
+  return <div data-transfer-image-box className="mx-auto flex aspect-[16/9] w-[240px] max-w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white !bg-white p-2 md:mx-0" style={{ backgroundColor: '#FFFFFF' }} role="img" aria-label={title + ' or similar'}>
+    {imageSrc && !imageFailed ? <img data-transfer-vehicle-image data-image-model={title} src={imageSrc} alt={title + ' or similar'} loading="lazy" decoding="async" onError={() => setImageFailed(true)} className="h-full w-full bg-white !bg-white object-contain" style={{ backgroundColor: '#FFFFFF' }} /> : <svg viewBox="0 0 64 40" className="h-12 w-16 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 27h50l-3-11a5 5 0 0 0-5-4H18a5 5 0 0 0-5 4L7 27Z"/><path d="M13 27v4m38-4v4M18 12l4 15m24-15-4 15"/><circle cx="17" cy="30" r="4" fill="#FFFFFF"/><circle cx="47" cy="30" r="4" fill="#FFFFFF"/></svg>}
   </div>
 }
