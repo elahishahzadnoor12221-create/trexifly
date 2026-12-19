@@ -71,10 +71,12 @@ export function CookieConsent() {
   if (consent === undefined || consent !== null) return null
 
   return (
-    <aside aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-[var(--primary-green)] bg-white p-4 text-slate-900 shadow-[0_18px_60px_rgba(20,20,20,.22)] sm:inset-x-5 sm:bottom-5 sm:flex sm:items-center sm:gap-5 sm:p-5">
+    <aside aria-label="Cookie preferences" className="trexifly-cookie-consent fixed inset-x-3 bottom-20 z-[70] mx-3 max-w-3xl rounded-2xl border border-[var(--primary-green)] bg-white p-4 text-slate-900 shadow-[0_18px_60px_rgba(20,20,20,.22)] sm:inset-x-5 sm:bottom-5 sm:mx-auto sm:flex sm:items-center sm:gap-5 sm:p-5">
+
+      <style>{`html[data-theme="dark"] .trexifly-cookie-consent { background-color: #13241d; border-color: #355747; color: rgb(226 232 240); } html[data-theme="dark"] .trexifly-cookie-consent .cookie-consent-heading { color: #fff; } html[data-theme="dark"] .trexifly-cookie-consent .cookie-consent-copy { color: rgb(226 232 240); } html[data-theme="dark"] .trexifly-cookie-consent a { color: #d4af37; } html[data-theme="dark"] .trexifly-cookie-consent button:first-child { border-color: #557565; color: rgb(226 232 240); }`}</style>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-extrabold">Your privacy choices</p>
-        <p className="mt-1 text-xs leading-5 text-slate-600">Trexifly uses essential storage for site preferences. Optional analytics are off unless you allow them. Partner websites may use their own cookies when you follow a booking link. <a href="/privacy-policy" className="font-semibold text-[#134E3A] underline">Privacy policy</a>.</p>
+        <p className="cookie-consent-heading text-sm font-extrabold">Your privacy choices</p>
+        <p className="cookie-consent-copy mt-1 text-xs leading-5 text-slate-600">Trexifly uses essential storage for site preferences. Optional analytics are off unless you allow them. Partner websites may use their own cookies when you follow a booking link. <a href="/privacy-policy" className="font-semibold text-[#134E3A] underline">Privacy policy</a>.</p>
       </div>
       <div className="mt-3 flex shrink-0 flex-wrap gap-2 sm:mt-0">
         <button type="button" onClick={() => save(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Reject optional</button>
