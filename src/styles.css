@@ -2330,3 +2330,95 @@ html[data-theme="dark"] #main #search-widget form input[type="date"]::-webkit-ca
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(156px, 1.05fr) minmax(125px, .95fr) minmax(168px, 1.2fr) minmax(124px, .9fr) minmax(140px, 1fr) !important;
   }
 }
+
+
+/* Reserve a stable footer block so late content/font layout cannot collapse it. */
+.trexifly-footer {
+  min-height: 880px;
+}
+@media (min-width: 768px) {
+  .trexifly-footer {
+    min-height: 460px;
+  }
+}
+
+
+/* Reserve flight widget slots before Travelpayouts mounts; allow content to grow naturally. */
+.tpwl-results-widget #tpwl-search { min-height:190px; }
+.tpwl-results-widget #tpwl-tickets { min-height:900px; overflow:visible; }
+@media (max-width: 639px) {
+  .tpwl-results-widget #tpwl-search { min-height:450px; }
+}
+/* Dark-mode location suggestions: scoped to the Trexifly native search form only. */
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions {
+  color: #1A2421 !important;
+  background-color: #FFFFFF !important;
+  border-color: var(--border-light) !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions [role="option"] {
+  color: #1A2421 !important;
+  background-color: transparent !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions [role="option"]:hover,
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions [role="option"]:focus-visible,
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions [role="option"][aria-selected="true"] {
+  color: var(--primary-green) !important;
+  background-color: var(--bg-mint) !important;
+  -webkit-text-fill-color: var(--primary-green) !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions [role="option"] svg {
+  color: #134E3A !important;
+  stroke: currentColor !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions p {
+  color: #5C6B66 !important;
+  -webkit-text-fill-color: #5C6B66 !important;
+}
+
+
+/* LCP: skip off-screen footer subtree layout until it approaches the viewport. */
+.trexifly-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 880px;
+}
+@media (min-width: 768px) {
+  .trexifly-footer {
+    contain-intrinsic-size: auto 460px;
+  }
+}
+/* Keep static SEO copy indexable and in normal flow while deferring off-screen rendering. */
+#seo-prerender {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1800px;
+}
+
+/* Match Plus Jakarta Sans fallback metrics to its loaded font metrics (Arial local fallback). */
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 103.36%;
+  ascent-override: 100.43%;
+  descent-override: 21.48%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial Bold");
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 98.62%;
+  ascent-override: 105.25%;
+  descent-override: 22.51%;
+  line-gap-override: 0%;
+}
+#search-widget [role="tablist"] button[role="tab"],
+header.site-header nav.no-scrollbar a.inline-flex {
+  font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", Inter, system-ui, sans-serif;
+}
+.landing-page p.mt-4 {
+  font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", Inter, system-ui, sans-serif;
+}

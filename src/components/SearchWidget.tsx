@@ -68,12 +68,15 @@ function TransferTimeField({ value, onChange, title = 'Pick-up time' }: { value:
 }
 
 type AirportCitySelection = { kind: 'Airport' | 'City'; code: string; city: string; country: string; countryCode: string; latitude: number | null; longitude: number | null }
-function LocationField({ fieldId, title, value, onChange, placeholder, options = [], countryCode, airportLookup = false, airportDirectoryReady = false, airportRecords = [], cityRecords = [], onSelectLocation }: { fieldId: string; title: string; value: string; onChange: (value: string) => void; placeholder: string; options?: string[]; countryCode?: string; airportLookup?: boolean; airportDirectoryReady?: boolean; airportRecords?: AirportRecord[]; cityRecords?: CityRecord[]; onSelectLocation?: (location: AirportCitySelection) => void }) {
+function LocationField({ fieldId, title, value, onChange, placeholder, options = [], countryCode, airportLookup = false, airportDirectoryReady = false, airportRecords = [], cityRecords = [], onSelectLocation, onDirectoryRequest }: { fieldId: string; title: string; value: string; onChange: (value: string) => void; placeholder: string; options?: string[]; countryCode?: string; airportLookup?: boolean; airportDirectoryReady?: boolean; airportRecords?: AirportRecord[]; cityRecords?: CityRecord[]; onSelectLocation?: (location: AirportCitySelection) => void; onDirectoryRequest?: () => void }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const [remote, setRemote] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const selectedStructuredValueRef = useRef('')
+  const hasUserEditedRef = useRef(false)
+  const initialFlightValueRef = useRef(value)
+  const isFlightField = fieldId === 'flight-from' || fieldId === 'flight-to'
   const exactIataMatch = airportLookup && airportDirectoryReady && hasExactIataLocationMatch(value)
   const iataSuggestions = airportLookup && airportDirectoryReady ? getIataLocationSuggestions(value) : []
   const resolveAirportCitySelection = (item: string): AirportCitySelection | null => {
@@ -87,7 +90,8 @@ function LocationField({ fieldId, title, value, onChange, placeholder, options =
   }
   const selectSuggestion = (item: string) => {
     const structured = resolveAirportCitySelection(item)
-    selectedStructuredValueRef.current = structured ? item : ''
+    selectedStructuredValueRef.current = isFlightField ? item : structured ? item : ''
+    if (isFlightField) hasUserEditedRef.current = true
     onChange(item)
     if (structured) onSelectLocation?.(structured)
     setOpen(false)
@@ -107,6 +111,7 @@ function LocationField({ fieldId, title, value, onChange, placeholder, options =
   }, [options, value, countryCode])
   useEffect(() => {
     const term=value.trim()
+    if (isFlightField && !hasUserEditedRef.current && term === initialFlightValueRef.current.trim()) { setRemote([]); setLoading(false); return }
     if(term.length<2){setRemote([]);setLoading(false);return}
     const selectedCode = term.match(/\(([A-Z]{3})\)/)?.[1]
     const isSelectedDirectorySuggestion = Boolean(onSelectLocation && airportLookup && airportDirectoryReady && selectedCode && getIataLocationSuggestions(selectedCode).includes(term))
@@ -142,9 +147,9 @@ function LocationField({ fieldId, title, value, onChange, placeholder, options =
       }finally{if(!controller.signal.aborted)setLoading(false)}
     },300)
     return ()=>{window.clearTimeout(timer);controller.abort()}
-  },[value, airportLookup, airportDirectoryReady, onSelectLocation])
+  },[value, airportLookup, airportDirectoryReady, onSelectLocation, isFlightField])
   const suggestions = [...new Set([...iataSuggestions, ...(exactIataMatch ? [] : local), ...(exactIataMatch ? [] : remote)])].slice(0,20)
-  return <div data-search-field={title} ref={rootRef} className={cell + ' relative min-w-0' + (fieldId === 'flight-from' || fieldId === 'flight-to' ? ' sm:min-w-[160px] sm:flex-[1.1] lg:min-w-[135px] lg:flex-[1_1_145px]' : '')}><label className="block"><span className={label}>{title}</span><div className="flex min-w-0 items-center gap-1"><input className={field + ' min-w-0 flex-1'} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={fieldId+'-options'} value={value} placeholder={placeholder} autoComplete="off" onFocus={() => window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))} onChange={e => {selectedStructuredValueRef.current='';onChange(e.target.value);window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))}} onKeyDown={e => {if(e.key==='Enter'&&suggestions[0]&&open){e.preventDefault();selectSuggestion(suggestions[0])}}} /></div></label>
+  return <div data-search-field={title} ref={rootRef} className={cell + ' relative min-w-0' + (fieldId === 'flight-from' || fieldId === 'flight-to' ? ' sm:min-w-[160px] sm:flex-[1.1] lg:min-w-[135px] lg:flex-[1_1_145px]' : '')}><label className="block"><span className={label}>{title}</span><div className="flex min-w-0 items-center gap-1"><input className={field + ' min-w-0 flex-1'} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={fieldId+'-options'} value={value} placeholder={placeholder} autoComplete="off" onFocus={() => { if (airportLookup) onDirectoryRequest?.(); window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId})) }} onChange={e => {selectedStructuredValueRef.current='';if(isFlightField)hasUserEditedRef.current=true;onChange(e.target.value);window.dispatchEvent(new CustomEvent('trexifly:location-open',{detail:fieldId}))}} onKeyDown={e => {if(e.key==='Enter'&&suggestions[0]&&open){e.preventDefault();selectSuggestion(suggestions[0])}}} /></div></label>
     {open && (suggestions.length > 0 || loading || value.trim().length >= 2) && <div role="listbox" id={fieldId+'-options'} className="trexifly-location-suggestions absolute left-0 top-full z-[999] mt-1 max-h-64 min-w-[290px] w-max max-w-[min(90vw,480px)] overflow-y-auto rounded-xl border border-[var(--primary-green)]/20 bg-white p-1.5 text-[#0f172a] shadow-[0_14px_35px_rgba(30,20,10,.18)]">
       {suggestions.map((item) => { const structured = onSelectLocation ? resolveAirportCitySelection(item) : null; return <button type="button" role="option" aria-selected={item === value} key={item} onMouseDown={e => e.preventDefault()} onClick={() => selectSuggestion(item)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-[var(--bg-mint)]"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--bg-mint)] text-[var(--primary-green)]"><Icon name="mapPin" className="size-4"/></span><span className="min-w-0 flex-1 whitespace-normal break-words leading-5">{item}</span>{structured && <span className="shrink-0 rounded-md bg-[var(--bg-mint)] px-2 py-1 text-[10px] font-bold text-[var(--primary-green)]">{structured.kind}</span>}</button>})}
       {loading && <p className="px-3 py-2 text-xs text-slate-500">Searching worldwide locations…</p>}{!loading && suggestions.length === 0 && value.trim().length >= 2 && <p className="px-3 py-3 text-xs text-slate-500">No geocoding match yet. You can still use the entered location.</p>}
@@ -161,17 +166,36 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [flightLocations, setFlightLocations] = useState<string[]>(() => [...PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ', ' : ''}${p.country}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
   const [airportDirectoryRecords, setAirportDirectoryRecords] = useState<AirportRecord[]>([])
   const [cityDirectoryRecords, setCityDirectoryRecords] = useState<CityRecord[]>([])
-  useEffect(() => {
-    let active = true
-    fetch('/data/airport-directory-all.json').then((response) => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> }).then((data) => {
-      if (!active || !Array.isArray(data.airports)) return
-      setAirportDirectory(data.airports)
-      setAirportDirectoryRecords(data.airports)
-      setFlightLocations([...data.airports.map((airport) => `${airport.city} (${airport.code}) - ${airport.name}, ${getAirportDisplayRegion(airport)}${airport.flightable ? '' : ' ? no scheduled service'}`), 'Hunza, Pakistan', 'Swat, Pakistan'])
-      fetch('/data/city-directory.json').then(response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<{ cities: CityRecord[] }> }).then(cityData => { if (active && Array.isArray(cityData.cities)) { setCityDirectory(cityData.cities); setCityDirectoryRecords(cityData.cities); setFlightLocations(current => [...current]) } }).catch(() => { /* Airport code lookup remains available without city suggestions. */ })
-    }).catch(() => { /* Curated airport fallback remains available. */ })
-    return () => { active = false }
-  }, [])
+  const airportDirectoryPromiseRef = useRef<Promise<boolean> | null>(null)
+  const cityDirectoryPromiseRef = useRef<Promise<void> | null>(null)
+  const loadAirportCityDirectories = () => {
+    if (!airportDirectoryPromiseRef.current) {
+      airportDirectoryPromiseRef.current = fetch('/data/airport-directory-all.json')
+        .then(response => { if (!response.ok) throw new Error('Airport directory unavailable'); return response.json() as Promise<{ airports: AirportRecord[] }> })
+        .then(data => {
+          if (!Array.isArray(data.airports)) throw new Error('Airport directory data is invalid')
+          setAirportDirectory(data.airports)
+          setAirportDirectoryRecords(data.airports)
+          setFlightLocations([...data.airports.map(airport => airport.city + ' (' + airport.code + ') - ' + airport.name + ', ' + getAirportDisplayRegion(airport) + (airport.flightable ? '' : ' ? no scheduled service')), 'Hunza, Pakistan', 'Swat, Pakistan'])
+          return true
+        })
+        .catch(() => {
+          airportDirectoryPromiseRef.current = null
+          return false
+        })
+    }
+    void airportDirectoryPromiseRef.current.then(loaded => {
+      if (!loaded || cityDirectoryPromiseRef.current) return
+      cityDirectoryPromiseRef.current = fetch('/data/city-directory.json')
+        .then(response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<{ cities: CityRecord[] }> })
+        .then(cityData => {
+          if (!Array.isArray(cityData.cities)) throw new Error('City directory data is invalid')
+          setCityDirectory(cityData.cities)
+          setCityDirectoryRecords(cityData.cities)
+        })
+        .catch(() => { cityDirectoryPromiseRef.current = null })
+    })
+  }
   const [flightValidationError, setFlightValidationError] = useState('')
   const [dateValidationError, setDateValidationError] = useState('')
   const fromUrl = params.get('tab')
@@ -378,7 +402,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars' || tab === 'transfers') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm traveling for work</Check></div>}
       {tab === 'hotels' && <div className="trexifly-search-row trexifly-stays-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
-        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={value => { setDestination(value); setSelectedStayLocation(null) }} placeholder="Search worldwide cities and destinations" options={LOCATIONS} airportLookup airportDirectoryReady={airportDirectoryRecords.length > 100} airportRecords={airportDirectoryRecords} cityRecords={cityDirectoryRecords} onSelectLocation={setSelectedStayLocation} />
+        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={value => { setDestination(value); setSelectedStayLocation(null) }} placeholder="Search worldwide cities and destinations" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={airportDirectoryRecords.length > 100} airportRecords={airportDirectoryRecords} cityRecords={cityDirectoryRecords} onSelectLocation={setSelectedStayLocation} />
         <TextField title="Check-in" value={depart} onChange={setDepart} placeholder="Check-in" type="date" min={todayIsoDate()} />
         <TextField title="Check-out" value={back} onChange={setBack} placeholder="Check-out" type="date" min={nextIsoDate(depart)} />
         {guestSelector(true, false)}
@@ -388,16 +412,16 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       {tab === 'flights' && <div className="trexifly-search-row trexifly-flights-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
         <SelectField title="Trip type" value={trip} onChange={value => { setTrip(value); setFlightValidationError('') }} options={['Round-trip','One-way','Multi-city']} />
         {trip !== 'Multi-city' ? <>
-          <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={flightLocations} airportLookup airportDirectoryReady={flightLocations.length > 100} />
-          <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={flightLocations.filter(a => a !== from)} airportLookup airportDirectoryReady={flightLocations.length > 100} />
+          <LocationField fieldId="flight-from" title="From" value={from} onChange={setFrom} placeholder="City or airport worldwide" options={flightLocations} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+          <LocationField fieldId="flight-to" title="To" value={to} onChange={setTo} placeholder="Search worldwide city or airport" options={flightLocations.filter(a => a !== from)} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
           <FlightDatePicker value={depart} onChange={setDepart} returnValue={back} onReturnChange={setBack} origin={from} destination={to} tripType={trip} onTripTypeChange={setTrip} />
-        </> : <div className="min-w-0 flex-1 px-2 py-2"><div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-500">Multi-city flight legs (2–4)</span><button type="button" disabled={multiLegs.length >= 4} onClick={() => setMultiLegs(current => [...current, { from: current[current.length - 1]?.to ?? 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(35) }])} className="rounded-lg border border-[var(--primary-green)]/30 px-2.5 py-1.5 text-xs font-bold text-[var(--primary-green)] disabled:opacity-40">+ Add leg</button></div><div className="space-y-2">{multiLegs.map((leg,index) => <div key={index} className="grid gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_auto] sm:items-end"><LocationField fieldId={'multi-from-'+index} title={'Leg '+(index+1)+' · From'} value={leg.from} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,from:value}:item))} placeholder="Origin airport" options={flightLocations} airportLookup airportDirectoryReady={flightLocations.length > 100}/><LocationField fieldId={'multi-to-'+index} title="To" value={leg.to} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,to:value}:item))} placeholder="Destination airport" options={flightLocations} airportLookup airportDirectoryReady={flightLocations.length > 100}/><TextField title="Departure" value={leg.date} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,date:value}:item))} placeholder="Date" type="date" min={todayIsoDate()}/><button type="button" disabled={multiLegs.length <= 2} onClick={() => setMultiLegs(current => current.filter((_,i)=>i!==index))} className="mb-1 rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 disabled:opacity-30">Remove</button></div>)}</div></div>}
+        </> : <div className="min-w-0 flex-1 px-2 py-2"><div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-500">Multi-city flight legs (2–4)</span><button type="button" disabled={multiLegs.length >= 4} onClick={() => setMultiLegs(current => [...current, { from: current[current.length - 1]?.to ?? 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(35) }])} className="rounded-lg border border-[var(--primary-green)]/30 px-2.5 py-1.5 text-xs font-bold text-[var(--primary-green)] disabled:opacity-40">+ Add leg</button></div><div className="space-y-2">{multiLegs.map((leg,index) => <div key={index} className="grid gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_auto] sm:items-end"><LocationField fieldId={'multi-from-'+index} title={'Leg '+(index+1)+' · From'} value={leg.from} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,from:value}:item))} placeholder="Origin airport" options={flightLocations} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100}/><LocationField fieldId={'multi-to-'+index} title="To" value={leg.to} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,to:value}:item))} placeholder="Destination airport" options={flightLocations} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100}/><TextField title="Departure" value={leg.date} onChange={value => setMultiLegs(current => current.map((item,i)=>i===index?{...item,date:value}:item))} placeholder="Date" type="date" min={todayIsoDate()}/><button type="button" disabled={multiLegs.length <= 2} onClick={() => setMultiLegs(current => current.filter((_,i)=>i!==index))} className="mb-1 rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 disabled:opacity-30">Remove</button></div>)}</div></div>}
         {guestSelector(false, true)}
         <button data-search-field="Search" className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)] lg:flex-[0_0_104px] lg:px-3 lg:whitespace-nowrap">Search</button>
       </div>}
       {tab === 'cars' && <><div className="trexifly-search-row trexifly-cars-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
-        <LocationField fieldId="car-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city, or station worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
-        {carDifferent && <div className="min-w-[220px] flex-1"><LocationField fieldId="car-dropoff" title="Drop-off location" value={dropoff} onChange={setDropoff} placeholder="Choose worldwide drop-off location" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} /></div>}
+        <LocationField fieldId="car-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city, or station worldwide" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+        {carDifferent && <div className="min-w-[220px] flex-1"><LocationField fieldId="car-dropoff" title="Drop-off location" value={dropoff} onChange={setDropoff} placeholder="Choose worldwide drop-off location" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} /></div>}
 
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Pick-up date" type="date" min={todayIsoDate()} />
         <TextField title="Time" value={pickupTime} onChange={setPickupTime} placeholder="10:00 AM" type="time" />
@@ -411,8 +435,8 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
       </div>}
       {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[var(--primary-green)]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => { setTransferType('Return'); if (!back) { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); setBack(next.toISOString().slice(0, 10)) } }} className="accent-[var(--primary-green)]" />Return</label></div><div className={'trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch ' + (transferType === 'Return' ? 'lg:flex-wrap lg:items-end' : 'lg:flex-nowrap lg:items-center')}>
-        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
-        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
         <TransferTimeField value={pickupTime} onChange={setPickupTime} />
         {transferType === 'Return' && <><TextField title="Drop-off date" value={back || (() => { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); return next.toISOString().slice(0, 10) })()} onChange={setBack} placeholder="Date" type="date" min={depart || undefined} /><TransferTimeField title="Drop-off time" value={dropTime} onChange={setDropTime} /></>}

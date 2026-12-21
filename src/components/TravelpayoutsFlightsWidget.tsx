@@ -4,7 +4,7 @@ type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string;
 
 export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady }: Props) {
   useEffect(() => {
-    if (window.location.pathname !== '/results') return
+    if (window.location.pathname.replace(/\/+$/, '') !== '/results') return
 
     let readyReported = false
     const notifyReady = () => { if (!readyReported) { readyReported = true; onReady?.() } }
@@ -357,6 +357,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       if (search) {
         setImportant(search, 'width', '100%')
         setImportant(search, 'min-width', '0')
+        setImportant(search, 'min-height', window.matchMedia('(max-width: 639px)').matches ? '450px' : '190px')
         setImportant(search, 'margin', '0 0 20px')
         setImportant(search, 'padding', '20px')
         setImportant(search, 'border', '1px solid #1B5E42')
@@ -416,7 +417,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       if (tickets) {
         setImportant(tickets, 'width', '100%')
         setImportant(tickets, 'min-width', '0')
-        setImportant(tickets, 'min-height', '700px')
+        setImportant(tickets, 'min-height', '900px')
         setImportant(tickets, 'overflow', 'visible')
         setImportant(tickets, '--main-accent', '#154B35')
         setImportant(tickets, '--main-accent-opacified', 'rgba(21, 75, 53, 0.12)')

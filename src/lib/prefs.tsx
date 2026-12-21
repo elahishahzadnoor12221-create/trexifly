@@ -101,33 +101,46 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [theme])
   useEffect(() => {
     const cached = readFxCache()
-    if (cached) {
-      setRates({ ...FALLBACK_RATES, ...cached.rates })
-      setFxStatus('cached')
-      setFxUpdatedAt(cached.updatedAt)
-    }
     const controller = new AbortController()
-    fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('FX service unavailable')
-        return response.json() as Promise<{ result?: string; rates?: Record<string, number>; time_last_update_unix?: number }>
-      })
-      .then((data) => {
-        if (data.result !== 'success' || !data.rates) throw new Error('Invalid FX response')
-        const next = Object.fromEntries(CURRENCIES.flatMap((code) => {
-          const rate = data.rates?.[code]
-          return typeof rate === 'number' && Number.isFinite(rate) && rate > 0 ? [[code, rate]] : []
-        })) as FxRates
-        const updatedAt = (data.time_last_update_unix ?? Math.floor(Date.now() / 1000)) * 1000
-        setRates({ ...FALLBACK_RATES, ...next })
-        setFxStatus('live')
-        setFxUpdatedAt(updatedAt)
-        store(FX_CACHE_KEY, JSON.stringify({ rates: next, updatedAt }))
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFxStatus(cached ? 'cached' : 'fallback')
-      })
-    return () => controller.abort()
+    let idleHandle: number | undefined
+    let fallbackTimer: number | undefined
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    const loadRates = () => {
+      if (controller.signal.aborted) return
+      fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error('FX service unavailable')
+          return response.json() as Promise<{ result?: string; rates?: Record<string, number>; time_last_update_unix?: number }>
+        })
+        .then((data) => {
+          if (data.result !== 'success' || !data.rates) throw new Error('Invalid FX response')
+          const next = Object.fromEntries(CURRENCIES.flatMap((code) => {
+            const rate = data.rates?.[code]
+            return typeof rate === 'number' && Number.isFinite(rate) && rate > 0 ? [[code, rate]] : []
+          })) as FxRates
+          const updatedAt = (data.time_last_update_unix ?? Math.floor(Date.now() / 1000)) * 1000
+          setRates({ ...FALLBACK_RATES, ...next })
+          setFxStatus('live')
+          setFxUpdatedAt(updatedAt)
+          store(FX_CACHE_KEY, JSON.stringify({ rates: next, updatedAt }))
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setFxStatus(cached ? 'cached' : 'fallback')
+        })
+    }
+    if (idleWindow.requestIdleCallback) {
+      idleHandle = idleWindow.requestIdleCallback(loadRates, { timeout: 5000 })
+    } else {
+      fallbackTimer = window.setTimeout(loadRates, 3500)
+    }
+    return () => {
+      controller.abort()
+      if (idleHandle !== undefined) idleWindow.cancelIdleCallback?.(idleHandle)
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer)
+    }
   }, [])
 
   const setTheme = useCallback((next: 'light' | 'dark') => {

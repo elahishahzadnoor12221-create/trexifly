@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
-type Props = { label?: string; active?: boolean; resultsBrandAssets?: boolean }
+type Props = { label?: string; active?: boolean; resultsBrandAssets?: boolean; reserveBrandImage?: boolean }
 
-export function TrexiflySearchLoader({ label = 'Finding the best travel options', active = true, resultsBrandAssets = false }: Props) {
+export function TrexiflySearchLoader({ label = 'Finding the best travel options', active = true, resultsBrandAssets = false, reserveBrandImage = false }: Props) {
   useEffect(() => {
     if (active) document.body.classList.add('trexifly-search-loading')
     else document.body.classList.remove('trexifly-search-loading')
@@ -19,8 +19,8 @@ export function TrexiflySearchLoader({ label = 'Finding the best travel options'
           </span>
         </div>
           {resultsBrandAssets ? <>
-            <img src="/trexifly-loader-light.webp" alt="Trexifly" className="trexifly-search-loader__logo trexifly-search-loader__logo-light" />
-            <img src="/trexifly-loader-dark.webp" alt="Trexifly" className="trexifly-search-loader__logo trexifly-search-loader__logo-dark" />
+            <img src="/trexifly-loader-light.webp" alt="Trexifly" width={reserveBrandImage ? 184 : undefined} height={reserveBrandImage ? 58 : undefined} className="trexifly-search-loader__logo trexifly-search-loader__logo-light" />
+            <img src="/trexifly-loader-dark.webp" alt="Trexifly" width={reserveBrandImage ? 184 : undefined} height={reserveBrandImage ? 58 : undefined} className="trexifly-search-loader__logo trexifly-search-loader__logo-dark" />
           </> : <img src="/trexifly-logo.png" alt="Trexifly" className="trexifly-search-loader__logo" />}
         </div>
         <p className="trexifly-search-loader__label">{label}</p>

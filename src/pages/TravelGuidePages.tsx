@@ -26,17 +26,25 @@ const guides = {
   },
 }
 
+const SEO_TITLES: Record<string, string> = {
+  '/guides/international-airport-transfers': 'International Airport Transfers Guide | Trexifly',
+  '/guides/hunza-skardu-best-time': 'Best Time to Visit Hunza & Skardu | Trexifly',
+  '/guides/smart-flight-comparison-tips': 'Flight Comparison Tips | Baggage & Connections | Trexifly',
+  '/guides/northern-pakistan-road-safety-packing': 'Northern Pakistan Road Safety & Packing Guide | Trexifly',
+}
+
 function Seo({ title, description, path }: { title: string; description: string; path: string }) {
   const location = useLocation()
+  const seoTitle = SEO_TITLES[path] || title
   useEffect(() => {
-    document.title = title
+    document.title = seoTitle
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
     meta.content = description
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', seoTitle)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', 'https://trexifly.com' + path)
-    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', seoTitle)
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description)
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }

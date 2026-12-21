@@ -3,6 +3,14 @@ import { Link, useLocation } from 'react-router'
 
 type GuideId = 'dubai-makkah' | 'london-europe' | 'new-york-toronto' | 'sydney-auckland' | 'northern-pakistan'
 
+const SEO_TITLES: Record<GuideId, string> = {
+  'dubai-makkah': 'Dubai & Makkah Hotel Guide | Areas & Transport | Trexifly',
+  'london-europe': 'London & Europe Hotel Guide | Areas & Rail | Trexifly',
+  'new-york-toronto': 'New York & Toronto Hotel Guide | Transit | Trexifly',
+  'sydney-auckland': 'Sydney & Auckland Hotel Guide | Transport | Trexifly',
+  'northern-pakistan': 'Northern Pakistan Hotels Guide | Hunza & Skardu | Trexifly',
+}
+
 const guides: Record<GuideId, { path: string; title: string; description: string; intro: string; sections: { heading: string; paragraphs: string[]; bullets?: string[] }[] }> = {
   'dubai-makkah': {
     path: '/guides/stays-dubai-makkah',
@@ -76,11 +84,11 @@ export function StaysGuideArticle({ guide }: { guide: GuideId }) {
   const item = guides[guide]
   const location = useLocation()
   useEffect(() => {
-    document.title = item.title + ' | Trexifly'
+    document.title = SEO_TITLES[guide]
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
     meta.content = item.description
-    const pageTitle = item.title + ' | Trexifly'
+    const pageTitle = SEO_TITLES[guide]
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', pageTitle)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', item.description)
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', 'https://trexifly.com' + item.path)

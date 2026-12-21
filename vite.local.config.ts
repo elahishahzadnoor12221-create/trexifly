@@ -20,6 +20,26 @@ function localApiRoutes() {
         res.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Hotel API failed.' }))
       })
     })
+    middlewares.use('/flights/lahore-to-dubai', (req, res, next) => {
+      const requestUrl = new URL(req.originalUrl || req.url || '/', 'http://localhost')
+      if (requestUrl.pathname === '/flights/lahore-to-dubai') {
+        res.statusCode = 308
+        res.setHeader('Location', requestUrl.pathname + '/' + requestUrl.search)
+        res.end()
+        return
+      }
+      next()
+    })
+    middlewares.use('/results', (req, res, next) => {
+      const requestUrl = new URL(req.originalUrl || req.url || '/', 'http://localhost')
+      if (requestUrl.pathname === '/results') {
+        res.statusCode = 308
+        res.setHeader('Location', requestUrl.pathname + '/' + requestUrl.search)
+        res.end()
+        return
+      }
+      next()
+    })
     middlewares.use('/api/affiliates/link', (req, res, next) => {
       if (req.method !== 'GET') { next(); return }
       const requestUrl = new URL(req.originalUrl || req.url || '/', 'http://localhost')

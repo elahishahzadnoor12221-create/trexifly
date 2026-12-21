@@ -122,30 +122,21 @@ function flightAirportCode(value: string): string { return resolveFlightLocation
 
 function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady, flightApiProbeUrl }: { query: SearchQuery; params: URLSearchParams; flightSearchCode: string; flightSearchReady: boolean; flightApiProbeUrl: string }) {
   const [savedNotice, setSavedNotice] = useState('')
-  const [disclaimerReadyForCode, setDisclaimerReadyForCode] = useState('')
+
   const [widgetReadyCode, setWidgetReadyCode] = useState('')
+  // Travelpayouts may normalize flightSearch in-place; this is not a new Trexifly search session.
+  const activeFlightSearchCodeRef = useRef(flightSearchCode)
+  if (!activeFlightSearchCodeRef.current && flightSearchCode) activeFlightSearchCodeRef.current = flightSearchCode
+  const activeFlightSearchCode = activeFlightSearchCodeRef.current
+  const activeFlightSearchReadyRef = useRef(flightSearchReady)
+  if (flightSearchReady) activeFlightSearchReadyRef.current = true
+  const activeFlightSearchReady = activeFlightSearchReadyRef.current
+
   const multiCity = params.get('tripType') === 'multi-city'
-  const handleWidgetReady = useCallback(() => setWidgetReadyCode(flightSearchCode), [flightSearchCode])
-  useEffect(() => { setWidgetReadyCode('') }, [flightSearchCode])
-  const flightLoaderKey = multiCity ? 'multi-city:' + (params.get('flightSegments') ?? '') : flightSearchCode
-  const showSearchLoader = useUnifiedSearchLoader(flightLoaderKey, multiCity || widgetReadyCode === flightSearchCode, Boolean(flightSearchCode) || multiCity)
-  useEffect(() => {
-    setDisclaimerReadyForCode('')
-    if (multiCity) { setDisclaimerReadyForCode(flightSearchCode); return }
-    const resultsRoot = document.querySelector('.results-page')
-    const hasTicketCards = () => {
-      const tickets = document.getElementById('tpwl-tickets')
-      if (!tickets) return false
-      const text = tickets.textContent?.trim() ?? ''
-      const card = tickets.querySelector('[class*="ticket-card"], [class*="flight-card"], [data-testid*="ticket"], article')
-      return Boolean(card || (tickets.children.length > 0 && text.length > 50 && /[0-9]{2,}|[$€£]|select ticket|book/i.test(text)))
-    }
-    const updateDisclosure = () => { if (hasTicketCards()) setDisclaimerReadyForCode(flightSearchCode) }
-    updateDisclosure()
-    const observer = new MutationObserver(updateDisclosure)
-    if (resultsRoot) observer.observe(resultsRoot, { childList: true, subtree: true, characterData: true })
-    return () => observer.disconnect()
-  }, [flightSearchCode, multiCity])
+  const handleWidgetReady = useCallback(() => setWidgetReadyCode(activeFlightSearchCode), [activeFlightSearchCode])
+  const flightLoaderKey = multiCity ? 'multi-city:' + (params.get('flightSegments') ?? '') : activeFlightSearchCode
+  const showSearchLoader = useUnifiedSearchLoader(flightLoaderKey, multiCity || widgetReadyCode === activeFlightSearchCode, Boolean(activeFlightSearchCode) || multiCity)
+
   let multiSegments: Array<{origin:string;destination:string;date:string}> = []
   if (multiCity) { try { multiSegments = JSON.parse(params.get('flightSegments') ?? '[]') as Array<{origin:string;destination:string;date:string}> } catch { multiSegments = [] } }
   const multiLegSearches = multiSegments.map((leg) => {
@@ -164,6 +155,8 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
     setSavedNotice('Itinerary saved to My Trips on this device.')
   }
   return <div data-tpwl-loading={showSearchLoader ? 'true' : 'false'} className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
+    <style>{'body.tpwl-provider-css-guard .site-header > div { max-width: 1280px !important; } body.tpwl-provider-css-guard #tpwl-tickets { min-height: 900px !important; } @media (max-width: 639px) { body.tpwl-provider-css-guard .site-header .trexifly-header-main { min-height: 96px !important; } }'}</style>
+
     <div className="mx-auto max-w-7xl px-3 sm:px-5">
       <div className="mb-2 flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 py-2 dark:border-slate-700">
         <Link to="/?tab=flights#search-widget" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--primary-green)] !bg-[var(--bg-white)] px-3 py-2 text-xs font-semibold !text-[var(--primary-green)] hover:bg-[var(--bg-mint)]"><Icon name="arrowLeft" className="size-3.5" />Back to Search</Link>
@@ -171,23 +164,14 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
       </div>
       {savedNotice && <p role="status" className="mb-2 text-xs font-semibold text-emerald-700">{savedNotice}</p>}
       {multiCity && <section className="mb-3 rounded-xl border border-[var(--border-light)] !bg-[var(--bg-white)] p-3 !text-slate-700"><p className="text-sm font-bold !text-[var(--text-dark)]">Your multi-city itinerary</p><ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700"><span>Leg {index+1}: <strong>{leg.origin} Ã¢â€ â€™ {leg.destination}</strong> · {leg.date}</span>{multiLegSearches[index] ? <a href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[var(--primary-green)] px-3 py-2 font-bold text-white hover:bg-[var(--primary-green-dark)]">Search this leg Ã¢â€ â€”</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}</li>)}</ol><p className="mt-2 text-xs leading-5 !text-slate-600">Each button opens a prefilled live search for that leg, including its date and passenger count. Travelpayouts does not document multi-city prefill in the White Label link format, so these are separate searchesÃ¢â‚¬â€not one combined fare, ticket, or protected connection. A combined multi-city result requires Travelpayouts Search API access.</p></section>}
-      {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={flightSearchReady} flightSearchCode={flightSearchCode} apiProbeUrl={flightApiProbeUrl} onReady={handleWidgetReady}/>)}
-      {!multiCity && (() => {
-        const disclosureReady = Boolean(flightSearchCode && flightSearchReady && !showSearchLoader && disclaimerReadyForCode === flightSearchCode)
-        return <aside
-          id="flight-booking-disclosure"
-          aria-label="Flight booking disclosure"
-          aria-hidden={!disclosureReady}
-          data-disclosure-ready={disclosureReady ? 'true' : 'false'}
-          style={{ display: disclosureReady ? 'block' : 'none' }}
-          className={'mx-auto mt-10 w-full max-w-7xl border-t border-slate-200/70 pt-3 pb-2 text-[10px] leading-4 text-slate-500/80 dark:border-slate-700/60 dark:text-slate-400/70 ' + (disclosureReady ? 'block' : 'hidden')}
-        >
-          <p>Compare current airline options, filters and booking choices here on Trexifly. Final availability, baggage rules, fare conditions and payment terms are confirmed by the selected booking partner.</p>
-          <p className="mt-1">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>
-        </aside>
-      })()}
+      {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={activeFlightSearchReady} flightSearchCode={activeFlightSearchCode} apiProbeUrl={flightApiProbeUrl} onReady={handleWidgetReady}/>)}
+      {(activeFlightSearchCode || multiCity) && <aside id="flight-booking-disclosure" aria-label="Flight booking disclosure" className="mx-auto mt-10 w-full max-w-7xl border-t border-slate-200/70 pt-3 pb-2 text-[10px] leading-4 text-slate-500/80 dark:border-slate-700/60 dark:text-slate-400/70">
+        <p>Compare current airline options, filters and booking choices here on Trexifly. Final availability, baggage rules, fare conditions and payment terms are confirmed by the selected booking partner.</p>
+        <p className="mt-1">Flight prices and availability are provided by Travelpayouts and the selected booking provider. Final fare rules, baggage and payment terms are confirmed at checkout.</p>
+      </aside>}
+
     </div>
-    <TrexiflySearchLoader active={showSearchLoader} resultsBrandAssets label={multiCity ? 'Preparing your flight itinerary' : 'Searching live flight options'} />
+    <TrexiflySearchLoader active={showSearchLoader} resultsBrandAssets reserveBrandImage label={multiCity ? 'Preparing your flight itinerary' : 'Searching live flight options'} />
   </div>
 }
 type SampleKind = 'cars' | 'tours' | 'transfers'

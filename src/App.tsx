@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { Footer, Header, MobileTabBar } from './components/Chrome'
@@ -6,12 +7,11 @@ import { PrefsProvider } from './lib/prefs'
 const Home = lazy(() => import('./pages/Home').then(module => ({ default: module.Home })))
 const Results = lazy(() => import('./pages/Results').then(module => ({ default: module.Results })))
 const MyTrips = lazy(() => import('./pages/MyTrips').then(module => ({ default: module.MyTrips })))
-import type { LandingConfig } from './pages/Landing'
-const Landing = lazy(() => import('./pages/Landing').then(module => ({ default: module.Landing })))
+import { Landing, type LandingConfig } from './pages/Landing'
 import { GuidesPage, LegalPage, WhatsAppFloat } from './pages/TrustPages'
 const GuideIndexEnhancements = lazy(() => import('./pages/TravelGuidePages').then(module => ({ default: module.GuideIndexEnhancements })))
 const TravelGuideArticle = lazy(() => import('./pages/TravelGuidePages').then(module => ({ default: module.TravelGuideArticle })))
-import { TravelAssistant } from './components/TravelAssistant'
+const TravelAssistant = lazy(() => import('./components/TravelAssistant').then(module => ({ default: module.TravelAssistant })))
 import { CookieConsent } from './components/CookieConsent'
 import { RouteMeta } from './components/RouteMeta'
 const AdminAlertsPage = lazy(() => import('./pages/AdminAlertsPage').then(module => ({ default: module.AdminAlertsPage })))
@@ -35,7 +35,7 @@ const seoPages: LandingConfig[] = [
     ],
   },
   {
-    path: '/flights/islamabad-to-london', title: 'Flights from Islamabad to London | Compare Airfares | Trexifly',
+    path: '/flights/islamabad-to-london', title: 'Islamabad to London Flights | Compare Fares | Trexifly',
     description: 'Explore flights from Islamabad to London. Compare dates, connections, airlines and booking options on Trexifly.',
     eyebrow: 'Pakistan to United Kingdom flights', heading: 'Flights from Islamabad to London',
     intro: 'Compare journey options from Islamabad International Airport to London airports. Review connections, total travel time, baggage terms and provider details before booking.',
@@ -98,12 +98,27 @@ function NotFound() {
 }
 
 export function App() {
+  const [assistantReady, setAssistantReady] = useState(false)
+  const footerRoot = document.getElementById('footer-root')
+  useEffect(() => {
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    if (idleWindow.requestIdleCallback) {
+      const handle = idleWindow.requestIdleCallback(() => setAssistantReady(true), { timeout: 8000 })
+      return () => idleWindow.cancelIdleCallback?.(handle)
+    }
+    const timer = window.setTimeout(() => setAssistantReady(true), 5000)
+    return () => window.clearTimeout(timer)
+  }, [])
   return <BrowserRouter><PrefsProvider>
     <ScrollManager />
     <RouteMeta />
     <a href="#main" className="sr-only z-[70] rounded-pill bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
     <Header />
-    <main id="main"><Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}><Routes>
+    <Suspense fallback={<main id="main" className="min-h-[50vh]" aria-busy="true" />}>
+    <main id="main"><Routes>
       <Route index element={<Home />} />
       <Route path="admin/alerts" element={<AdminAlertsPage />} />
       <Route path="admin/affiliates" element={<AdminAffiliatePage />} />
@@ -130,7 +145,11 @@ export function App() {
       <Route path="guides/northern-pakistan-road-safety-packing" element={<TravelGuideArticle guide="road" />} />
       {seoPages.map((page) => <Route key={page.path} path={page.path} element={<Landing config={page} />} />)}
       <Route path="*" element={<NotFound />} />
-    </Routes></Suspense></main>
-    <Footer /><MobileTabBar /><WhatsAppFloat /><TravelAssistant /><CookieConsent />
+    </Routes></main>
+    {footerRoot ? createPortal(<Footer />, footerRoot) : <Footer />}
+    </Suspense>
+    <MobileTabBar /><WhatsAppFloat />
+    <Suspense fallback={null}>{assistantReady ? <TravelAssistant /> : null}</Suspense>
+    <CookieConsent />
   </PrefsProvider></BrowserRouter>
 }

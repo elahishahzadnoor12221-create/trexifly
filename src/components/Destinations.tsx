@@ -136,6 +136,8 @@ export function Destinations() {
                     srcSet={imageUrl(place.image, 480) + ' 480w, ' + imageUrl(place.image, 800) + ' 800w, ' + imageUrl(place.image, 1200) + ' 1200w'}
                     sizes="(min-width:1280px) 290px, (min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw"
                     alt={place.name + ', ' + place.country}
+                    width={800}
+                    height={600}
                     loading="lazy"
                     decoding="async"
                     onError={imgFallback}
