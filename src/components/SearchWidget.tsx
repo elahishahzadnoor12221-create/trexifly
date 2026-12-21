@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Icon, type IconName } from './Icons'
 import { getAirportDisplayRegion, getIataLocationSuggestions, hasExactIataLocationMatch, isoIn, type SearchQuery, PLACES, type AirportRecord, type CityRecord, setAirportDirectory, setCityDirectory, resolveFlightLocationCode } from '../lib/data'
@@ -12,29 +12,34 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'flights', label: 'Flights', icon: 'plane' },
   { id: 'transfers', label: 'Airport Transfers', icon: 'car' },
 ]
-const CURATED_AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ", " : ""}${p.country}`)
 function flightIataCode(value: string): string { return resolveFlightLocationCode(value) }
 function isValidFlightAirport(value: string): boolean { return Boolean(resolveFlightLocationCode(value)) }
-const WORLD_DESTINATIONS = ["Dubai, United Arab Emirates","Abu Dhabi, United Arab Emirates","Doha, Qatar","Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia","Muscat, Oman","Istanbul, Türkiye","Antalya, Türkiye","London, United Kingdom","Manchester, United Kingdom","Paris, France","Nice, France","Amsterdam, Netherlands","Rome, Italy","Milan, Italy","Barcelona, Spain","Madrid, Spain","Zurich, Switzerland","Geneva, Switzerland","Berlin, Germany","Munich, Germany","Vienna, Austria","Prague, Czechia","Athens, Greece","New York, United States","Los Angeles, United States","San Francisco, United States","Miami, United States","Orlando, United States","Toronto, Canada","Vancouver, Canada","Montreal, Canada","Mexico City, Mexico","Cancun, Mexico","São Paulo, Brazil","Rio de Janeiro, Brazil","Buenos Aires, Argentina","Lahore, Pakistan","Islamabad, Pakistan","Karachi, Pakistan","Hunza Valley, Pakistan","Hunza, Pakistan","Swat, Pakistan","Kalam, Pakistan","Skardu, Pakistan","Bangkok, Thailand","Phuket, Thailand","Singapore","Kuala Lumpur, Malaysia","Bali, Indonesia","Jakarta, Indonesia","Hong Kong","Tokyo, Japan","Osaka, Japan","Seoul, South Korea","Shanghai, China","Beijing, China","Delhi, India","Mumbai, India","Goa, India","Colombo, Sri Lanka","Kathmandu, Nepal","Maldives","Sydney, Australia","Melbourne, Australia","Auckland, New Zealand","Cairo, Egypt","Cape Town, South Africa","Johannesburg, South Africa","Nairobi, Kenya","Marrakech, Morocco","Tbilisi, Georgia","Baku, Azerbaijan"]
-const GLOBAL_STAYS_DESTINATIONS = [
-  'Dublin, Ireland','Cork, Ireland','Galway, Ireland','Belfast, Northern Ireland',
-  'Edinburgh, Scotland','Glasgow, Scotland','Lisbon, Portugal','Porto, Portugal',
-  'Copenhagen, Denmark','Stockholm, Sweden','Oslo, Norway','Helsinki, Finland',
-  'Brussels, Belgium','Budapest, Hungary','Warsaw, Poland','Reykjavik, Iceland',
-  'Perth, Australia','Brisbane, Australia','Adelaide, Australia','Canberra, Australia',
-  'Christchurch, New Zealand','Wellington, New Zealand','Queenstown, New Zealand',
-  'Nadi, Fiji','Papeete, French Polynesia','Apia, Samoa','Port Vila, Vanuatu','Suva, Fiji',
-  'Honolulu, United States','Boston, United States','Chicago, United States','Seattle, United States',
-  'Washington, United States','Calgary, Canada','Ottawa, Canada','Quebec City, Canada',
-  'Peshawar, Pakistan','Quetta, Pakistan','Multan, Pakistan','Faisalabad, Pakistan','Gilgit, Pakistan','Chitral, Pakistan'
-]
-const WORLD_LANDMARKS = [
-  'Burj Khalifa, Downtown Dubai, United Arab Emirates','Atlantis The Palm, Palm Jumeirah, Dubai, United Arab Emirates','Burj Al Arab, Jumeirah, Dubai, United Arab Emirates','Dubai Mall, Downtown Dubai, United Arab Emirates','Downtown Dubai, United Arab Emirates','Dubai Marina, United Arab Emirates','Palm Jumeirah, Dubai, United Arab Emirates','Deira, Dubai, United Arab Emirates',
-  'Makkah Clock Royal Tower, Makkah, Saudi Arabia','Makkah Clock Tower, Makkah, Saudi Arabia','Pullman Zamzam Makkah, Makkah, Saudi Arabia','Haram Hotels, Makkah, Saudi Arabia','Anwar Al Madinah Movenpick, Madinah, Saudi Arabia','Madinah Haram Area, Madinah, Saudi Arabia','Jeddah Corniche, Jeddah, Saudi Arabia','King Abdulaziz International Airport, Jeddah, Saudi Arabia','Riyadh, Saudi Arabia',
-  'Pearl Continental Lahore, Lahore, Pakistan','Serena Hotel Islamabad, Islamabad, Pakistan','Marriott Karachi, Karachi, Pakistan','Gulberg, Lahore, Pakistan','F-7, Islamabad, Pakistan','Clifton, Karachi, Pakistan',
-  'Taksim Square, Istanbul, Turkey','Central London, United Kingdom','Heathrow Airport, London, United Kingdom','Hunza Valley, Pakistan','Skardu, Pakistan','Swat Valley, Pakistan','Kalam, Swat, Pakistan','Cappadocia, Turkey'
-]
-const LOCATIONS = [...new Set([...CURATED_AIRPORTS.map(a => a.replace(/ \([A-Z]{3}\)/, ' Airport')), ...WORLD_DESTINATIONS, ...GLOBAL_STAYS_DESTINATIONS, ...WORLD_LANDMARKS])]
+let locationOptionsCache: string[] | undefined
+function getLocationOptions(): string[] {
+  if (locationOptionsCache) return locationOptionsCache
+  const CURATED_AIRPORTS = PLACES.filter((p) => p.code).map((p) => `${p.city} (${p.code}) - ${p.airport ? p.airport + ", " : ""}${p.country}`)
+  const WORLD_DESTINATIONS = ["Dubai, United Arab Emirates","Abu Dhabi, United Arab Emirates","Doha, Qatar","Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia","Muscat, Oman","Istanbul, Türkiye","Antalya, Türkiye","London, United Kingdom","Manchester, United Kingdom","Paris, France","Nice, France","Amsterdam, Netherlands","Rome, Italy","Milan, Italy","Barcelona, Spain","Madrid, Spain","Zurich, Switzerland","Geneva, Switzerland","Berlin, Germany","Munich, Germany","Vienna, Austria","Prague, Czechia","Athens, Greece","New York, United States","Los Angeles, United States","San Francisco, United States","Miami, United States","Orlando, United States","Toronto, Canada","Vancouver, Canada","Montreal, Canada","Mexico City, Mexico","Cancun, Mexico","São Paulo, Brazil","Rio de Janeiro, Brazil","Buenos Aires, Argentina","Lahore, Pakistan","Islamabad, Pakistan","Karachi, Pakistan","Hunza Valley, Pakistan","Hunza, Pakistan","Swat, Pakistan","Kalam, Pakistan","Skardu, Pakistan","Bangkok, Thailand","Phuket, Thailand","Singapore","Kuala Lumpur, Malaysia","Bali, Indonesia","Jakarta, Indonesia","Hong Kong","Tokyo, Japan","Osaka, Japan","Seoul, South Korea","Shanghai, China","Beijing, China","Delhi, India","Mumbai, India","Goa, India","Colombo, Sri Lanka","Kathmandu, Nepal","Maldives","Sydney, Australia","Melbourne, Australia","Auckland, New Zealand","Cairo, Egypt","Cape Town, South Africa","Johannesburg, South Africa","Nairobi, Kenya","Marrakech, Morocco","Tbilisi, Georgia","Baku, Azerbaijan"]
+  const GLOBAL_STAYS_DESTINATIONS = [
+    'Dublin, Ireland','Cork, Ireland','Galway, Ireland','Belfast, Northern Ireland',
+    'Edinburgh, Scotland','Glasgow, Scotland','Lisbon, Portugal','Porto, Portugal',
+    'Copenhagen, Denmark','Stockholm, Sweden','Oslo, Norway','Helsinki, Finland',
+    'Brussels, Belgium','Budapest, Hungary','Warsaw, Poland','Reykjavik, Iceland',
+    'Perth, Australia','Brisbane, Australia','Adelaide, Australia','Canberra, Australia',
+    'Christchurch, New Zealand','Wellington, New Zealand','Queenstown, New Zealand',
+    'Nadi, Fiji','Papeete, French Polynesia','Apia, Samoa','Port Vila, Vanuatu','Suva, Fiji',
+    'Honolulu, United States','Boston, United States','Chicago, United States','Seattle, United States',
+    'Washington, United States','Calgary, Canada','Ottawa, Canada','Quebec City, Canada',
+    'Peshawar, Pakistan','Quetta, Pakistan','Multan, Pakistan','Faisalabad, Pakistan','Gilgit, Pakistan','Chitral, Pakistan'
+  ]
+  const WORLD_LANDMARKS = [
+    'Burj Khalifa, Downtown Dubai, United Arab Emirates','Atlantis The Palm, Palm Jumeirah, Dubai, United Arab Emirates','Burj Al Arab, Jumeirah, Dubai, United Arab Emirates','Dubai Mall, Downtown Dubai, United Arab Emirates','Downtown Dubai, United Arab Emirates','Dubai Marina, United Arab Emirates','Palm Jumeirah, Dubai, United Arab Emirates','Deira, Dubai, United Arab Emirates',
+    'Makkah Clock Royal Tower, Makkah, Saudi Arabia','Makkah Clock Tower, Makkah, Saudi Arabia','Pullman Zamzam Makkah, Makkah, Saudi Arabia','Haram Hotels, Makkah, Saudi Arabia','Anwar Al Madinah Movenpick, Madinah, Saudi Arabia','Madinah Haram Area, Madinah, Saudi Arabia','Jeddah Corniche, Jeddah, Saudi Arabia','King Abdulaziz International Airport, Jeddah, Saudi Arabia','Riyadh, Saudi Arabia',
+    'Pearl Continental Lahore, Lahore, Pakistan','Serena Hotel Islamabad, Islamabad, Pakistan','Marriott Karachi, Karachi, Pakistan','Gulberg, Lahore, Pakistan','F-7, Islamabad, Pakistan','Clifton, Karachi, Pakistan',
+    'Taksim Square, Istanbul, Turkey','Central London, United Kingdom','Heathrow Airport, London, United Kingdom','Hunza Valley, Pakistan','Skardu, Pakistan','Swat Valley, Pakistan','Kalam, Swat, Pakistan','Cappadocia, Turkey'
+  ]
+  locationOptionsCache = [...new Set([...CURATED_AIRPORTS.map(a => a.replace(/ \([A-Z]{3}\)/, ' Airport')), ...WORLD_DESTINATIONS, ...GLOBAL_STAYS_DESTINATIONS, ...WORLD_LANDMARKS])]
+  return locationOptionsCache
+}
 const field = 'min-w-0 w-full border-0 bg-transparent px-3 py-3 text-sm text-[var(--text-dark)] outline-none placeholder:text-slate-500 dark:text-white'
 const label = 'mb-1 block text-[11px] font-semibold text-slate-500'
 const cell = 'min-w-0 flex-1 border-b border-slate-200 px-2 py-1 sm:border-b-0 sm:border-r last:border-0'
@@ -48,19 +53,25 @@ function SelectField({ title, value, onChange, options, wide = false }: { title:
 function TextField({ title, value, onChange, placeholder, type = 'text', min }: { title: string; value: string; onChange: (value: string) => void; placeholder: string; type?: string; min?: string }) {
   return <label data-search-field={title} className={cell + (type === 'date' ? ' sm:min-w-[156px]' : '')}><span className={label}>{title}</span><input className={field + (type === 'date' ? ' pr-10' : '')} type={type} min={min} value={value} placeholder={placeholder} autoComplete="off" onChange={e => onChange(e.target.value)} /></label>
 }
-const TRANSFER_TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
+let transferTimeOptionsCache: { value: string; label: string }[] | undefined
+function getTransferTimeOptions() {
+  if (transferTimeOptionsCache) return transferTimeOptionsCache
+  transferTimeOptionsCache = Array.from({ length: 48 }, (_, index) => {
   const hour = Math.floor(index / 2)
   const minute = index % 2 === 0 ? '00' : '30'
   const displayHour = hour % 12 || 12
   const period = hour < 12 ? 'AM' : 'PM'
   return { value: `${String(hour).padStart(2, '0')}:${minute}`, label: `${displayHour}:${minute} ${period}` }
-})
+  })
+  return transferTimeOptionsCache
+}
 function TransferTimeField({ value, onChange, title = 'Pick-up time' }: { value: string; onChange: (value: string) => void; title?: string }) {
+  const options = getTransferTimeOptions()
   return <label data-search-field={title} className={cell + ' relative sm:min-w-[125px]'}>
     <span className={label}>{title}</span>
     <div className="relative min-w-0">
       <select className={field + ' appearance-none pr-7'} value={value} onChange={event => onChange(event.target.value)}>
-        {TRANSFER_TIME_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <Icon name="chevronDown" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-300" />
     </div>
@@ -202,8 +213,84 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const validTab = TABS.some(t => t.id === fromUrl) ? fromUrl as Tab : undefined
   const [tab, setTab] = useState<Tab>(params.get('type') === 'transfers' || params.get('service') === 'airport-transfer' ? 'transfers' : initial?.type === 'hotels' ? 'hotels' : initial?.type === 'flights' ? 'flights' : initial?.type === 'cars' ? 'cars' : initial?.type === 'tours' ? 'tours' : validTab ?? 'hotels')
   useEffect(() => { if (validTab) setTab(validTab) }, [validTab])
-  const [destination, setDestination] = useState(initial?.to ?? 'Dubai')
-  const [selectedStayLocation, setSelectedStayLocation] = useState<AirportCitySelection | null>(null)
+  const locationOptions = useMemo(() => tab === 'flights' ? [] : getLocationOptions(), [tab])
+  type NonFlightSearchState = {
+    destination: string
+    selectedStayLocation: AirportCitySelection | null
+    roomCount: number
+    pickup: string
+    dropoff: string
+    pickupTime: string
+    dropTime: string
+    transferType: string
+    passengers: string
+    activityDate: string
+    carDifferent: boolean
+    workTrip: boolean
+    entireHome: boolean
+    driverAgeValue: string
+    luggage: string
+  }
+  const createNonFlightSearchState = (): NonFlightSearchState => ({
+    destination: initial?.to ?? 'Dubai',
+    selectedStayLocation: null,
+    roomCount: initial?.rooms ?? 1,
+    pickup: initial?.from ?? 'Dubai International Airport',
+    dropoff: initial?.to ?? 'Dubai International Airport',
+    pickupTime: params.get('pickupTime') ?? '10:00',
+    dropTime: params.get('dropTime') ?? '10:00',
+    transferType: 'One-way',
+    passengers: String(Math.min(6, Math.max(1, Number(params.get('passengers') ?? 2) || 2))) + ' passengers',
+    activityDate: initial?.out ?? params.get('out') ?? '',
+    carDifferent: Boolean(initial?.from && initial?.to && initial.from !== initial.to),
+    workTrip: false,
+    entireHome: false,
+    driverAgeValue: params.get('driverAge') ?? '35',
+    luggage: '2 bags',
+  })
+  const [nonFlightState, setNonFlightState] = useState<NonFlightSearchState | null>(() => tab === 'flights' ? null : createNonFlightSearchState())
+  useEffect(() => {
+    if (tab !== 'flights') setNonFlightState(current => current ?? createNonFlightSearchState())
+  }, [tab])
+  const updateNonFlightState = <K extends keyof NonFlightSearchState,>(key: K, update: SetStateAction<NonFlightSearchState[K]>) => {
+    setNonFlightState(current => {
+      const state = current ?? createNonFlightSearchState()
+      const nextValue = typeof update === 'function'
+        ? (update as (previous: NonFlightSearchState[K]) => NonFlightSearchState[K])(state[key])
+        : update
+      return { ...state, [key]: nextValue }
+    })
+  }
+  const destination = nonFlightState?.destination ?? (initial?.to ?? 'Dubai')
+  const setDestination = (value: SetStateAction<string>) => updateNonFlightState('destination', value)
+  const selectedStayLocation = nonFlightState?.selectedStayLocation ?? null
+  const setSelectedStayLocation = (value: SetStateAction<AirportCitySelection | null>) => updateNonFlightState('selectedStayLocation', value)
+  const roomCount = nonFlightState?.roomCount ?? (initial?.rooms ?? 1)
+  const setRoomCount = (value: SetStateAction<number>) => updateNonFlightState('roomCount', value)
+  const pickup = nonFlightState?.pickup ?? (initial?.from ?? 'Dubai International Airport')
+  const setPickup = (value: SetStateAction<string>) => updateNonFlightState('pickup', value)
+  const dropoff = nonFlightState?.dropoff ?? (initial?.to ?? 'Dubai International Airport')
+  const setDropoff = (value: SetStateAction<string>) => updateNonFlightState('dropoff', value)
+  const pickupTime = nonFlightState?.pickupTime ?? (params.get('pickupTime') ?? '10:00')
+  const setPickupTime = (value: SetStateAction<string>) => updateNonFlightState('pickupTime', value)
+  const dropTime = nonFlightState?.dropTime ?? (params.get('dropTime') ?? '10:00')
+  const setDropTime = (value: SetStateAction<string>) => updateNonFlightState('dropTime', value)
+  const transferType = nonFlightState?.transferType ?? 'One-way'
+  const setTransferType = (value: SetStateAction<string>) => updateNonFlightState('transferType', value)
+  const passengers = nonFlightState?.passengers ?? (String(Math.min(6, Math.max(1, Number(params.get('passengers') ?? 2) || 2))) + ' passengers')
+  const setPassengers = (value: SetStateAction<string>) => updateNonFlightState('passengers', value)
+  const activityDate = nonFlightState?.activityDate ?? (initial?.out ?? params.get('out') ?? '')
+  const setActivityDate = (value: SetStateAction<string>) => updateNonFlightState('activityDate', value)
+  const carDifferent = nonFlightState?.carDifferent ?? Boolean(initial?.from && initial?.to && initial.from !== initial.to)
+  const setCarDifferent = (value: SetStateAction<boolean>) => updateNonFlightState('carDifferent', value)
+  const workTrip = nonFlightState?.workTrip ?? false
+  const setWorkTrip = (value: SetStateAction<boolean>) => updateNonFlightState('workTrip', value)
+  const entireHome = nonFlightState?.entireHome ?? false
+  const setEntireHome = (value: SetStateAction<boolean>) => updateNonFlightState('entireHome', value)
+  const driverAgeValue = nonFlightState?.driverAgeValue ?? (params.get('driverAge') ?? '35')
+  const setDriverAgeValue = (value: SetStateAction<string>) => updateNonFlightState('driverAgeValue', value)
+  const luggage = nonFlightState?.luggage ?? '2 bags'
+  const setLuggage = (value: SetStateAction<string>) => updateNonFlightState('luggage', value)
   const [from, setFrom] = useState(initial?.from ?? 'Lahore (LHE)')
   const [to, setTo] = useState(initial?.to ?? 'Dubai (DXB)')
   const tabRef = useRef<Tab>(tab)
@@ -236,7 +323,6 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [adults, setAdults] = useState(initial?.adults ?? 2)
   const [children, setChildren] = useState(initial?.children ?? 0)
   const [infants, setInfants] = useState(0)
-  const [roomCount, setRoomCount] = useState(initial?.rooms ?? 1)
   const [childAges, setChildAges] = useState<number[]>(() => Array.from({ length: initial?.children ?? 0 }, (_, index) => Math.min(12, Math.max(2, initial?.childAges?.[index] ?? 2))))
   const [guestOpen, setGuestOpen] = useState(false)
   const guestSelectorRef = useRef<HTMLDivElement>(null)
@@ -252,18 +338,6 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     return () => { document.removeEventListener('pointerdown', onPointerDown); document.removeEventListener('keydown', onKeyDown) }
   }, [guestOpen])
   const [cabinClass, setCabinClass] = useState(initial?.pax?.match(/(Economy|Business|First Class)/i)?.[1] ?? 'Economy')
-  const [pickup, setPickup] = useState(initial?.from ?? 'Dubai International Airport')
-  const [dropoff, setDropoff] = useState(initial?.to ?? 'Dubai International Airport')
-  const [pickupTime, setPickupTime] = useState(params.get('pickupTime') ?? '10:00')
-  const [dropTime, setDropTime] = useState(params.get('dropTime') ?? '10:00')
-  const [transferType, setTransferType] = useState('One-way')
-  const [passengers, setPassengers] = useState(String(Math.min(6, Math.max(1, Number(params.get('passengers') ?? 2) || 2))) + ' passengers')
-  const [activityDate, setActivityDate] = useState(initial?.out ?? params.get('out') ?? '')
-  const [carDifferent, setCarDifferent] = useState(Boolean(initial?.from && initial?.to && initial.from !== initial.to))
-  const [workTrip, setWorkTrip] = useState(false)
-  const [entireHome, setEntireHome] = useState(false)
-  const [driverAgeValue, setDriverAgeValue] = useState(params.get('driverAge') ?? '35')
-  const [luggage, setLuggage] = useState('2 bags')
   const sameTransferLocations = pickup.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === dropoff.trim().replace(/\s+/g, ' ').toLocaleLowerCase() && pickup.trim().length > 0
 
   const copy = useMemo(() => ({
@@ -402,7 +476,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       {dateValidationError && (tab === 'flights' || tab === 'hotels' || tab === 'cars' || tab === 'transfers') && <p role="alert" className="m-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{dateValidationError}</p>}
       {tab === 'hotels' && <div aria-label="Stay preferences" className="flex flex-wrap items-center justify-start gap-x-6 gap-y-2 border-b border-slate-100 px-3 py-2 sm:justify-end"><Check><input type="checkbox" checked={entireHome} onChange={e => setEntireHome(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm looking for an entire home or apartment</Check><Check><input type="checkbox" checked={workTrip} onChange={e => setWorkTrip(e.target.checked)} className="size-4 accent-[var(--primary-green)]"/>I'm traveling for work</Check></div>}
       {tab === 'hotels' && <div className="trexifly-search-row trexifly-stays-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch lg:flex-nowrap lg:items-center">
-        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={value => { setDestination(value); setSelectedStayLocation(null) }} placeholder="Search worldwide cities and destinations" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={airportDirectoryRecords.length > 100} airportRecords={airportDirectoryRecords} cityRecords={cityDirectoryRecords} onSelectLocation={setSelectedStayLocation} />
+        <LocationField fieldId="hotel-destination" title="Destination" value={destination} onChange={value => { setDestination(value); setSelectedStayLocation(null) }} placeholder="Search worldwide cities and destinations" options={locationOptions} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={airportDirectoryRecords.length > 100} airportRecords={airportDirectoryRecords} cityRecords={cityDirectoryRecords} onSelectLocation={setSelectedStayLocation} />
         <TextField title="Check-in" value={depart} onChange={setDepart} placeholder="Check-in" type="date" min={todayIsoDate()} />
         <TextField title="Check-out" value={back} onChange={setBack} placeholder="Check-out" type="date" min={nextIsoDate(depart)} />
         {guestSelector(true, false)}
@@ -420,8 +494,8 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <button data-search-field="Search" className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)] lg:flex-[0_0_104px] lg:px-3 lg:whitespace-nowrap">Search</button>
       </div>}
       {tab === 'cars' && <><div className="trexifly-search-row trexifly-cars-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
-        <LocationField fieldId="car-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city, or station worldwide" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
-        {carDifferent && <div className="min-w-[220px] flex-1"><LocationField fieldId="car-dropoff" title="Drop-off location" value={dropoff} onChange={setDropoff} placeholder="Choose worldwide drop-off location" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} /></div>}
+        <LocationField fieldId="car-pickup" title="Pick-up location" value={pickup} onChange={setPickup} placeholder="Airport, city, or station worldwide" options={locationOptions} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+        {carDifferent && <div className="min-w-[220px] flex-1"><LocationField fieldId="car-dropoff" title="Drop-off location" value={dropoff} onChange={setDropoff} placeholder="Choose worldwide drop-off location" options={locationOptions} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} /></div>}
 
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Pick-up date" type="date" min={todayIsoDate()} />
         <TextField title="Time" value={pickupTime} onChange={setPickupTime} placeholder="10:00 AM" type="time" />
@@ -430,13 +504,13 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
       </div><div className="trexifly-car-options flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 px-3 pt-3"><label className="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" checked={carDifferent} onChange={e => setCarDifferent(e.target.checked)} className="size-4 accent-[var(--primary-green)]" />Drop car off at different location</label><div className="w-44"><SelectField title="Driver age" value={driverAgeValue} onChange={setDriverAgeValue} options={['18','21','25','30','35','40','50','60','65','70']} /></div></div></>}
       {tab === 'tours' && <div className="trexifly-search-row trexifly-tours-row flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
-        <LocationField fieldId="tour-destination" title="Destination" value={destination} onChange={setDestination} placeholder="Search any city worldwide" options={LOCATIONS} />
+        <LocationField fieldId="tour-destination" title="Destination" value={destination} onChange={setDestination} placeholder="Search any city worldwide" options={locationOptions} />
         <TextField title="Dates" value={activityDate} onChange={setActivityDate} placeholder="Select dates" type="date" />
         <button className="m-1 rounded-xl bg-[var(--primary-green)] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-[var(--primary-green)]/10 hover:bg-[var(--primary-green-dark)]">Search</button>
       </div>}
       {tab === 'transfers' && <><div className="flex gap-5 px-3 pb-3 pt-1"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'One-way'} onChange={() => setTransferType('One-way')} className="accent-[var(--primary-green)]" />One-way</label><label className="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="transfer-type" checked={transferType === 'Return'} onChange={() => { setTransferType('Return'); if (!back) { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); setBack(next.toISOString().slice(0, 10)) } }} className="accent-[var(--primary-green)]" />Return</label></div><div className={'trexifly-search-row trexifly-transfer-fields flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch ' + (transferType === 'Return' ? 'lg:flex-wrap lg:items-end' : 'lg:flex-nowrap lg:items-center')}>
-        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
-        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={LOCATIONS} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-pickup" title="Pick-up location" value={pickup} onChange={value => { setPickup(value); setDateValidationError('') }} placeholder="Airport, city or address worldwide" options={locationOptions} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
+        <LocationField fieldId="transfer-destination" title="Destination" value={dropoff} onChange={value => { setDropoff(value); setDateValidationError('') }} placeholder="Hotels, landmarks or addresses in pickup country" options={locationOptions} airportLookup onDirectoryRequest={loadAirportCityDirectories} airportDirectoryReady={flightLocations.length > 100} />
         <TextField title="Pick-up date" value={depart} onChange={setDepart} placeholder="Date" type="date" />
         <TransferTimeField value={pickupTime} onChange={setPickupTime} />
         {transferType === 'Return' && <><TextField title="Drop-off date" value={back || (() => { const next = new Date((depart || isoIn(0)) + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1); return next.toISOString().slice(0, 10) })()} onChange={setBack} placeholder="Date" type="date" min={depart || undefined} /><TransferTimeField title="Drop-off time" value={dropTime} onChange={setDropTime} /></>}
