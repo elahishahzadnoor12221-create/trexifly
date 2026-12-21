@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { SearchWidget } from '../components/SearchWidget'
 import { Icon } from '../components/Icons'
 import type { SearchQuery } from '../lib/data'
+
+const SearchWidget = lazy(() => import('../components/SearchWidget').then((module) => ({ default: module.SearchWidget })))
 
 export type LandingConfig = {
   path: string
@@ -39,7 +40,22 @@ const LANDING_CONTENT: Record<string, { heading: string; paragraphs: string[]; l
 }
 
 export function Landing({ config }: { config: LandingConfig }) {
+  const isLahoreDubai = config.path === '/flights/lahore-to-dubai'
+  const [searchWidgetReady, setSearchWidgetReady] = useState(!isLahoreDubai)
   const [belowFoldReady, setBelowFoldReady] = useState(false)
+
+  useEffect(() => {
+    if (!isLahoreDubai) return
+    let firstFrame = 0
+    let secondFrame = 0
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => setSearchWidgetReady(true))
+    })
+    return () => {
+      window.cancelAnimationFrame(firstFrame)
+      window.cancelAnimationFrame(secondFrame)
+    }
+  }, [isLahoreDubai])
 
   useEffect(() => {
     if (config.path === '/flights/lahore-to-dubai') return
@@ -119,8 +135,8 @@ export function Landing({ config }: { config: LandingConfig }) {
               <span className="inline-flex items-center gap-1.5"><Icon name="shield" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Clear partner pricing</span>
             </div>
           </div>
-          <div className={(config.path === '/flights/lahore-to-dubai' ? 'min-h-[600px] sm:min-h-[240px] ' : '') + "rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4 [html[data-theme=dark]_&_label]:!text-slate-100 [html[data-theme=dark]_&_label_span]:!text-slate-100 [html[data-theme=dark]_&_input]:!text-white [html[data-theme=dark]_&_select]:!text-white [html[data-theme=dark]_&_input::placeholder]:!text-slate-300 [html[data-theme=dark]_&_div[data-search-field='Travellers']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>button]:!text-white [html[data-theme=dark]_&_div[data-search-field*='Departure']>button_svg]:!text-slate-200"}>
-            <SearchWidget initial={config.search} compact />
+          <div className={(config.path === '/flights/lahore-to-dubai' ? 'min-h-[787px] sm:min-h-[326px] ' : '') + "rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4 [html[data-theme=dark]_&_label]:!text-slate-100 [html[data-theme=dark]_&_label_span]:!text-slate-100 [html[data-theme=dark]_&_input]:!text-white [html[data-theme=dark]_&_select]:!text-white [html[data-theme=dark]_&_input::placeholder]:!text-slate-300 [html[data-theme=dark]_&_div[data-search-field='Travellers']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>button]:!text-white [html[data-theme=dark]_&_div[data-search-field*='Departure']>button_svg]:!text-slate-200"}>
+            {searchWidgetReady && <Suspense fallback={null}><SearchWidget initial={config.search} compact /></Suspense>}
           </div>
         </section>
         {config.path !== '/flights/lahore-to-dubai' && belowFoldReady && <section className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">

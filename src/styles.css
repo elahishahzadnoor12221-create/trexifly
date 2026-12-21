@@ -2416,8 +2416,11 @@ html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions
   line-gap-override: 0%;
 }
 #search-widget [role="tablist"] button[role="tab"],
-header.site-header nav.no-scrollbar a.inline-flex {
-  font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", Inter, system-ui, sans-serif;
+header.site-header nav.no-scrollbar a.inline-flex,
+header.site-header .trexifly-header-actions,
+.landing-page nav[aria-label="Breadcrumb"],
+.trexifly-cookie-consent {
+  font-family: "Plus Jakarta Sans Fallback", "Plus Jakarta Sans", Inter, system-ui, sans-serif;
 }
 .landing-page p.mt-4 {
   font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", Inter, system-ui, sans-serif;
