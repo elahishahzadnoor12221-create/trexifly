@@ -2343,12 +2343,22 @@ html[data-theme="dark"] #main #search-widget form input[type="date"]::-webkit-ca
 }
 
 
-/* Reserve flight widget slots before Travelpayouts mounts; allow content to grow naturally. */
-.tpwl-results-widget #tpwl-search { min-height:190px; }
-.tpwl-results-widget #tpwl-tickets { min-height:900px; overflow:visible; }
-@media (max-width: 639px) {
-  .tpwl-results-widget #tpwl-search { min-height:450px; }
+/* Native Trexifly SearchWidget replaces the duplicate provider form; keep the host mounted off-canvas for the widget runtime. */
+.tpwl-results-widget #tpwl-search {
+  position:absolute !important; left:-10000px !important; top:auto !important; width:1px !important; height:1px !important; min-height:0 !important;
+  margin:0 !important; padding:0 !important; border:0 !important; overflow:hidden !important; clip-path:inset(50%) !important;
+  opacity:0 !important; pointer-events:none !important;
 }
+.tpwl-results-widget #tpwl-tickets { min-height:900px; overflow:visible; }
+#tpwl-tickets [class*="nearby" i], #tpwl-tickets [data-testid*="nearby" i], #tpwl-tickets [aria-label*="nearby" i] { color:#14251F !important; -webkit-text-fill-color:#14251F !important; font-weight:750 !important; opacity:1 !important; }
+#tpwl-tickets [class*="nearby" i] *, #tpwl-tickets [data-testid*="nearby" i] *, #tpwl-tickets [aria-label*="nearby" i] * { color:#14251F !important; -webkit-text-fill-color:#14251F !important; font-weight:700 !important; opacity:1 !important; }
+#tpwl-tickets [class*="nearby" i] [aria-pressed="true"], #tpwl-tickets [class*="nearby" i] [aria-selected="true"], #tpwl-tickets [class*="nearby" i] [class*="active" i], #tpwl-tickets [class*="nearby" i] [class*="selected" i], #tpwl-tickets [class*="nearby" i] button[aria-pressed="true"][class*="active" i], #tpwl-tickets [class*="nearby" i] button[aria-selected="true"][class*="selected" i] { background:#D4AF37 !important; border-color:#A67C00 !important; color:#14251F !important; -webkit-text-fill-color:#14251F !important; font-weight:850 !important; }
+#tpwl-tickets [class*="nearby" i] { background-color:#EDF4EF !important; }
+html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] { background-color:#1B3028 !important; }
+html[data-theme="dark"] #tpwl-tickets [class*="nearby" i], html[data-theme="dark"] #tpwl-tickets [data-testid*="nearby" i], html[data-theme="dark"] #tpwl-tickets [aria-label*="nearby" i] { background-color:#1B3028 !important; color:#F8FAFC !important; -webkit-text-fill-color:#F8FAFC !important; }
+html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] *, html[data-theme="dark"] #tpwl-tickets [data-testid*="nearby" i] *, html[data-theme="dark"] #tpwl-tickets [aria-label*="nearby" i] * { color:#F8FAFC !important; -webkit-text-fill-color:#F8FAFC !important; }
+html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] [aria-pressed="true"], html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] [aria-selected="true"], html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] [class*="active" i], html[data-theme="dark"] #tpwl-tickets [class*="nearby" i] [class*="selected" i] { background:#D4AF37 !important; border-color:#A67C00 !important; color:#14251F !important; -webkit-text-fill-color:#14251F !important; font-weight:850 !important; }
+
 /* Dark-mode location suggestions: scoped to the Trexifly native search form only. */
 html[data-theme="dark"] #main #search-widget form .trexifly-location-suggestions {
   color: #1A2421 !important;

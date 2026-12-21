@@ -318,11 +318,11 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   }, [])
   const [depart, setDepart] = useState(initial?.out ?? isoIn(21))
   const [back, setBack] = useState(initial?.back ?? isoIn(28))
-  const [trip, setTrip] = useState('Round-trip')
+  const [trip, setTrip] = useState(initial?.back && initial.back === initial.out ? 'One-way' : 'Round-trip')
   const [multiLegs, setMultiLegs] = useState(() => [{ from: 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(21) }, { from: 'Madinah (MED)', to: 'Lahore (LHE)', date: isoIn(28) }])
   const [adults, setAdults] = useState(initial?.adults ?? 2)
   const [children, setChildren] = useState(initial?.children ?? 0)
-  const [infants, setInfants] = useState(0)
+  const [infants, setInfants] = useState(() => Math.min(9, Math.max(0, Number(new URLSearchParams(window.location.search).get('infants') ?? 0) || 0)))
   const [childAges, setChildAges] = useState<number[]>(() => Array.from({ length: initial?.children ?? 0 }, (_, index) => Math.min(12, Math.max(2, initial?.childAges?.[index] ?? 2))))
   const [guestOpen, setGuestOpen] = useState(false)
   const guestSelectorRef = useRef<HTMLDivElement>(null)
@@ -450,7 +450,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       }
 
       if (tab === 'flights') {
-        window.location.assign(`/results?${query.toString()}`)
+        await navigate(`/results?${query.toString()}`, { preventScrollReset: true })
         return
       }
       await navigate(`/results?${query.toString()}`, { preventScrollReset: true })

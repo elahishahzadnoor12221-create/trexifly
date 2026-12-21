@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 
 type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string; onReady?: () => void }
 
@@ -9,9 +9,8 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
     let readyReported = false
     const notifyReady = () => { if (!readyReported) { readyReported = true; onReady?.() } }
     const hasMountedProviderContent = () => {
-      const search = document.getElementById('tpwl-search')
       const tickets = document.getElementById('tpwl-tickets')
-      return Boolean(search?.querySelector('iframe') || tickets?.querySelector('iframe') || (search && search.children.length > 0) || (tickets && tickets.children.length > 0))
+      return Boolean(tickets?.querySelector('iframe') || (tickets && tickets.children.length > 0))
     }
     const readinessObserver = new MutationObserver(() => { if (hasMountedProviderContent()) notifyReady() })
     readinessObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'], characterData: true })
@@ -169,6 +168,35 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         if (!childAlreadyMatches) element.classList.add('tpwl-transient-status-hidden')
       })
     }
+    const applyNearbyDateContrast = (root: ParentNode) => {
+      const nodes = Array.from(root.querySelectorAll<HTMLElement>('*'))
+      const label = nodes.find(element => /prices for nearby dates/i.test((element.textContent ?? '').replace(/\s+/g, ' ').trim()) && !Array.from(element.children).some(child => /prices for nearby dates/i.test((child.textContent ?? '').replace(/\s+/g, ' ').trim())))
+      if (!label) return
+      let strip = label
+      for (let depth = 0; depth < 4 && strip.parentElement; depth++) {
+        strip = strip.parentElement
+        if (/nearby|date|price|calendar/i.test(String(strip.className) + ' ' + (strip.getAttribute('data-testid') ?? ''))) break
+      }
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+      setImportant(strip, 'background-color', dark ? '#1B3028' : '#EDF4EF')
+      setImportant(strip, 'color', dark ? '#F8FAFC' : '#14251F')
+      setImportant(strip, 'font-weight', '750')
+      setImportant(strip, 'opacity', '1')
+      strip.querySelectorAll<HTMLElement>('*').forEach(element => {
+        setImportant(element, 'color', dark ? '#F8FAFC' : '#14251F')
+        setImportant(element, '-webkit-text-fill-color', dark ? '#F8FAFC' : '#14251F')
+        setImportant(element, 'font-weight', '700')
+        setImportant(element, 'opacity', '1')
+      })
+      strip.querySelectorAll<HTMLElement>('button[aria-pressed="true"], [aria-selected="true"], [data-selected="true"], [class*="active" i], [class*="selected" i]').forEach(element => {
+        setImportant(element, 'background-color', '#D4AF37')
+        setImportant(element, 'border-color', '#A67C00')
+        setImportant(element, 'color', '#14251F')
+        setImportant(element, '-webkit-text-fill-color', '#14251F')
+        setImportant(element, 'font-weight', '850')
+      })
+    }
+
     let observedModalShadow: ShadowRoot | null = null
     let modalShadowObserver: MutationObserver | null = null
     const isVisibleModalElement = (element: Element) => {
@@ -325,7 +353,9 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         suppressBookingCrossSell(searchHost.shadowRoot)
         hideTransientStatusText(searchHost.shadowRoot)
       }
-      if (ticketsHost?.shadowRoot) hideTransientStatusText(ticketsHost.shadowRoot)
+      if (ticketsHost?.shadowRoot) { hideTransientStatusText(ticketsHost.shadowRoot); applyNearbyDateContrast(ticketsHost.shadowRoot) }
+      if (ticketsHost) applyNearbyDateContrast(ticketsHost as unknown as ParentNode)
+      document.querySelectorAll<HTMLElement>('*').forEach(element => { if (element.shadowRoot) applyNearbyDateContrast(element.shadowRoot) })
       let style = document.getElementById('trexifly-tpwl-brand-overrides') as HTMLStyleElement | null
       if (!style) {
         style = document.createElement('style')
@@ -357,9 +387,9 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       if (search) {
         setImportant(search, 'width', '100%')
         setImportant(search, 'min-width', '0')
-        setImportant(search, 'min-height', window.matchMedia('(max-width: 639px)').matches ? '450px' : '190px')
-        setImportant(search, 'margin', '0 0 20px')
-        setImportant(search, 'padding', '20px')
+        setImportant(search, 'min-height', '0')
+        setImportant(search, 'margin', '0')
+        setImportant(search, 'padding', '0')
         setImportant(search, 'border', '1px solid #1B5E42')
         setImportant(search, 'border-radius', '16px')
         setImportant(search, 'background-color', '#154B35')
@@ -425,7 +455,21 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         setImportant(tickets, '--search-form-icon-color', '#154B35')
         setImportant(tickets, '--link-color', '#154B35')
         setImportant(tickets, '--link-color-darken', '#1B5E42')
+        const isNearbyDateButton = (element: HTMLElement) => {
+          let ancestor: HTMLElement | null = element
+          for (let depth = 0; ancestor && depth <= 6; depth++, ancestor = ancestor.parentElement) {
+            const marker = [
+              String(ancestor.className ?? ''),
+              ancestor.getAttribute('data-testid') ?? '',
+              ancestor.getAttribute('aria-label') ?? '',
+            ].join(' ')
+            if (/nearby/i.test(marker)) return true
+            if (depth > 0 && /calendar/i.test(marker) && /prices for nearby dates/i.test(ancestor.textContent ?? '')) return true
+          }
+          return false
+        }
         tickets.querySelectorAll<HTMLElement>('button, [role="button"], a[class*="button"], a[class*="Button"]').forEach(element => {
+          if (isNearbyDateButton(element)) return
           setImportant(element, 'background-color', '#154B35')
           setImportant(element, 'border-color', '#154B35')
           setImportant(element, 'color', '#FFFFFF')
