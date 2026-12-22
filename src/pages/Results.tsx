@@ -154,7 +154,7 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
     saveTrip({ title: multiCity ? 'Multi-city flight itinerary' : query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
     setSavedNotice('Itinerary saved to My Trips on this device.')
   }
-  return <div data-tpwl-loading={showSearchLoader ? 'true' : 'false'} className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
+  return <div data-tpwl-loading={showSearchLoader ? 'true' : 'false'} aria-busy={showSearchLoader} className="results-page min-h-screen bg-[var(--bg-mint)] pb-16 pt-2 dark:bg-slate-950 ">
     <style>{'body.tpwl-provider-css-guard .site-header > div { max-width: 1280px !important; } body.tpwl-provider-css-guard #tpwl-tickets { min-height: 900px !important; } @media (max-width: 639px) { body.tpwl-provider-css-guard .site-header .trexifly-header-main { min-height: 96px !important; } }'}</style>
 
     <div className="mx-auto max-w-7xl px-3 sm:px-5">

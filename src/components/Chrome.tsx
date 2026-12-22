@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 
 import { cx } from '../lib/cx'
@@ -72,7 +72,7 @@ function PrefsMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[var(--primary-green)] hover:bg-[var(--bg-mint)] sm:px-3"
+        className="trexifly-prefs-trigger flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#262626] transition hover:border-[var(--primary-green)] hover:bg-[var(--bg-mint)] sm:px-3"
       >
         <span className="text-[var(--primary-green)]">{symbol}</span>
         <span>{currency}</span>
@@ -229,7 +229,7 @@ export function Header() {
             <PrefsMenu />
             <a href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Support" className="trexifly-whatsapp-link inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-2.5 py-2 text-sm font-bold text-[#0D3829] transition hover:bg-[#C59B27] sm:px-3"><Icon name="whatsapp" className="size-4" /><span className="hidden xl:inline">WhatsApp Support</span></a>
             <Link to="/my-trips" className="hidden rounded-lg border border-[var(--border-light)] px-3 py-2 text-sm font-semibold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)] [html[data-theme=dark]_&]:!text-white 2xl:inline-flex">My Trips</Link>
-            <button onClick={() => setAuthMode('signin')} className="rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
+            <button onClick={() => setAuthMode('signin')} className="trexifly-account-link rounded-lg bg-[#134E3A] px-2 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0D3829] sm:px-3">Account</button>
           </div>
         </div>
                 <nav aria-label="Travel categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-3 2xl:hidden">

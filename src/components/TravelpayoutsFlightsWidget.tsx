@@ -1,18 +1,40 @@
-﻿import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string; onReady?: () => void }
 
 export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady }: Props) {
+  const [providerReady, setProviderReady] = useState(false)
+
   useEffect(() => {
+    setProviderReady(false)
     if (window.location.pathname.replace(/\/+$/, '') !== '/results') return
 
     let readyReported = false
-    const notifyReady = () => { if (!readyReported) { readyReported = true; onReady?.() } }
+    const notifyReady = () => { if (!readyReported) { readyReported = true; setProviderReady(true); onReady?.() } }
     const hasMountedProviderContent = () => {
       const tickets = document.getElementById('tpwl-tickets')
-      return Boolean(tickets?.querySelector('iframe') || (tickets && tickets.children.length > 0))
+      if (!tickets) return false
+      const hosts = [tickets, ...Array.from(tickets.querySelectorAll<HTMLElement>('*'))]
+      const resultSelector = '[class*="ticket" i], [data-testid*="ticket" i], [class*="flight-result" i], [data-testid*="flight-result" i], [class*="result-card" i], [data-testid*="result-card" i], [class*="flight-card" i], [data-testid*="flight-card" i]'
+      const hasShadowResults = hosts.some(host => Boolean(host.shadowRoot?.querySelector(resultSelector)))
+      const hasTicketMarkup = Boolean(tickets.querySelector(resultSelector))
+      return hasShadowResults || hasTicketMarkup
     }
-    const readinessObserver = new MutationObserver(() => { if (hasMountedProviderContent()) notifyReady() })
+    let readinessTimer: number | undefined
+    const scheduleReadyCheck = () => {
+      if (!hasMountedProviderContent()) {
+        if (readinessTimer !== undefined) window.clearTimeout(readinessTimer)
+        readinessTimer = undefined
+        if (readyReported) { readyReported = false; setProviderReady(false) }
+        return
+      }
+      if (readyReported || readinessTimer !== undefined) return
+      readinessTimer = window.setTimeout(() => {
+        readinessTimer = undefined
+        if (hasMountedProviderContent()) notifyReady()
+      }, 1800)
+    }
+    const readinessObserver = new MutationObserver(scheduleReadyCheck)
     readinessObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'], characterData: true })
     document.body.classList.add('tpwl-provider-css-guard')
     const setImportant = (element: HTMLElement, property: string, value: string) => {
@@ -219,10 +241,17 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       setImportant(strip, 'color', '#1A2421')
       setImportant(strip, '-webkit-text-fill-color', '#1A2421')
       setImportant(strip, 'font-weight', '700')
-      setImportant(strip, 'height', '48px')
+      setImportant(strip, 'height', 'auto')
       setImportant(strip, 'min-height', '48px')
-      setImportant(strip, 'max-height', '48px')
+      setImportant(strip, 'max-height', 'none')
+      setImportant(strip, 'overflow', 'visible')
       setImportant(strip, 'box-sizing', 'border-box')
+      let ancestor = strip.parentElement
+      for (let depth = 0; ancestor && depth < 4; depth++, ancestor = ancestor.parentElement) {
+        const style = window.getComputedStyle(ancestor)
+        if (style.overflowX === 'hidden' || style.overflowX === 'clip' || style.overflowY === 'hidden' || style.overflowY === 'clip') setImportant(ancestor, 'overflow', 'visible')
+        if (style.maxHeight !== 'none') setImportant(ancestor, 'max-height', 'none')
+      }
       setImportant(strip, 'opacity', '1')
       strip.querySelectorAll<HTMLElement>('*').forEach(element => {
         setImportant(element, 'color', '#1A2421')
@@ -438,8 +467,10 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
           ticketsShadowObserver = new MutationObserver(() => {
             hideTransientStatusText(ticketsShadow)
             applyNearbyDateContrast(ticketsShadow)
+            scheduleReadyCheck()
           })
           ticketsShadowObserver.observe(ticketsShadow, { childList: true, subtree: true })
+          scheduleReadyCheck()
         }
       } else if (observedTicketsShadow) {
         ticketsShadowObserver?.disconnect()
@@ -591,7 +622,6 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       script.src = 'https://tpwdg.com/wl_web/main.js?wl_id=24990'
       script.dataset.trexiflyWidget = '24990'
       script.addEventListener('load', () => {
-        notifyReady()
         installProviderOverrides()
         applyBrandStyles()
       }, { once: true })
@@ -601,6 +631,7 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
     return () => {
       observer.disconnect()
       readinessObserver.disconnect()
+      if (readinessTimer !== undefined) window.clearTimeout(readinessTimer)
       modalShadowObserver?.disconnect()
       ticketsShadowObserver?.disconnect()
       observedTicketsShadow = null
@@ -626,7 +657,10 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
   return (
     <section aria-label="Live airline search and flight results" className="tpwl-results-widget mx-auto my-6 w-full max-w-[1200px] px-4 py-3">
       <div id="tpwl-search" className="tpwl-results-slot" aria-label="Flight search controls" />
-      <div id="tpwl-tickets" className="tpwl-results-slot" aria-live="polite" aria-label="Flight ticket results" />
+      <div className="tpwl-results-stage" data-provider-ready={providerReady ? 'true' : 'false'}>
+        {!providerReady && <div className="tpwl-results-skeleton" role="status" aria-label="Loading live flight results"><span /><span /><span /></div>}
+        <div id="tpwl-tickets" className="tpwl-results-slot" aria-live="polite" aria-label="Flight ticket results" />
+      </div>
     </section>
   )
 }
