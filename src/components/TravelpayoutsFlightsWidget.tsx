@@ -169,36 +169,111 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       })
     }
     const applyNearbyDateContrast = (root: ParentNode) => {
-      const nodes = Array.from(root.querySelectorAll<HTMLElement>('*'))
-      const label = nodes.find(element => /prices for nearby dates/i.test((element.textContent ?? '').replace(/\s+/g, ' ').trim()) && !Array.from(element.children).some(child => /prices for nearby dates/i.test((child.textContent ?? '').replace(/\s+/g, ' ').trim())))
-      if (!label) return
-      let strip = label
-      for (let depth = 0; depth < 4 && strip.parentElement; depth++) {
-        strip = strip.parentElement
-        if (/nearby|date|price|calendar/i.test(String(strip.className) + ' ' + (strip.getAttribute('data-testid') ?? ''))) break
+      const normalize = (value: string) => value.replace(/\s+/g, ' ').trim()
+      const dateRangePattern = /\b[A-Z][a-z]{2},?\s*\d{1,2}\s*[-–]\s*\d{1,2}\b/i
+      const shadowStyleId = 'trexifly-tpwl-nearby-dates'
+      const shadowStyle = root instanceof ShadowRoot ? root.getElementById(shadowStyleId) as HTMLStyleElement | null : null
+      const styleRoot = root instanceof ShadowRoot ? root : null
+      if (styleRoot && !shadowStyle) {
+        const style = document.createElement('style')
+        style.id = shadowStyleId
+        style.textContent = `
+          [data-trexifly-nearby-date-strip] {
+            box-sizing: border-box !important; height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+            background: #FFFFFF !important; color: #1A2421 !important; opacity: 1 !important;
+          }
+          [data-trexifly-nearby-date-strip] :is(*, button, a, [role="button"], [role="tab"]) {
+            color: #1A2421 !important; -webkit-text-fill-color: #1A2421 !important; font-weight: 700 !important; opacity: 1 !important;
+          }
+          [data-trexifly-nearby-date-strip] [data-trexifly-nearby-date-item] {
+            background: #FFFFFF !important; border-color: transparent !important; color: #1A2421 !important;
+            -webkit-text-fill-color: #1A2421 !important; font-weight: 700 !important;
+          }
+          [data-trexifly-nearby-date-strip] [data-trexifly-nearby-date-active="true"] {
+            background: #F59E0B !important; border-color: #D97706 !important; color: #1A2421 !important;
+            -webkit-text-fill-color: #1A2421 !important; font-weight: 800 !important; border-radius: 8px !important;
+          }
+        `
+        styleRoot.appendChild(style)
       }
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark'
-      setImportant(strip, 'background-color', dark ? '#1B3028' : '#EDF4EF')
-      setImportant(strip, 'color', dark ? '#F8FAFC' : '#14251F')
-      setImportant(strip, 'font-weight', '750')
+      const nodes = Array.from(root.querySelectorAll<HTMLElement>('*'))
+      const label = nodes.find(element =>
+        /prices for nearby dates/i.test(normalize(element.textContent ?? '')) &&
+        !Array.from(element.children).some(child => /prices for nearby dates/i.test(normalize(child.textContent ?? '')))
+      )
+      if (!label) return
+
+      let strip: HTMLElement = label
+      for (let depth = 0; depth < 12 && strip.parentElement; depth++) {
+        strip = strip.parentElement
+        const rangeCount = Array.from(strip.querySelectorAll<HTMLElement>('*')).filter(element =>
+          element.children.length === 0 && dateRangePattern.test(normalize(element.textContent ?? ''))
+        ).length
+        const controlCount = strip.querySelectorAll('button, [role="button"], a, [tabindex]').length
+        const marker = String(strip.className ?? '') + ' ' + (strip.getAttribute('data-testid') ?? '')
+        if (rangeCount >= 2 || (rangeCount >= 1 && controlCount >= 2) || /nearby.*(date|price)|(date|price).*nearby/i.test(marker)) break
+      }
+
+      strip.setAttribute('data-trexifly-nearby-date-strip', 'true')
+      setImportant(strip, 'background-color', '#FFFFFF')
+      setImportant(strip, 'color', '#1A2421')
+      setImportant(strip, '-webkit-text-fill-color', '#1A2421')
+      setImportant(strip, 'font-weight', '700')
+      setImportant(strip, 'height', '48px')
+      setImportant(strip, 'min-height', '48px')
+      setImportant(strip, 'max-height', '48px')
+      setImportant(strip, 'box-sizing', 'border-box')
       setImportant(strip, 'opacity', '1')
       strip.querySelectorAll<HTMLElement>('*').forEach(element => {
-        setImportant(element, 'color', dark ? '#F8FAFC' : '#14251F')
-        setImportant(element, '-webkit-text-fill-color', dark ? '#F8FAFC' : '#14251F')
+        setImportant(element, 'color', '#1A2421')
+        setImportant(element, '-webkit-text-fill-color', '#1A2421')
         setImportant(element, 'font-weight', '700')
         setImportant(element, 'opacity', '1')
       })
-      strip.querySelectorAll<HTMLElement>('button[aria-pressed="true"], [aria-selected="true"], [data-selected="true"], [class*="active" i], [class*="selected" i]').forEach(element => {
-        setImportant(element, 'background-color', '#D4AF37')
-        setImportant(element, 'border-color', '#A67C00')
-        setImportant(element, 'color', '#14251F')
-        setImportant(element, '-webkit-text-fill-color', '#14251F')
-        setImportant(element, 'font-weight', '850')
+
+      const dateControls = Array.from(strip.querySelectorAll<HTMLElement>('button, [role="button"], a, [tabindex]')).filter(element =>
+        dateRangePattern.test(normalize(element.innerText || element.textContent || ''))
+      )
+      const rangeLeaves = Array.from(strip.querySelectorAll<HTMLElement>('*')).filter(element =>
+        element.children.length === 0 && dateRangePattern.test(normalize(element.textContent ?? ''))
+      )
+      const isSelected = (element: HTMLElement) =>
+        element.getAttribute('aria-pressed') === 'true' ||
+        element.getAttribute('aria-selected') === 'true' ||
+        element.getAttribute('aria-current') === 'date' ||
+        element.getAttribute('data-selected') === 'true' ||
+        /active|selected/i.test(String(element.className ?? ''))
+
+      dateControls.forEach(element => {
+        element.setAttribute('data-trexifly-nearby-date-item', 'true')
+        setImportant(element, 'background-color', '#FFFFFF')
+        setImportant(element, 'border-color', 'transparent')
+        setImportant(element, 'color', '#1A2421')
+        setImportant(element, '-webkit-text-fill-color', '#1A2421')
+        setImportant(element, 'font-weight', '700')
       })
+
+      let active = dateControls.find(isSelected)
+      if (!active) active = dateControls.find(element => /Jan,?\s*10\s*[-–]\s*17/i.test(normalize(element.innerText || element.textContent || '')))
+      if (!active) {
+        const activeLeaf = rangeLeaves.find(element => /Jan,?\s*10\s*[-–]\s*17/i.test(normalize(element.textContent ?? '')))
+        active = activeLeaf?.parentElement ?? undefined
+      }
+      if (active) {
+        active.setAttribute('data-trexifly-nearby-date-active', 'true')
+        setImportant(active, 'background-color', '#F59E0B')
+        setImportant(active, 'border-color', '#D97706')
+        setImportant(active, 'color', '#1A2421')
+        setImportant(active, '-webkit-text-fill-color', '#1A2421')
+        setImportant(active, 'font-weight', '800')
+        setImportant(active, 'border-radius', '8px')
+      }
     }
 
     let observedModalShadow: ShadowRoot | null = null
     let modalShadowObserver: MutationObserver | null = null
+    let observedTicketsShadow: ShadowRoot | null = null
+    let ticketsShadowObserver: MutationObserver | null = null
     const isVisibleModalElement = (element: Element) => {
       const style = window.getComputedStyle(element)
       const rect = element.getBoundingClientRect()
@@ -353,7 +428,24 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         suppressBookingCrossSell(searchHost.shadowRoot)
         hideTransientStatusText(searchHost.shadowRoot)
       }
-      if (ticketsHost?.shadowRoot) { hideTransientStatusText(ticketsHost.shadowRoot); applyNearbyDateContrast(ticketsHost.shadowRoot) }
+      if (ticketsHost?.shadowRoot) {
+        const ticketsShadow = ticketsHost.shadowRoot
+        hideTransientStatusText(ticketsShadow)
+        applyNearbyDateContrast(ticketsShadow)
+        if (observedTicketsShadow !== ticketsShadow) {
+          ticketsShadowObserver?.disconnect()
+          observedTicketsShadow = ticketsShadow
+          ticketsShadowObserver = new MutationObserver(() => {
+            hideTransientStatusText(ticketsShadow)
+            applyNearbyDateContrast(ticketsShadow)
+          })
+          ticketsShadowObserver.observe(ticketsShadow, { childList: true, subtree: true })
+        }
+      } else if (observedTicketsShadow) {
+        ticketsShadowObserver?.disconnect()
+        ticketsShadowObserver = null
+        observedTicketsShadow = null
+      }
       if (ticketsHost) applyNearbyDateContrast(ticketsHost as unknown as ParentNode)
       document.querySelectorAll<HTMLElement>('*').forEach(element => { if (element.shadowRoot) applyNearbyDateContrast(element.shadowRoot) })
       let style = document.getElementById('trexifly-tpwl-brand-overrides') as HTMLStyleElement | null
@@ -457,14 +549,19 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         setImportant(tickets, '--link-color-darken', '#1B5E42')
         const isNearbyDateButton = (element: HTMLElement) => {
           let ancestor: HTMLElement | null = element
-          for (let depth = 0; ancestor && depth <= 6; depth++, ancestor = ancestor.parentElement) {
+          for (let depth = 0; ancestor && depth <= 10; depth++, ancestor = ancestor.parentElement) {
             const marker = [
               String(ancestor.className ?? ''),
               ancestor.getAttribute('data-testid') ?? '',
               ancestor.getAttribute('aria-label') ?? '',
             ].join(' ')
+            const content = (ancestor.textContent ?? '').replace(/\s+/g, ' ').trim()
+            const rangeCount = Array.from(ancestor.querySelectorAll<HTMLElement>('*')).filter(child =>
+              child.children.length === 0 && /\b[A-Z][a-z]{2},?\s*\d{1,2}\s*[-–]\s*\d{1,2}\b/i.test((child.textContent ?? '').replace(/\s+/g, ' ').trim())
+            ).length
             if (/nearby/i.test(marker)) return true
-            if (depth > 0 && /calendar/i.test(marker) && /prices for nearby dates/i.test(ancestor.textContent ?? '')) return true
+            if (/prices for nearby dates/i.test(content) && rangeCount >= 1) return true
+            if (depth > 0 && /calendar/i.test(marker) && /prices for nearby dates/i.test(content)) return true
           }
           return false
         }
@@ -505,6 +602,9 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       observer.disconnect()
       readinessObserver.disconnect()
       modalShadowObserver?.disconnect()
+      ticketsShadowObserver?.disconnect()
+      observedTicketsShadow = null
+      ticketsShadowObserver = null
       searchShadowObservers.forEach(shadowObserver => shadowObserver.disconnect())
       const modalRoot = document.getElementById('tpwl-modals')
       modalRoot?.classList.remove('tpwl-modals-empty')

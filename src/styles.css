@@ -2435,3 +2435,145 @@ header.site-header .trexifly-header-actions,
 .landing-page p.mt-4 {
   font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", Inter, system-ui, sans-serif;
 }
+
+/* Results flights: preserve the homepage's white, high-contrast native search fields in both themes. */
+#main .results-page #search-widget form .trexifly-flights-row > [data-search-field]:not([data-search-field="Search"]) {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+}
+#main .results-page #search-widget form .trexifly-flights-row > [data-search-field] label,
+#main .results-page #search-widget form .trexifly-flights-row > [data-search-field] > span,
+#main .results-page #search-widget form .trexifly-flights-row > [data-search-field] label > span {
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+#main .results-page #search-widget form .trexifly-flights-row input:not([type="checkbox"]):not([type="radio"]),
+#main .results-page #search-widget form .trexifly-flights-row select,
+#main .results-page #search-widget form .trexifly-flights-row button[aria-haspopup="dialog"],
+#main .results-page #search-widget form .trexifly-flights-row .trexifly-guest-toggle {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+  color-scheme: light !important;
+}
+#main .results-page #search-widget form .trexifly-flights-row input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+#main .results-page #search-widget form .trexifly-flights-row select option {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+}
+#main .results-page #search-widget form .trexifly-flights-row [data-search-field="Departure / Return"] svg,
+#main .results-page #search-widget form .trexifly-flights-row [data-search-field="Travellers"] svg {
+  color: #1A2421 !important;
+  stroke: currentColor !important;
+}
+html[data-theme="dark"] #main .results-page #search-widget form .trexifly-flights-row > [data-search-field]:not([data-search-field="Search"]) {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+  border-color: #D8E1DD !important;
+}
+
+/* Flight search field surface correction: applies to the native form only, never Travelpayouts. */
+#main #search-widget form .trexifly-flights-row [data-search-field]:not([data-search-field="Search"]) {
+  background: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+#main #search-widget form .trexifly-flights-row [data-search-field] label,
+#main #search-widget form .trexifly-flights-row [data-search-field] label span,
+#main #search-widget form .trexifly-flights-row [data-search-field] > span {
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+#main #search-widget form .trexifly-flights-row input:not([type="checkbox"]):not([type="radio"]),
+#main #search-widget form .trexifly-flights-row select,
+#main #search-widget form .trexifly-flights-row button[aria-haspopup="dialog"],
+#main #search-widget form .trexifly-flights-row .trexifly-guest-toggle {
+  background: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+  color-scheme: light !important;
+}
+#main #search-widget form .trexifly-flights-row input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+#main #search-widget form .trexifly-flights-row select option {
+  background: #FFFFFF !important;
+  color: #1A2421 !important;
+}
+#main #search-widget form .trexifly-flights-row [data-search-field="Departure / Return"] svg,
+#main #search-widget form .trexifly-flights-row [data-search-field="Travellers"] svg {
+  color: #1A2421 !important;
+  stroke: currentColor !important;
+}
+
+/* Results-only native flight search: white controls and crisp dark text in both themes. */
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row > [data-search-field]:not([data-search-field="Search"]) {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row [data-search-field] label,
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row [data-search-field] label span,
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row [data-search-field] > span {
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row input:not([type="checkbox"]):not([type="radio"]),
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row select,
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row button[aria-haspopup="dialog"],
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row .trexifly-guest-toggle,
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row .trexifly-guest-toggle span {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+  color-scheme: light !important;
+}
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row select option {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+}
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row [data-search-field="Departure / Return"] svg,
+.trexifly-results-flight-search #search-widget form .trexifly-flights-row [data-search-field="Travellers"] svg {
+  color: #1A2421 !important;
+  stroke: currentColor !important;
+}
+
+/* Dark-theme results search: keep native search controls on the same crisp white surface as light mode. */
+html[data-theme="dark"] #main #search-widget form :is(input:not([type="checkbox"]):not([type="radio"]), select, button:not([type="submit"]), [role="button"]) {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] #main #search-widget form :is(label, label *, [data-search-field], [data-search-field] *) {
+  color: #1A2421 !important;
+  -webkit-text-fill-color: #1A2421 !important;
+}
+html[data-theme="dark"] #main #search-widget form svg {
+  color: #1A2421 !important;
+  stroke: #1A2421 !important;
+}
+html[data-theme="dark"] #main #search-widget form input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #main #search-widget form input::-webkit-calendar-picker-indicator {
+  filter: brightness(0) saturate(100%) !important;
+  opacity: .95 !important;
+}
+html[data-theme="dark"] #main #search-widget form select option {
+  background-color: #FFFFFF !important;
+  color: #1A2421 !important;
+}
