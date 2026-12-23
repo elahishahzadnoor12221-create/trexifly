@@ -420,6 +420,21 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       hideTransientStatusText(modalRoot)
       const shadow = modalRoot.shadowRoot
       if (shadow) {
+        // The provider portal host spans the viewport. Keep the host click-through,
+        // while allowing the actual dialog/popover surface and its controls to receive input.
+        const hitTestStyleId = 'trexifly-tpwl-modal-hit-testing'
+        let hitTestStyle = shadow.getElementById(hitTestStyleId) as HTMLStyleElement | null
+        if (!hitTestStyle) {
+          hitTestStyle = document.createElement('style')
+          hitTestStyle.id = hitTestStyleId
+          shadow.appendChild(hitTestStyle)
+        }
+        hitTestStyle.textContent = `
+          :host { pointer-events: none !important; }
+          :is([class*="Modal-module__root"], [class*="Popover-module__root"], [role="dialog"]) {
+            pointer-events: auto !important;
+          }
+        `
         suppressBookingCrossSell(shadow)
         hideTransientStatusText(shadow)
         applyModalControlStyles(shadow)

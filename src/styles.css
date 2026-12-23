@@ -793,6 +793,17 @@ html[data-theme="dark"] #search-widget form input[type="time"]::-webkit-calendar
   opacity: 1;
 }
 
+/* SearchWidget renders its own accessible calendar button; suppress the native
+   Chromium date glyph here so the two icons cannot stack or overlap. */
+#search-widget form input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+}
+
 #search-widget form input[type="date"],
 #search-widget form input[type="time"] {
   position: relative;
@@ -2273,6 +2284,30 @@ html[data-theme="dark"] #main .trexifly-location-suggestions {
   color-scheme: light !important;
 }
 
+/* Multi-city flight leg contrast in dark mode: keep From/To labels and values readable. */
+html[data-theme="dark"] #main #search-widget .trexifly-multicity-leg {
+  background-color: #1C332B !important;
+  border-color: #365347 !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg [data-search-field] {
+  color: #E8F0EC !important;
+  border-color: #365347 !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg [data-search-field] > span:first-child {
+  color: #D5E3DC !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg input:not([type="checkbox"]):not([type="radio"]) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #14251F !important;
+  border-radius: 6px;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg input::placeholder {
+  color: #A9BDB4 !important;
+  -webkit-text-fill-color: #A9BDB4 !important;
+  opacity: 1 !important;
+}
+
 /* Keep native date controls and their calendar affordance legible in every theme. */
 #search-widget form input[type="date"] {
   color-scheme: light !important;
@@ -2587,4 +2622,228 @@ html[data-theme="dark"] body #main .home-page #search-widget form.trexifly-searc
 html[data-theme="dark"] body #main .results-page #search-widget form.trexifly-search-card {
   background-color: #132620 !important;
   border-color: #31483F !important;
+}
+
+
+/* Responsive OTA search layout: real CSS Grid (not grid-template-columns on a flex row). */
+#search-widget form .trexifly-flight-date-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  #search-widget form .trexifly-search-row {
+    display: grid !important;
+    align-items: center !important;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  #search-widget form .trexifly-stays-row {
+    grid-template-columns: minmax(210px, 1.65fr) minmax(132px, 1fr) minmax(132px, 1fr) minmax(175px, 1.25fr) minmax(112px, .85fr);
+  }
+  #search-widget form .trexifly-flights-row {
+    grid-template-columns: minmax(108px, .82fr) minmax(126px, 1fr) minmax(126px, 1fr) minmax(218px, 1.65fr) minmax(166px, 1.22fr) minmax(108px, .82fr);
+  }
+  #search-widget form .trexifly-flight-date-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #search-widget form .trexifly-flights-row > [data-search-field],
+  #search-widget form .trexifly-stays-row > [data-search-field],
+  #search-widget form .trexifly-transfer-fields > [data-search-field] {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: none;
+  }
+  #search-widget form .trexifly-flights-row > [data-search-field="Departure / Return"] {
+    padding-inline: 2px;
+  }
+  #search-widget form .trexifly-transfer-oneway {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, .92fr) minmax(0, .95fr) minmax(0, .82fr) minmax(0, .9fr) !important;
+  }
+  #search-widget form .trexifly-transfer-return {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, .82fr) minmax(0, .95fr) minmax(0, .82fr) minmax(0, .95fr) minmax(0, .8fr) minmax(0, .92fr) !important;
+  }
+  @media (max-width: 1279px) {
+    #search-widget form .trexifly-transfer-return {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+  }
+  #search-widget form .trexifly-search-row > [data-search-submit="true"] {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding-inline: 10px;
+    justify-self: stretch;
+  }
+}
+
+/* Dark mode: use one consistent white calendar icon across flight date controls. */
+html[data-theme="dark"] #search-widget form .trexifly-flight-date-pair svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* Refined, consistent field surfaces across Stays, Flights and Transfers. */
+#search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field]:not(button) {
+  border-right: 0 !important;
+  border-radius: 12px;
+  padding: 5px 10px;
+  background: #F7FAF8;
+}
+#search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field] > span,
+#search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field] > label > span {
+  margin-bottom: 2px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em;
+  color: #52645D !important;
+}
+#search-widget form.trexifly-search-card .trexifly-search-row :is(input:not([type="checkbox"]):not([type="radio"]), select, .trexifly-guest-toggle, button[aria-haspopup="dialog"]) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #DCE7E1 !important;
+  border-radius: 9px !important;
+  background: #FFFFFF !important;
+  padding-inline: 9px;
+  color: #17352A !important;
+  -webkit-text-fill-color: #17352A !important;
+  font-size: 13px;
+}
+#search-widget form.trexifly-search-card .trexifly-search-row .trexifly-guest-toggle {
+  height: 42px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+#search-widget form.trexifly-search-card .trexifly-search-row > [data-search-submit="true"] {
+  min-height: 54px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 18px rgba(5, 150, 105, .18) !important;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+html[data-theme="dark"] #search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field]:not(button) {
+  background: #182F27 !important;
+  border-color: #344C42 !important;
+}
+html[data-theme="dark"] #search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field] > span,
+html[data-theme="dark"] #search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field] > label > span {
+  color: #B9C9C1 !important;
+}
+html[data-theme="dark"] #search-widget form.trexifly-search-card .trexifly-search-row :is(input:not([type="checkbox"]):not([type="radio"]), select, .trexifly-guest-toggle, button[aria-haspopup="dialog"]) {
+  border-color: #496257 !important;
+  background: #1C332B !important;
+  color: #F1F5F3 !important;
+  -webkit-text-fill-color: #F1F5F3 !important;
+}
+html[data-theme="dark"] .site-header .trexifly-whatsapp-link {
+  border: 1px solid #D4AF37 !important;
+  background: #D4AF37 !important;
+  color: #14251F !important;
+  box-shadow: 0 5px 14px rgba(212, 175, 55, .18);
+}
+html[data-theme="dark"] .site-header .trexifly-whatsapp-link:hover {
+  background: #C59B27 !important;
+  border-color: #C59B27 !important;
+  color: #14251F !important;
+}
+@media (max-width: 767px) {
+  #search-widget form.trexifly-search-card .trexifly-search-row > [data-search-field]:not(button) {
+    border-bottom: 0 !important;
+  }
+}
+
+
+/* Transfer return: give both native date controls and their calendar indicators enough room. */
+@media (min-width: 1024px) {
+  #search-widget form .trexifly-transfer-return {
+    grid-template-columns: minmax(160px,1.35fr) minmax(160px,1.35fr) minmax(132px,1fr) minmax(116px,.9fr) minmax(150px,1.1fr) minmax(100px,.8fr) !important;
+    align-items: stretch !important;
+    row-gap: 10px !important;
+  }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Pick-up location"] { grid-column: 1; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Destination"] { grid-column: 2; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Pick-up date"] { grid-column: 3; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Pick-up time"] { grid-column: 4; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Drop-off date"] { grid-column: 5; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Drop-off time"] { grid-column: 6; grid-row: 1; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Passengers"] { grid-column: 1; grid-row: 2; }
+  #search-widget form .trexifly-transfer-return > [data-search-field="Luggage"] { grid-column: 2; grid-row: 2; }
+  #search-widget form .trexifly-transfer-return > [data-search-submit="true"] { grid-column: 3 / 7; grid-row: 2; min-height: 54px !important; }
+}
+#search-widget form .trexifly-transfer-return input[type="date"] {
+  box-sizing: border-box !important; width: 100% !important; min-width: 0 !important;
+  min-height: 42px !important; padding: 8px 30px 8px 9px !important;
+  font-size: 13px !important; line-height: 1.35 !important; color-scheme: light !important;
+}
+#search-widget form .trexifly-transfer-return input[type="date"]::-webkit-calendar-picker-indicator {
+  display: block !important; opacity: 1 !important; visibility: visible !important;
+  width: 18px !important; height: 18px !important; margin: 0 !important; cursor: pointer !important;
+  filter: brightness(0) saturate(100%) invert(18%) sepia(12%) saturate(1050%) hue-rotate(178deg) brightness(92%) contrast(90%) !important;
+}
+
+/* Dark mode: all native transfer date calendar indicators must be white and visible. */
+html[data-theme="dark"] #search-widget form .trexifly-transfer-fields input[type="date"] {
+  color-scheme: dark !important;
+  padding-right: 38px !important;
+}
+html[data-theme="dark"] #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  filter: brightness(0) invert(1) !important;
+  cursor: pointer !important;
+}
+
+/* Unified date icons: gold in light mode, white in dark mode across Stays, Flights and Transfers. */
+#search-widget form input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0 !important; width: 0 !important; }
+#search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; visibility: hidden !important; opacity: 0 !important; width: 0 !important; height: 0 !important; }
+/* Stays uses the custom overlay icon; suppress the browser's native glyph explicitly to prevent a doubled calendar. */
+#search-widget form [data-search-field="Check-in"] input[type="date"]::-webkit-calendar-picker-indicator,
+#search-widget form [data-search-field="Check-out"] input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0 !important; width: 0 !important; }
+#search-widget form .trexifly-date-icon { color: var(--accent-gold) !important; }
+html[data-theme="dark"] #search-widget form .trexifly-date-icon { color: #FFFFFF !important; }
+
+/* Keep global dark surfaces on Trexifly forest-green, not legacy navy. */
+html[data-theme="dark"] #main,
+html[data-theme="dark"] .home-page,
+html[data-theme="dark"] .results-page,
+html[data-theme="dark"] .landing-page { background-color: #0E1714 !important; }
+html[data-theme="dark"] .home-page .trexifly-why-section,
+html[data-theme="dark"] .trexifly-car-discovery { background: #142520 !important; }
+html[data-theme="dark"] .trexifly-car-discovery .trexifly-car-image { background: linear-gradient(135deg, #24382F 0%, #14251F 100%) !important; }
+
+/* Final cascade guard for Multi-city From/To text against generic form theme rules. */
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg [data-search-field] > span:first-child {
+  color: #D5E3DC !important;
+  -webkit-text-fill-color: #D5E3DC !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg [data-search-field] input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: #14251F !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html[data-theme="dark"] #main #search-widget form .trexifly-multicity-leg [data-search-field] input::placeholder {
+  color: #A9BDB4 !important;
+  -webkit-text-fill-color: #A9BDB4 !important;
+}
+
+/* Transfers only: final cascade guard removes the browser glyph behind the custom calendar button. */
+html[data-theme="dark"] #main .home-page #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] #main .results-page #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator,
+#main .home-page #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator,
+#main .results-page #search-widget form .trexifly-transfer-fields input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
 }

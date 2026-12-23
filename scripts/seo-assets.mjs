@@ -223,9 +223,10 @@ for (const [path,title,description,h1,indexable=true,canonicalOverride] of route
     : '<main id="seo-prerender" aria-label="Trexifly page content" style="'+staticStyle+'"><p style="margin:0 0 .75rem;color:#087443;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Trexifly travel discovery</p><h1 style="margin:0 0 1rem;color:#134e3a;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.15;letter-spacing:-.03em">'+esc(h1)+'</h1><p style="margin:.75rem 0;color:#334155;font-size:1.05rem;line-height:1.75">'+esc(description)+'</p>'+sectionsHtml+staticNavigation+staticFaq+'</main>'
   const reserveStyle = path === '/flights/lahore-to-dubai' ? '<style>#app-root{min-height:1600px}@media(min-width:640px){#app-root{min-height:1100px}}</style>' : ''
   html = html.replace('</head>', reserveStyle+'</head>')
-  const rootShell = path === '/flights/lahore-to-dubai'
-    ? '<div id="app-root"></div>'+staticContent+'<div id="footer-root"></div>'
-    : '<div id="app-root">'+(indexable ? staticContent : '')+'</div><div id="footer-root"></div>'
+  // Keep crawler-readable static SEO markup outside React's createRoot mount.
+  // createRoot clears its mount node; nesting prerender content inside it causes
+  // an SEO-to-app flash and destroys the fallback before the client route is ready.
+  const rootShell = '<div id="app-root"></div>'+(indexable ? staticContent : '')+'<div id="footer-root"></div>'
   html = html.replace('<div id="app-root"></div><div id="footer-root"></div>', rootShell)
   writeFileSync(file,html)
   console.log('SEO prerendered '+path)

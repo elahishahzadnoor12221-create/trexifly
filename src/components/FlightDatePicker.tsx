@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from './Icons'
 
 type PriceDay = { date: string; price: number; currency: string }
@@ -33,9 +33,7 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
   const [selectionStep, setSelectionStep] = useState<'departure' | 'return' | 'complete'>('departure')
   const firstCode = airportCode(origin), secondCode = airportCode(destination)
   const today = todayKey()
-  const months = useMemo(() => Array.from({ length: 12 }, (_, index) => addMonths(firstAllowed, index)), [firstAllowed.getFullYear(), firstAllowed.getMonth()])
-  const secondMonth = addMonths(visibleMonth, 1)
-  const monthList = [visibleMonth, secondMonth].filter(month => month <= lastAllowed)
+  const monthList = [visibleMonth].filter(month => month <= lastAllowed)
 
   useEffect(() => { setPrices({}) }, [firstCode, secondCode, tripType, returnValue])
   useEffect(() => {
@@ -108,7 +106,6 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
     const cells: Array<number | null> = [...Array(firstDay).fill(null), ...Array.from({ length: count }, (_, index) => index + 1)]
     while (cells.length % 7) cells.push(null)
     return <section key={monthKey(month)} className="min-w-0">
-      <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{monthLabel(month)}</h3><span className="text-[10px] text-slate-400 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Lowest daily fares</span></div>
       <div className="grid min-w-0 grid-cols-7 gap-1 text-center">
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => <span key={day} className="py-1 text-[10px] font-bold text-slate-400 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{day}</span>)}
         {cells.map((day, index) => {
@@ -128,7 +125,7 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
               : isCheapest
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]'
                 : 'border-transparent text-slate-700 hover:border-slate-200 hover:bg-slate-50 dark:border-transparent [html[data-theme=dark]_&]:!text-[#E8F0EC] dark:hover:border-[#24382F] [html[data-theme=dark]_&]:hover:!bg-[#24382F]'
-          return <button key={date} type="button" disabled={disabled} onClick={() => chooseDate(date)} aria-label={`${date}${fare ? ', ' + money(fare.price, fare.currency) : ', price unavailable'}`} aria-pressed={isSelected} className={'flex min-h-[46px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg border px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-25 ' + cellStyle}>
+          return <button key={date} type="button" disabled={disabled} onClick={() => chooseDate(date)} aria-label={`${date}${fare ? ', ' + money(fare.price, fare.currency) : ', price unavailable'}`} aria-pressed={isSelected} className={'flex min-h-[34px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border px-0.5 py-0 transition disabled:cursor-not-allowed disabled:opacity-25 ' + cellStyle}>
             <span className="whitespace-nowrap text-xs font-bold">{day}</span>
             <span className={'mt-0.5 max-w-full truncate whitespace-nowrap text-[9px] font-semibold leading-3 ' + (isSelected ? 'text-white' : isCheapest ? 'text-emerald-700 [html[data-theme=dark]_&]:!text-[#A9BDB4]' : 'text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]')}>{fare ? money(fare.price, fare.currency) : '—'}</span>
           </button>
@@ -137,46 +134,41 @@ export function FlightDatePicker({ value, onChange, returnValue, onReturnChange,
     </section>
   }
 
-  return <div data-search-field="Departure / Return" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[175px] lg:flex-[1_1_190px] dark:border-slate-700">
-    <span className="mb-1 block text-[11px] font-semibold text-slate-500">Departure</span>
-    <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 [html[data-theme=dark]_&]:!text-white dark:hover:bg-slate-800"><span>{value || 'Choose departure date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
-    {tripType === 'Round-trip' && <>
-      <span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span>
-      <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 [html[data-theme=dark]_&]:!text-white dark:hover:bg-slate-800"><span>{returnValue || 'Choose return date'}</span><Icon name="calendar" className="size-5 shrink-0 text-slate-500" /></button>
-    </>}
-    {open && <div role="dialog" aria-label="Flight price calendar" className="fixed inset-x-3 bottom-3 mx-auto box-border flex h-auto max-h-[min(72dvh,640px)] w-auto max-w-[760px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl z-[100] min-[1200px]:absolute min-[1200px]:inset-x-auto min-[1200px]:bottom-auto min-[1200px]:left-auto min-[1200px]:mb-0 min-[1200px]:top-full min-[1200px]:right-0 min-[1200px]:mx-0 min-[1200px]:w-[min(94vw,760px)] min-[1200px]:max-w-none [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
-      <div className="mb-2 flex shrink-0 justify-end min-[1200px]:hidden">
-        <button type="button" aria-label="Close calendar" onClick={() => setOpen(false)} className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 [html[data-theme=dark]_&]:!bg-[#24382F] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] focus-visible:ring-offset-2 [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:hover:!bg-[#24382F] dark:focus-visible:ring-offset-slate-900">
+  return <div data-search-field="Departure / Return" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="relative min-w-0 flex-[1.15] border-b border-slate-200 px-2 py-1 sm:min-w-[170px] sm:border-b-0 sm:border-r lg:min-w-[230px] lg:flex-[1.5] dark:border-slate-700">
+    <div className="trexifly-flight-date-pair">
+      <label className="block min-w-0"><span className="mb-1 block text-[11px] font-semibold text-slate-500">Departure</span><button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 [html[data-theme=dark]_&]:!text-white dark:hover:bg-slate-800"><span className="truncate">{value || 'Choose departure date'}</span><Icon name="calendar" className="trexifly-date-icon size-5 shrink-0 text-[#D4AF37]" /></button></label>
+      {tripType === 'Round-trip' && <label className="block min-w-0"><span className="mb-1 block text-[11px] font-semibold text-slate-500">Return</span><button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={openCalendar} className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-3 text-left text-sm font-semibold text-[var(--text-dark)] hover:bg-slate-50 [html[data-theme=dark]_&]:!text-white dark:hover:bg-slate-800"><span className="truncate">{returnValue || 'Choose return date'}</span><Icon name="calendar" className="trexifly-date-icon size-5 shrink-0 text-[#D4AF37]" /></button></label>}
+    </div>
+    {open && <div role="dialog" aria-label="Flight price calendar" className="fixed inset-x-2 bottom-2 mx-auto box-border flex h-auto max-h-[min(78dvh,560px)] w-auto max-w-[420px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl z-[100] sm:inset-x-3 sm:bottom-3 md:inset-x-0 md:bottom-auto md:left-1/2 md:top-[54%] md:-translate-x-1/2 md:-translate-y-1/2 md:max-h-[calc(100dvh-24px)] md:w-[min(94vw,420px)] md:max-w-none [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#142520]">
+      <div className="mb-1 flex shrink-0 justify-end min-[1200px]:hidden">
+        <button type="button" aria-label="Close calendar" onClick={() => setOpen(false)} className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 [html[data-theme=dark]_&]:!bg-[#24382F] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] focus-visible:ring-offset-2 [html[data-theme=dark]_&]:!text-[#E8F0EC] [html[data-theme=dark]_&]:hover:!bg-[#24382F] dark:focus-visible:ring-offset-slate-900">
           <Icon name="close" className="pointer-events-none size-5" />
         </button>
       </div>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-base font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[#E8F0EC]">Flexible flight dates</h2><p className="text-[11px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Daily cached lowest fares · rolling 12-month window</p></div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Calendar trip type" className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#24382F]">
-            {(['Round-trip', 'One-way'] as const).map(type => <button key={type} type="button" aria-pressed={tripType === type} onClick={() => { onTripTypeChange(type); setSelectionStep('departure') }} className={'rounded-md px-3 py-2 text-xs font-bold transition ' + (tripType === type ? 'bg-white text-slate-900 shadow-sm [html[data-theme=dark]_&]:!bg-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]' : 'text-slate-600 hover:text-slate-900 [html[data-theme=dark]_&]:!text-[#A9BDB4] [html[data-theme=dark]_&]:hover:!text-[#E8F0EC]')}>{type}</button>)}
-          </div>
-          <button type="button" aria-label="Previous month" disabled={!canPrevious} onClick={() => setVisibleMonth(month => addMonths(month, -1))} className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-700 text-lg disabled:opacity-30 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">‹</button>
-          <select aria-label="Calendar month" value={String(visibleMonth.getMonth())} onChange={event => { const selected = months.find(month => month.getMonth() === Number(event.target.value) && month.getFullYear() === visibleMonth.getFullYear()); if (selected) setVisibleMonth(selected > maxStartMonth ? maxStartMonth : selected) }} className="max-w-[105px] rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">
-            {months.filter(month => month.getFullYear() === visibleMonth.getFullYear()).map(month => <option key={monthKey(month)} value={month.getMonth()}>{month.toLocaleDateString('en-US', { month: 'long' })}</option>)}
-          </select>
-          <select aria-label="Calendar year" value={String(visibleMonth.getFullYear())} onChange={event => { const selected = months.find(month => month.getFullYear() === Number(event.target.value) && month.getMonth() === visibleMonth.getMonth()) ?? months.find(month => month.getFullYear() === Number(event.target.value)); if (selected) setVisibleMonth(selected > maxStartMonth ? maxStartMonth : selected) }} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">
-            {[...new Set(months.map(month => month.getFullYear()))].map(year => <option key={year} value={year}>{year}</option>)}
-          </select>
-          <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => setVisibleMonth(month => addMonths(month, 1))} className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-700 text-lg disabled:opacity-30 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">›</button>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div><h2 className="text-sm font-extrabold text-slate-900 [html[data-theme=dark]_&]:!text-[#E8F0EC]">Choose flight dates</h2><p className="text-[10px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Lowest available daily fares</p></div>
+        <div className="flex items-center gap-1.5">
+          <button type="button" aria-label="Previous month" disabled={!canPrevious} onClick={() => setVisibleMonth(month => addMonths(month, -1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-700 text-lg disabled:opacity-30 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">‹</button>
+          <span className="min-w-[104px] text-center text-xs font-bold text-slate-800 [html[data-theme=dark]_&]:!text-[#E8F0EC]">{monthLabel(visibleMonth)}</span>
+          <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => setVisibleMonth(month => addMonths(month, 1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-700 text-lg disabled:opacity-30 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]">›</button>
         </div>
       </div>
-      <p className="mb-3 text-xs font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]" aria-live="polite">{tripType === 'One-way' ? 'Choose your departure date' : selectionStep === 'departure' ? '1. Choose departure date' : selectionStep === 'return' ? '2. Choose return date (dates before departure are disabled)' : 'Departure and return selected. Review your trip and continue.'}</p>
-      <div className="grid gap-5 md:grid-cols-2">{monthList.map(renderMonth)}</div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 [html[data-theme=dark]_&]:!border-[#24382F]">
-        <p className="min-w-0 break-words text-[10px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Green = cheapest date with cached fare. Orange = selected trip range. Prices are indicative and may change.</p>
-        {loading && <span role="status" className="text-[10px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Loading fares…</span>}
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div role="group" aria-label="Calendar trip type" className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 [html[data-theme=dark]_&]:!border-[#24382F] [html[data-theme=dark]_&]:!bg-[#24382F]">
+          {(['Round-trip', 'One-way'] as const).map(type => <button key={type} type="button" aria-pressed={tripType === type} onClick={() => { onTripTypeChange(type); setSelectionStep('departure') }} className={'rounded-md px-2.5 py-1.5 text-[11px] font-bold transition ' + (tripType === type ? 'bg-white text-slate-900 shadow-sm [html[data-theme=dark]_&]:!bg-[#24382F] [html[data-theme=dark]_&]:!text-[#E8F0EC]' : 'text-slate-600 hover:text-slate-900 [html[data-theme=dark]_&]:!text-[#A9BDB4] [html[data-theme=dark]_&]:hover:!text-[#E8F0EC]')}>{type}</button>)}
+        </div>
+      </div>
+      <p className="mb-2 text-[11px] font-semibold text-slate-600 [html[data-theme=dark]_&]:!text-[#A9BDB4]" aria-live="polite">{tripType === 'One-way' ? 'Choose your departure date' : selectionStep === 'departure' ? '1. Choose departure date' : selectionStep === 'return' ? '2. Choose return date (dates before departure are disabled)' : 'Departure and return selected. Review your trip and continue.'}</p>
+      <div className="grid grid-cols-1 gap-3">{monthList.map(renderMonth)}</div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 [html[data-theme=dark]_&]:!border-[#24382F]">
+        <p className="min-w-0 break-words text-[9px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Green = cheapest fare · selected dates highlighted. Indicative prices.</p>
+        {loading && <span role="status" className="text-[10px] text-slate-500 [html[data-theme=dark]_&]:!text-[#A9BDB4]">Loading…</span>}
       </div>
       {calendarNotice && <p role="status" className="mt-2 min-w-0 break-words text-xs text-slate-700 [html[data-theme=dark]_&]:!text-[#A9BDB4]">{calendarNotice}</p>}
       </div>
-      <div className="mt-4 shrink-0 border-t border-slate-100 pt-4 [html[data-theme=dark]_&]:!border-[#24382F]">
-        <button type="button" disabled={!value || value < today || !roundTripReady} onClick={() => setOpen(false)} className="w-full rounded-xl bg-[var(--primary-green)] px-4 py-3 text-sm font-extrabold text-white hover:bg-[var(--primary-green-dark)] disabled:cursor-not-allowed disabled:opacity-40">Select for {tripType === 'One-way' ? 'one-way trip' : 'round-trip'}{displayFare ? ' — from ' + money(displayFare, displayCurrency) : ''}</button>
+      <div className="mt-3 shrink-0 border-t border-slate-100 pt-3 [html[data-theme=dark]_&]:!border-[#24382F]">
+        <button type="button" disabled={!value || value < today || !roundTripReady} onClick={() => setOpen(false)} className="w-full rounded-lg bg-[var(--primary-green)] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[var(--primary-green-dark)] disabled:cursor-not-allowed disabled:opacity-40">Select for {tripType === 'One-way' ? 'one-way trip' : 'round-trip'}{displayFare ? ' — from ' + money(displayFare, displayCurrency) : ''}</button>
       </div>
     </div>}
   </div>

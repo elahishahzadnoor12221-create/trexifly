@@ -4,8 +4,8 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react
 
 import { Footer, Header, MobileTabBar } from './components/Chrome'
 import { PrefsProvider } from './lib/prefs'
-const Home = lazy(() => import('./pages/Home').then(module => ({ default: module.Home })))
-const Results = lazy(() => import('./pages/Results').then(module => ({ default: module.Results })))
+import { Home } from './pages/Home'
+import { Results } from './pages/Results'
 const MyTrips = lazy(() => import('./pages/MyTrips').then(module => ({ default: module.MyTrips })))
 import { Landing, type LandingConfig } from './pages/Landing'
 import { GuidesPage, LegalPage, WhatsAppFloat } from './pages/TrustPages'
