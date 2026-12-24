@@ -132,24 +132,57 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
   if (flightSearchReady) activeFlightSearchReadyRef.current = true
   const activeFlightSearchReady = activeFlightSearchReadyRef.current
 
-  const multiCity = params.get('tripType') === 'multi-city'
+  const multiCity = params.get('tripType')?.toLowerCase() === 'multi-city' || params.get('trip')?.toLowerCase() === 'multi-city'
   const handleWidgetReady = useCallback(() => setWidgetReadyCode(activeFlightSearchCode), [activeFlightSearchCode])
-  const flightLoaderKey = multiCity ? 'multi-city:' + (params.get('flightSegments') ?? '') : activeFlightSearchCode
+  const flightLoaderKey = multiCity ? 'multi-city:' + (params.get('legs') ?? params.get('flightSegments') ?? '') : activeFlightSearchCode
   const showSearchLoader = useUnifiedSearchLoader(flightLoaderKey, multiCity || widgetReadyCode === activeFlightSearchCode, Boolean(activeFlightSearchCode) || multiCity)
 
   let multiSegments: Array<{origin:string;destination:string;date:string}> = []
-  if (multiCity) { try { multiSegments = JSON.parse(params.get('flightSegments') ?? '[]') as Array<{origin:string;destination:string;date:string}> } catch { multiSegments = [] } }
+  if (multiCity) {
+    try {
+      const parsed = JSON.parse(params.get('flightSegments') ?? params.get('legs') ?? '[]') as unknown
+      const rows = Array.isArray(parsed) ? parsed : parsed && typeof parsed === 'object' && 'legs' in parsed && Array.isArray((parsed as { legs?: unknown }).legs) ? (parsed as { legs: unknown[] }).legs : []
+      multiSegments = rows.flatMap((item): Array<{origin:string;destination:string;date:string}> => {
+        if (!item || typeof item !== 'object') return []
+        const leg = item as Record<string, unknown>
+        const origin = String(leg.origin ?? leg.from ?? '').trim().toUpperCase()
+        const destination = String(leg.destination ?? leg.to ?? '').trim().toUpperCase()
+        const date = String(leg.date ?? leg.departDate ?? leg.departureDate ?? '').trim()
+        return origin && destination && origin !== destination && /^\d{4}-\d{2}-\d{2}$/.test(date) ? [{ origin, destination, date }] : []
+      })
+    } catch { multiSegments = [] }
+  }
+  const cabinValue = (params.get('cabin') ?? params.get('pax') ?? 'Economy').toLowerCase()
+  const cabin = /business/.test(cabinValue) ? 'business' : /first/.test(cabinValue) ? 'first' : /comfort|premium/.test(cabinValue) ? 'comfort' : 'economy'
+  const adults = Math.min(9, Math.max(1, Number(params.get('adults') ?? 1) || 1))
+  const children = Math.min(9, Math.max(0, Number(params.get('children') ?? 0) || 0))
+  const infants = Math.min(9, Math.max(0, Number(params.get('infants') ?? 0) || 0))
+  const passengerCode = String(adults) + (children || infants ? String(children) : '') + (infants ? String(infants) : '')
+  const cabinCode = cabin === 'business' ? 'c' : cabin === 'first' ? 'f' : cabin === 'comfort' ? 'w' : ''
   const multiLegSearches = multiSegments.map((leg) => {
     try {
       const origin = flightAirportCode(leg.origin)
       const destination = flightAirportCode(leg.destination)
-      if (!origin || !destination || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(leg.date)) return null
-      const cabinValue = (params.get('cabin') ?? params.get('pax') ?? 'Economy').toLowerCase()
-      const cabin = /business/.test(cabinValue) ? 'business' : /first/.test(cabinValue) ? 'first' : /comfort|premium/.test(cabinValue) ? 'comfort' : 'economy'
-      const code = buildWhiteLabelSearchCode({ origin, destination, departDate: leg.date, adults: Math.min(9, Math.max(1, Number(params.get('adults') ?? 1) || 1)), children: Math.min(9, Math.max(0, Number(params.get('children') ?? 0) || 0)), infants: Math.min(9, Math.max(0, Number(params.get('infants') ?? 0) || 0)), cabin })
-      return { code, url: 'https://www.aviasales.com/search/' + encodeURIComponent(code) + '?marker=806576' }
+      if (!origin || !destination || origin === destination || !/^\d{4}-\d{2}-\d{2}$/.test(leg.date)) return null
+      const code = buildWhiteLabelSearchCode({ origin, destination, departDate: leg.date, adults, children, infants, cabin })
+      return { origin, destination, segment: origin + leg.date.slice(8, 10) + leg.date.slice(5, 7) + destination, code, url: 'https://www.aviasales.com/search/' + encodeURIComponent(code) + '?marker=806576' }
     } catch { return null }
   })
+  const validMultiLegSearches = multiLegSearches.filter((leg): leg is NonNullable<typeof leg> => leg !== null)
+  const multiCitySearchUrl = (() => {
+    if (validMultiLegSearches.length < 2 || validMultiLegSearches.length !== multiSegments.length) return ''
+    let routeCode = ''
+    validMultiLegSearches.forEach((leg, index) => {
+      if (index === 0) routeCode = leg.segment
+      else {
+        const previous = validMultiLegSearches[index - 1]
+        routeCode += previous.destination === leg.origin ? leg.segment.slice(3) : '-' + leg.segment
+      }
+    })
+    if (validMultiLegSearches[0].origin === validMultiLegSearches[validMultiLegSearches.length - 1].destination) routeCode = routeCode.slice(0, -3)
+    const code = routeCode + cabinCode + passengerCode
+    return 'https://www.aviasales.com/search/' + encodeURIComponent(code) + '?marker=806576'
+  })()
   const saveFlightItinerary = () => {
     saveTrip({ title: multiCity ? 'Multi-city flight itinerary' : query.from + ' to ' + query.to, category: 'flights', origin: query.from, destination: query.to, departureDate: query.out, returnDate: query.back })
     setSavedNotice('Itinerary saved to My Trips on this device.')
@@ -166,7 +199,15 @@ function LiveFlightsResults({ query, params, flightSearchCode, flightSearchReady
       <div className="trexifly-results-flight-search mb-5 rounded-xl border border-[var(--border-light)] bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <SearchWidget initial={query} compact hideCategoryTabs />
       </div>
-      {multiCity && <section className="mb-3 rounded-xl border border-[var(--border-light)] !bg-[var(--bg-white)] p-3 !text-slate-700"><p className="text-sm font-bold !text-[var(--text-dark)]">Your multi-city itinerary</p><ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700"><span>Leg {index+1}: <strong>{leg.origin} Ã¢â€ â€™ {leg.destination}</strong> · {leg.date}</span>{multiLegSearches[index] ? <a href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[var(--primary-green)] px-3 py-2 font-bold text-white hover:bg-[var(--primary-green-dark)]">Search this leg Ã¢â€ â€”</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}</li>)}</ol><p className="mt-2 text-xs leading-5 !text-slate-600">Each button opens a prefilled live search for that leg, including its date and passenger count. Travelpayouts does not document multi-city prefill in the White Label link format, so these are separate searchesÃ¢â‚¬â€not one combined fare, ticket, or protected connection. A combined multi-city result requires Travelpayouts Search API access.</p></section>}
+      {multiCity && <section data-multi-city-itinerary className="mb-3 rounded-xl border border-[var(--border-light)] !bg-[var(--bg-white)] p-3 !text-slate-700">
+        <p className="text-sm font-bold !text-[var(--text-dark)]">Your multi-city itinerary</p>
+        <ol className="mt-2 grid gap-2 sm:grid-cols-2">{multiSegments.map((leg,index)=><li key={index} className="flex flex-wrap items-center justify-between gap-2 rounded-lg !bg-slate-50 px-3 py-2 text-xs !text-slate-700">
+          <span>Leg {index+1}: <strong>{leg.origin} {'\u2192'} {leg.destination}</strong> {'\u00B7'} {leg.date}</span>
+          {multiLegSearches[index] ? <a data-testid="search-this-leg" href={multiLegSearches[index]!.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center rounded-md bg-[var(--primary-green)] px-3 py-2 font-bold text-white hover:bg-[var(--primary-green-dark)]">Search this leg {'\u2197'}</a> : <span className="text-[11px] font-semibold text-rose-600">Check airport code and date</span>}
+        </li>)}</ol>
+        {multiCitySearchUrl && <div className="mt-3 flex justify-end"><a data-testid="search-full-multi-city" href={multiCitySearchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg border border-[var(--primary-green)] px-4 py-2 text-xs font-bold text-[var(--primary-green)] transition hover:bg-[var(--bg-mint)]">Search full itinerary on Aviasales {'\u2197'}</a></div>}
+        <p className="mt-2 text-xs leading-5 !text-slate-600">Each leg button opens its own prefilled search with the leg date, passenger count, and cabin class. The combined button uses Aviasales' documented multi-city route format — it searches all listed legs together, but does not guarantee one ticket or a protected connection.</p>
+      </section>}
       {!multiCity && (!flightSearchCode ? <div role="alert" className="rounded-xl border border-[var(--border-light)] bg-[var(--bg-mint)] p-4 text-sm text-slate-700">Please select valid airport codes and travel dates to load live flight results.</div> : <TravelpayoutsFlightsWidget enabled={activeFlightSearchReady} flightSearchCode={activeFlightSearchCode} apiProbeUrl={flightApiProbeUrl} onReady={handleWidgetReady}/>)}
       {(activeFlightSearchCode || multiCity) && <aside id="flight-booking-disclosure" aria-label="Flight booking disclosure" className="mx-auto mt-10 w-full max-w-7xl border-t border-slate-200/70 pt-3 pb-2 text-[10px] leading-4 text-slate-500/80 dark:border-slate-700/60 dark:text-slate-400/70">
         <p>Compare current airline options, filters and booking choices here on Trexifly. Final availability, baggage rules, fare conditions and payment terms are confirmed by the selected booking partner.</p>
@@ -249,14 +290,14 @@ export function Results() {
     try {
       const origin = flightAirportCode(query.from)
       const destination = flightAirportCode(query.to)
-      if (params.get('tripType') === 'multi-city' || !origin || !destination || !query.out) return ''
+      if (params.get('tripType') === 'multi-city' || params.get('trip') === 'multi-city' || !origin || !destination || !query.out) return ''
       const oneWay = query.back === query.out
       const cabin = /business/i.test(query.pax) ? 'business' : /first/i.test(query.pax) ? 'first' : /premium economy|comfort/i.test(query.pax) ? 'comfort' : 'economy'
       return buildWhiteLabelSearchCode({ origin, destination, departDate: query.out, returnDate: oneWay ? undefined : query.back, adults: query.adults ?? 2, children: query.children ?? 0, infants: Math.min(9, Math.max(0, Number(params.get('infants') ?? String(parsedFlightSearch?.infants ?? 0)))), cabin })
     } catch { return '' }
   }, [query.from, query.to, query.out, query.back, query.adults, query.children, query.pax, params, parsedFlightSearch])
   const flightApiProbeUrl = useMemo(() => {
-    if (!flightSearchCode || params.get('tripType') === 'multi-city') return ''
+    if (!flightSearchCode || params.get('tripType') === 'multi-city' || params.get('trip') === 'multi-city') return ''
     const origin = flightAirportCode(query.from)
     const destination = flightAirportCode(query.to)
     if (!origin || !destination || !query.out) return ''

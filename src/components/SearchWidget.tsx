@@ -14,6 +14,32 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ]
 function flightIataCode(value: string): string { return resolveFlightLocationCode(value) }
 function isValidFlightAirport(value: string): boolean { return Boolean(resolveFlightLocationCode(value)) }
+type MultiCityLegInput = { from: string; to: string; date: string }
+function flightLocationLabel(codeOrName: string): string {
+  const code = resolveFlightLocationCode(codeOrName)
+  const place = PLACES.find(item => item.code === code)
+  return place ? place.city + ' (' + place.code + ') - ' + (place.airport ? place.airport + ', ' : '') + place.country : codeOrName
+}
+function readMultiCityLegs(params: URLSearchParams): MultiCityLegInput[] {
+  const raw = params.get('legs') ?? params.get('flightSegments')
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    const rows = Array.isArray(parsed) ? parsed : parsed && typeof parsed === 'object' && 'legs' in parsed && Array.isArray((parsed as { legs?: unknown }).legs) ? (parsed as { legs: unknown[] }).legs : []
+    return rows.flatMap((item): MultiCityLegInput[] => {
+      if (!item || typeof item !== 'object') return []
+      const leg = item as Record<string, unknown>
+      const from = String(leg.origin ?? leg.from ?? '').trim()
+      const to = String(leg.destination ?? leg.to ?? '').trim()
+      const date = String(leg.date ?? leg.departDate ?? leg.departureDate ?? '').trim()
+      const originCode = resolveFlightLocationCode(from)
+      const destinationCode = resolveFlightLocationCode(to)
+      return originCode && destinationCode && originCode !== destinationCode && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? [{ from: flightLocationLabel(originCode), to: flightLocationLabel(destinationCode), date }]
+        : []
+    })
+  } catch { return [] }
+}
 let locationOptionsCache: string[] | undefined
 function getLocationOptions(): string[] {
   if (locationOptionsCache) return locationOptionsCache
@@ -216,6 +242,8 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   }
   const [flightValidationError, setFlightValidationError] = useState('')
   const [dateValidationError, setDateValidationError] = useState('')
+  const multiCityUrlMode = params.get('trip')?.toLowerCase() === 'multi-city' || params.get('tripType')?.toLowerCase() === 'multi-city'
+  const urlMultiCityLegs = readMultiCityLegs(params)
   const fromUrl = params.get('tab')
   const validTab = TABS.some(t => t.id === fromUrl) ? fromUrl as Tab : undefined
   const [tab, setTab] = useState<Tab>(params.get('type') === 'transfers' || params.get('service') === 'airport-transfer' ? 'transfers' : initial?.type === 'hotels' ? 'hotels' : initial?.type === 'flights' ? 'flights' : initial?.type === 'cars' ? 'cars' : initial?.type === 'tours' ? 'tours' : validTab ?? 'hotels')
@@ -325,8 +353,8 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   }, [])
   const [depart, setDepart] = useState(initial?.out ?? isoIn(21))
   const [back, setBack] = useState(initial?.back ?? isoIn(28))
-  const [trip, setTrip] = useState(initial?.back && initial.back === initial.out ? 'One-way' : 'Round-trip')
-  const [multiLegs, setMultiLegs] = useState(() => [{ from: 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(21) }, { from: 'Madinah (MED)', to: 'Lahore (LHE)', date: isoIn(28) }])
+  const [trip, setTrip] = useState<string>(() => multiCityUrlMode ? 'Multi-city' : initial?.back && initial.back === initial.out ? 'One-way' : 'Round-trip')
+  const [multiLegs, setMultiLegs] = useState<MultiCityLegInput[]>(() => urlMultiCityLegs.length >= 2 ? urlMultiCityLegs : [{ from: 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(21) }, { from: 'Madinah (MED)', to: 'Lahore (LHE)', date: isoIn(28) }])
   const [adults, setAdults] = useState(initial?.adults ?? 2)
   const [children, setChildren] = useState(initial?.children ?? 0)
   const [infants, setInfants] = useState(() => Math.min(9, Math.max(0, Number(new URLSearchParams(window.location.search).get('infants') ?? 0) || 0)))
@@ -344,7 +372,10 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
     document.addEventListener('keydown', onKeyDown)
     return () => { document.removeEventListener('pointerdown', onPointerDown); document.removeEventListener('keydown', onKeyDown) }
   }, [guestOpen])
-  const [cabinClass, setCabinClass] = useState(initial?.pax?.match(/(Economy|Business|First Class)/i)?.[1] ?? 'Economy')
+  const [cabinClass, setCabinClass] = useState(() => {
+    const cabin = params.get('cabin') ?? initial?.pax ?? 'Economy'
+    return /business/i.test(cabin) ? 'Business' : /first/i.test(cabin) ? 'First Class' : /premium|comfort/i.test(cabin) ? 'Premium Economy' : 'Economy'
+  })
   const sameTransferLocations = pickup.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === dropoff.trim().replace(/\s+/g, ' ').toLocaleLowerCase() && pickup.trim().length > 0
 
   const copy = useMemo(() => ({
@@ -434,13 +465,17 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
       const query = new URLSearchParams({ type })
       if (tab === 'flights') {
         query.set('marker', '806576')
-        query.set('from', trip === 'Multi-city' ? multiLegs[0].from : from); query.set('to', trip === 'Multi-city' ? multiLegs[multiLegs.length - 1].to : to); query.set('out', trip === 'Multi-city' ? multiLegs[0].date : depart); query.set('back', trip === 'Round-trip' ? back : depart)
+        const multiCitySegments = trip === 'Multi-city' ? multiLegs.map(leg => ({ origin: flightIataCode(leg.from), destination: flightIataCode(leg.to), date: leg.date })) : []
+        query.set('from', trip === 'Multi-city' ? multiCitySegments[0].origin : from); query.set('to', trip === 'Multi-city' ? multiCitySegments[0].destination : to); query.set('out', trip === 'Multi-city' ? multiCitySegments[0].date : depart); query.set('back', trip === 'Multi-city' ? multiCitySegments[multiCitySegments.length - 1].date : trip === 'Round-trip' ? back : depart)
         query.set('adults', String(adults)); query.set('children', String(children)); query.set('infants', String(infants))
         query.set('childAges', childAges.slice(0, children).join(',')); query.set('cabin', cabinClass)
         query.set('pax', cabinClass); query.set('tripType', trip === 'One-way' ? 'one-way' : trip === 'Multi-city' ? 'multi-city' : 'round-trip')
+        if (trip === 'Multi-city') query.set('trip', 'multi-city')
         const cabin = /business/i.test(cabinClass) ? 'business' : /first/i.test(cabinClass) ? 'first' : /premium economy|comfort/i.test(cabinClass) ? 'comfort' : 'economy'
         if (trip === 'Multi-city') {
-          query.set('flightSegments', JSON.stringify(multiLegs.map(leg => ({ origin: flightIataCode(leg.from), destination: flightIataCode(leg.to), date: leg.date }))))
+          const serializedLegs = JSON.stringify(multiCitySegments)
+          query.set('legs', serializedLegs)
+          query.set('flightSegments', serializedLegs)
         } else {
           const originCode = flightIataCode(from)
           const destinationCode = flightIataCode(to)
