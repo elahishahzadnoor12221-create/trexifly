@@ -1,38 +1,63 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Props = { enabled: boolean; flightSearchCode: string; apiProbeUrl?: string; onReady?: () => void }
 
-export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady }: Props) {
+export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, apiProbeUrl, onReady }: Props) {
   const [providerReady, setProviderReady] = useState(false)
+  const [flightCardsReady, setFlightCardsReady] = useState(false)
+  const initializedSearchCodeRef = useRef('')
 
   useEffect(() => {
-    setProviderReady(false)
+    if (initializedSearchCodeRef.current !== flightSearchCode) {
+      initializedSearchCodeRef.current = flightSearchCode
+      setProviderReady(false)
+      setFlightCardsReady(false)
+    }
     if (window.location.pathname.replace(/\/+$/, '') !== '/results') return
 
     let readyReported = false
     const notifyReady = () => { if (!readyReported) { readyReported = true; setProviderReady(true); onReady?.() } }
-    const hasMountedProviderContent = () => {
+    const flightCardSelector = '[class*="FlightCard-module__card"], [class*="flight-card" i], [data-testid*="flight-card" i], [class*="result-card" i], [data-testid*="result-card" i]'
+    const hasFlightCards = () => {
       const tickets = document.getElementById('tpwl-tickets')
       if (!tickets) return false
-      const hosts = [tickets, ...Array.from(tickets.querySelectorAll<HTMLElement>('*'))]
-      const resultSelector = '[class*="ticket" i], [data-testid*="ticket" i], [class*="flight-result" i], [data-testid*="flight-result" i], [class*="result-card" i], [data-testid*="result-card" i], [class*="flight-card" i], [data-testid*="flight-card" i]'
-      const hasShadowResults = hosts.some(host => Boolean(host.shadowRoot?.querySelector(resultSelector)))
-      const hasTicketMarkup = Boolean(tickets.querySelector(resultSelector))
-      return hasShadowResults || hasTicketMarkup
+      const hasCardsInRoot = (root: Document | ShadowRoot | Element, visited = new Set<ShadowRoot>()): boolean => {
+        if (root.querySelector(flightCardSelector)) return true
+        if (root instanceof Element && root.shadowRoot && !visited.has(root.shadowRoot)) {
+          visited.add(root.shadowRoot)
+          if (hasCardsInRoot(root.shadowRoot, visited)) return true
+        }
+        for (const host of Array.from(root.querySelectorAll<HTMLElement>('*'))) {
+          const shadow = host.shadowRoot
+          if (shadow && !visited.has(shadow)) {
+            visited.add(shadow)
+            if (hasCardsInRoot(shadow, visited)) return true
+          }
+        }
+        return false
+      }
+      return hasCardsInRoot(tickets)
+    }
+    const hasMountedProviderContent = () => {
+      const search = document.getElementById('tpwl-search')
+      const tickets = document.getElementById('tpwl-tickets')
+      const searchMounted = Boolean(search && (search.querySelector('iframe') || search.children.length > 0))
+      const ticketsMounted = Boolean(tickets && (tickets.querySelector('iframe') || hasFlightCards()))
+      return searchMounted || ticketsMounted
     }
     let readinessTimer: number | undefined
     const scheduleReadyCheck = () => {
-      if (!hasMountedProviderContent()) {
-        if (readinessTimer !== undefined) window.clearTimeout(readinessTimer)
-        readinessTimer = undefined
-        if (readyReported) { readyReported = false; setProviderReady(false) }
-        return
-      }
-      if (readyReported || readinessTimer !== undefined) return
+      if (readinessTimer !== undefined) return
       readinessTimer = window.setTimeout(() => {
         readinessTimer = undefined
-        if (hasMountedProviderContent()) notifyReady()
-      }, 1800)
+        const cardsReady = hasFlightCards()
+        if (cardsReady) setFlightCardsReady(true)
+        if (!hasMountedProviderContent()) {
+          if (readyReported) { readyReported = false; setProviderReady(false) }
+          return
+        }
+        if (!readyReported) notifyReady()
+      }, 100)
     }
     const readinessObserver = new MutationObserver(scheduleReadyCheck)
     readinessObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'], characterData: true })
@@ -301,8 +326,10 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
 
     let observedModalShadow: ShadowRoot | null = null
     let modalShadowObserver: MutationObserver | null = null
+    let modalSyncTimer: number | undefined
     let observedTicketsShadow: ShadowRoot | null = null
     let ticketsShadowObserver: MutationObserver | null = null
+    let ticketsStyleTimer: number | undefined
     const isVisibleModalElement = (element: Element) => {
       const style = window.getComputedStyle(element)
       const rect = element.getBoundingClientRect()
@@ -429,23 +456,34 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
           hitTestStyle.id = hitTestStyleId
           shadow.appendChild(hitTestStyle)
         }
-        hitTestStyle.textContent = `
+        const hitTestCss = `
           :host { pointer-events: none !important; }
           :is([class*="Modal-module__root"], [class*="Popover-module__root"], [role="dialog"]) {
             pointer-events: auto !important;
           }
         `
+        if (hitTestStyle.textContent !== hitTestCss) hitTestStyle.textContent = hitTestCss
         suppressBookingCrossSell(shadow)
         hideTransientStatusText(shadow)
         applyModalControlStyles(shadow)
         if (observedModalShadow !== shadow) {
           modalShadowObserver?.disconnect()
+          if (modalSyncTimer !== undefined) window.clearTimeout(modalSyncTimer)
+          modalSyncTimer = undefined
           observedModalShadow = shadow
-          modalShadowObserver = new MutationObserver(() => syncModalRoot(modalRoot))
+          modalShadowObserver = new MutationObserver(() => {
+            if (modalSyncTimer !== undefined) return
+            modalSyncTimer = window.setTimeout(() => {
+              modalSyncTimer = undefined
+              syncModalRoot(modalRoot)
+            }, 100)
+          })
           modalShadowObserver.observe(shadow, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] })
         }
       } else if (observedModalShadow) {
         modalShadowObserver?.disconnect()
+        if (modalSyncTimer !== undefined) window.clearTimeout(modalSyncTimer)
+        modalSyncTimer = undefined
         modalShadowObserver = null
         observedModalShadow = null
       }
@@ -478,17 +516,25 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
         applyNearbyDateContrast(ticketsShadow)
         if (observedTicketsShadow !== ticketsShadow) {
           ticketsShadowObserver?.disconnect()
+          if (ticketsStyleTimer !== undefined) window.clearTimeout(ticketsStyleTimer)
+          ticketsStyleTimer = undefined
           observedTicketsShadow = ticketsShadow
           ticketsShadowObserver = new MutationObserver(() => {
-            hideTransientStatusText(ticketsShadow)
-            applyNearbyDateContrast(ticketsShadow)
-            scheduleReadyCheck()
+            if (ticketsStyleTimer !== undefined) return
+            ticketsStyleTimer = window.setTimeout(() => {
+              ticketsStyleTimer = undefined
+              hideTransientStatusText(ticketsShadow)
+              applyNearbyDateContrast(ticketsShadow)
+              scheduleReadyCheck()
+            }, 120)
           })
           ticketsShadowObserver.observe(ticketsShadow, { childList: true, subtree: true })
           scheduleReadyCheck()
         }
       } else if (observedTicketsShadow) {
         ticketsShadowObserver?.disconnect()
+        if (ticketsStyleTimer !== undefined) window.clearTimeout(ticketsStyleTimer)
+        ticketsStyleTimer = undefined
         ticketsShadowObserver = null
         observedTicketsShadow = null
       }
@@ -525,9 +571,6 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       if (search) {
         setImportant(search, 'width', '100%')
         setImportant(search, 'min-width', '0')
-        setImportant(search, 'min-height', '0')
-        setImportant(search, 'margin', '0')
-        setImportant(search, 'padding', '0')
         setImportant(search, 'border', '1px solid #1B5E42')
         setImportant(search, 'border-radius', '16px')
         setImportant(search, 'background-color', '#154B35')
@@ -621,10 +664,15 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
       }
     }
 
+    let brandStyleTimer: number | undefined
     const observer = new MutationObserver(() => {
-      observer.disconnect()
-      applyBrandStyles()
-      observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] })
+      if (brandStyleTimer !== undefined) return
+      brandStyleTimer = window.setTimeout(() => {
+        brandStyleTimer = undefined
+        observer.disconnect()
+        applyBrandStyles()
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] })
+      }, 120)
     })
     applyBrandStyles()
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] })
@@ -645,9 +693,12 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
 
     return () => {
       observer.disconnect()
+      if (brandStyleTimer !== undefined) window.clearTimeout(brandStyleTimer)
       readinessObserver.disconnect()
       if (readinessTimer !== undefined) window.clearTimeout(readinessTimer)
       modalShadowObserver?.disconnect()
+      if (modalSyncTimer !== undefined) window.clearTimeout(modalSyncTimer)
+      if (ticketsStyleTimer !== undefined) window.clearTimeout(ticketsStyleTimer)
       ticketsShadowObserver?.disconnect()
       observedTicketsShadow = null
       ticketsShadowObserver = null
@@ -665,6 +716,76 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
     }
   }, [enabled, flightSearchCode, onReady])
 
+  const [fallbackState, setFallbackState] = useState<{ searchCode: string; url: string } | null>(null)
+  const fallbackUrl = fallbackState?.searchCode === flightSearchCode ? fallbackState.url : ''
+  const flightCardsReadyRef = useRef(flightCardsReady)
+  flightCardsReadyRef.current = flightCardsReady
+
+  useEffect(() => {
+    if (!flightSearchCode) return
+    let active = true
+    let fallbackRequested = false
+    const requestFallback = async () => {
+      if (!active || fallbackRequested || flightCardsReadyRef.current) return
+      fallbackRequested = true
+      const directRouteUrl = 'https://www.aviasales.com/search/' + encodeURIComponent(flightSearchCode) + '?marker=806576'
+      setFallbackState({ searchCode: flightSearchCode, url: directRouteUrl })
+
+      const host = window.location.hostname
+      const ipParts = host.split('.').map(Number)
+      const isPrivateIpv4 = ipParts.length === 4 && (ipParts[0] === 127 || ipParts[0] === 10 || (ipParts[0] === 192 && ipParts[1] === 168) || (ipParts[0] === 172 && ipParts[1] >= 16 && ipParts[1] <= 31) || (ipParts[0] === 100 && ipParts[1] >= 64 && ipParts[1] <= 127))
+      const isLocalPreview = host === 'localhost' || host === '::1' || isPrivateIpv4
+      // Vite's static preview has no Vercel /api handler. The route code above is sufficient locally.
+      if (!apiProbeUrl || isLocalPreview) return
+      try {
+        const separator = apiProbeUrl.includes('?') ? '&' : '?'
+        const response = await fetch(apiProbeUrl + separator + 'fallback_only=true', { cache: 'no-store', headers: { Accept: 'application/json' } })
+        if (!response.ok) return
+        const payload = await response.json() as { searchUrl?: string; fallbackUrl?: string }
+        const url = payload.searchUrl ?? payload.fallbackUrl
+        if (active && !flightCardsReadyRef.current && typeof url === 'string' && (url.startsWith('https://www.aviasales.com/search/') || url.startsWith('https://aviasales.com/search/'))) {
+          setFallbackState({ searchCode: flightSearchCode, url })
+        }
+      } catch {
+        // Keep the route-specific client-side Aviasales URL if the helper endpoint is unavailable.
+      }
+    }
+    const originalFetch = window.fetch
+    const wrappedFetch: typeof window.fetch = (...args) => {
+      const input = args[0]
+      const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+      const request = originalFetch.apply(window, args)
+      if (requestUrl.includes('tickets-api.apistp.com/search/wl/start')) {
+        void request.then(response => {
+          if (!response.ok) void requestFallback()
+        }).catch(() => { void requestFallback() })
+      }
+      return request
+    }
+    window.fetch = wrappedFetch
+    let providerFailureObserver: PerformanceObserver | undefined
+    try {
+      providerFailureObserver = new PerformanceObserver(list => {
+        const failedProviderRequest = list.getEntries().some(entry => {
+          if (!entry.name.includes('tickets-api.apistp.com/search/wl/start')) return false
+          const status = (entry as PerformanceResourceTiming & { responseStatus?: number }).responseStatus
+          return typeof status === 'number' && status >= 400
+        })
+        if (failedProviderRequest) void requestFallback()
+      })
+      providerFailureObserver.observe({ type: 'resource', buffered: true })
+    } catch {
+      providerFailureObserver?.disconnect()
+    }
+    const timer = window.setTimeout(() => { void requestFallback() }, 4000)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+      providerFailureObserver?.disconnect()
+      if (window.fetch === wrappedFetch) window.fetch = originalFetch
+    }
+  }, [flightSearchCode, apiProbeUrl])
+
   if (!flightSearchCode) {
     return <div role="status" className="w-full rounded-xl bg-white px-4 py-12 text-center text-sm text-slate-600">Preparing your live flight search...</div>
   }
@@ -672,9 +793,12 @@ export function TravelpayoutsFlightsWidget({ enabled, flightSearchCode, onReady 
   return (
     <section aria-label="Live airline search and flight results" className="tpwl-results-widget mx-auto my-6 w-full max-w-[1200px] px-4 py-3">
       <div id="tpwl-search" className="tpwl-results-slot" aria-label="Flight search controls" />
-      <div className="tpwl-results-stage" data-provider-ready={providerReady ? 'true' : 'false'}>
-        {!providerReady && <div className="tpwl-results-skeleton" role="status" aria-label="Loading live flight results"><span /><span /><span /></div>}
+      <div className="tpwl-results-stage" data-provider-ready={providerReady || Boolean(fallbackUrl) ? 'true' : 'false'}>
+        <div className="tpwl-results-skeleton" role="status" aria-label="Loading live flight results" aria-hidden={providerReady || Boolean(fallbackUrl)}><span /><span /><span /></div>
         <div id="tpwl-tickets" className="tpwl-results-slot" aria-live="polite" aria-label="Flight ticket results" />
+      </div>
+      <div className={`tpwl-results-fallback-slot${fallbackUrl && !flightCardsReady ? ' is-visible' : ''}`} aria-hidden={!fallbackUrl || flightCardsReady}>
+        <article aria-label="Aviasales flight search fallback" className="grid gap-3 rounded-2xl border border-[var(--border-light)] bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5"><div className="min-w-0"><p className="text-xs font-extrabold uppercase tracking-[.14em] text-[var(--primary-green)]">Alternative flight search</p><h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">Continue comparing flights on Aviasales</h3><p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">Live results from our primary provider are unavailable right now. Your route and travel details are prefilled.</p></div><a href={fallbackUrl || undefined} tabIndex={fallbackUrl && !flightCardsReady ? 0 : -1} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--primary-green)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[var(--primary-green-dark)] sm:w-auto">Search flights on Aviasales</a></article>
       </div>
     </section>
   )

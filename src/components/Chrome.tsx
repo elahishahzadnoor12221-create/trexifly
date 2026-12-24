@@ -268,7 +268,6 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-2 text-sm text-white">Email: <a className="underline" href="mailto:info@trexifly.com">info@trexifly.com</a></p>
-          <p className="mt-1 text-sm text-white">WhatsApp: <a className="underline" href="https://wa.me/923244921494" target="_blank" rel="noopener noreferrer">+92 324 4921494</a></p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
             Compare flights and stays, arrange airport transfers, and explore Umrah & Hajj packages and Pakistan northern areas tours.
           </p>

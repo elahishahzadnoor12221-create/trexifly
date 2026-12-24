@@ -81,6 +81,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!validDate(departureAt) || (!oneWay && !validDate(returnAt))) return res.status(400).json({ error: 'Enter a valid departure date and, for return trips, a valid return date.' })
   if (!oneWay && Date.parse(returnAt) <= Date.parse(departureAt)) return res.status(400).json({ error: 'Return date must be after departure date.' })
 
+  if (first(query.fallback_only) === 'true') {
+    const routeCode = aviasalesRoute(origin, destination, departureAt, returnAt, oneWay, adults, children, infants, tripClass)
+    const fallbackUrl = 'https://www.aviasales.com/search/' + routeCode + '?marker=' + MARKER_ID
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).json({ ok: true, origin, destination, markerId: MARKER_ID, searchUrl: fallbackUrl, fallbackUrl })
+  }
+
   const token = process.env.TRAVELPAYOUTS_API_TOKEN?.trim()
   if (!token) {
     res.setHeader('Cache-Control', 'no-store')

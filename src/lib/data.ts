@@ -635,13 +635,13 @@ export const DESTINATIONS: Destination[] = [
 /* ------------------------------------------------------------------ query */
 
 export function readQuery(params: URLSearchParams): SearchQuery {
-  const requested = params.get('type')
+  const requested = params.get('type') ?? params.get('tab')
   const type: TripType = TRIP_TYPES.includes(requested as TripType) ? (requested as TripType) : 'flights'
   const fallbackCity = type === 'hotels' || type === 'tours' ? 'Dubai' : type === 'cars' ? CAR_LOCATIONS[0] : 'Dubai (DXB)'
   return {
     type,
-    from: params.get('from') ?? 'Islamabad (ISB)',
-    to: params.get('to') ?? fallbackCity,
+    from: params.get('from') ?? params.get('origin') ?? 'Islamabad (ISB)',
+    to: params.get('to') ?? params.get('destination') ?? fallbackCity,
     out: params.get('out') ?? isoIn(21),
     back: params.get('back') ?? isoIn(28),
     pax: params.get('pax') ?? '2 adults Economy',
