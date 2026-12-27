@@ -5,7 +5,7 @@ const root = process.cwd()
 const dist = join(root, 'dist', 'client')
 const origin = 'https://trexifly.com'
 const routes = [
-  ['/', 'Trexifly | Compare Flights, Hotels & Travel Services', 'Compare flights, hotels, car rentals, activities and airport transfers with Trexifly. Explore travel options in Pakistan and worldwide, then book with trusted partners.', 'Find your next stay'],
+  ['/', 'Trexifly | Compare Flights, Hotels & Travel Services', 'Compare flights, hotels, car rentals, activities and transfers in Pakistan and worldwide with Trexifly. Book directly with trusted travel partners.', 'Find your next stay'],
   ['/about', 'About Trexifly | Travel Discovery & Metasearch', 'Learn how Trexifly helps travellers discover and compare flights, accommodation, car rentals, activities and airport transfers worldwide.', 'Worldwide Travel Discovery & Metasearch'],
   ['/contact', 'Contact Trexifly | Travel Support', 'Contact Trexifly for website support, travel enquiries and route comparison assistance. Find our WhatsApp travel desk and enquiry options.', 'Contact Us & Travel Support Desk'],
   ['/privacy-policy', 'Privacy Policy | Trexifly', 'Read the Trexifly privacy policy and learn how browser preferences, optional analytics, contact enquiries and affiliate referrals are handled.', 'Privacy Policy'],

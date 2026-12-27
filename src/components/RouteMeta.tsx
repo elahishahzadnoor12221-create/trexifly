@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 
 const ORIGIN = 'https://trexifly.com'
 const HOME_TITLE = 'Trexifly | Compare Flights, Hotels & Travel Services'
-const HOME_DESCRIPTION = 'Compare flights, hotels, car rentals, activities and airport transfers with Trexifly. Explore travel options in Pakistan and worldwide, then book with trusted partners.'
+const HOME_DESCRIPTION = 'Compare flights, hotels, car rentals, activities and transfers in Pakistan and worldwide with Trexifly. Book directly with trusted travel partners.'
 
 const PAGE_META: Record<string, { title: string; description: string }> = {
   '/': { title: HOME_TITLE, description: HOME_DESCRIPTION },
