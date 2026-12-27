@@ -99,6 +99,10 @@ function NotFound() {
 
 export function App() {
   const [assistantReady, setAssistantReady] = useState(false)
+  useEffect(() => {
+    // Keep the static SEO fallback available until React mounts, then remove it so crawlers and assistive technology see one page H1.
+    document.getElementById('seo-prerender')?.remove()
+  }, [])
   const footerRoot = document.getElementById('footer-root')
   useEffect(() => {
     const idleWindow = window as Window & {
