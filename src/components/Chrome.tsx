@@ -275,11 +275,15 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
+          <h2 className="mb-3 font-semibold text-gray-900">Explore</h2>
           <ul className="space-y-2 text-sm">
             <li><Link to="/" className="transition hover:text-[var(--accent-gold)]">Home</Link></li>
             <li><Link to="/?tab=hotels" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
             <li><Link to="/?tab=flights" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
+            <li><Link to="/flights/lahore-to-dubai" className="transition hover:text-[var(--accent-gold)]">Lahore to Dubai Flights</Link></li>
+            <li><Link to="/flights/islamabad-to-london" className="transition hover:text-[var(--accent-gold)]">Islamabad to London Flights</Link></li>
+            <li><Link to="/hotels/hunza-valley" className="transition hover:text-[var(--accent-gold)]">Hunza Valley Hotels</Link></li>
+            <li><Link to="/hotels/skardu" className="transition hover:text-[var(--accent-gold)]">Skardu Hotels</Link></li>
             <li><Link to="/umrah" className="transition hover:text-[var(--accent-gold)]">Umrah & Hajj Packages</Link></li>
             <li><Link to="/pakistan-tours" className="transition hover:text-[var(--accent-gold)]">Pakistan Northern Areas Tours</Link></li>
             <li><Link to="/?tab=transfers" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
@@ -292,7 +296,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h3>
+          <h2 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h2>
           <ul className="space-y-2 text-sm">
             <li><Link to="/privacy-policy" className="transition hover:text-[var(--accent-gold)]">Privacy Policy</Link></li>
             <li><Link to="/terms" className="transition hover:text-[var(--accent-gold)]">Terms &amp; Conditions</Link></li>
@@ -302,7 +306,7 @@ export function Footer() {
         </div>
 
         {showTourWhatsApp && <div>
-          <h3 className="mb-3 font-semibold text-gray-900">Need Help?</h3>
+          <h2 className="mb-3 font-semibold text-gray-900">Need Help?</h2>
           <p className="mb-2 text-sm text-gray-600">Northern Pakistan trip-planning assistance and travel support:</p>
           <a
             href="https://wa.me/923244921494?text=Hello%20Trexifly%2C%20I%20would%20like%20travel%20planning%20assistance."
