@@ -28,9 +28,9 @@ const LANDING_CONTENT: Record<string, { heading: string; paragraphs: string[]; l
     { heading: 'Prepare for arrival in the United Kingdom', paragraphs: ['Confirm your London airport, arrival terminal and onward route to the hotel or final destination. Review current UK entry requirements through official government information before travel; requirements depend on nationality and individual circumstances.'], links: [{ label: 'Smart flight comparison checklist', to: '/guides/smart-flight-comparison-tips' }, { label: 'London and Europe stays guide', to: '/guides/stays-london-europe' }] },
   ],
   '/hotels/hunza-valley': [
-    { heading: 'Choose the right area in Hunza Valley', paragraphs: ['Karimabad is a common base for exploring central Hunza and nearby heritage sites. Aliabad can be practical for services and road access, while properties around Attabad Lake and Passu offer a different setting and may involve longer drives to shops or other stops. Check the exact village and property address rather than relying only on a broad Hunza label.', 'Match the property location to your itinerary, transport plan and mobility needs. Review road access, parking, check-in hours and the distance to the places you expect to visit.'] },
-    { heading: 'Check facilities and seasonal availability', paragraphs: ['Ask the accommodation provider about heating, hot water, backup power, mobile coverage, meals and any seasonal closure. Conditions can vary by elevation and time of year. In colder months, confirm that the property is operating and that the access route is suitable for your vehicle and travel dates.', 'For family stays, verify room occupancy, bed configuration, child policies and whether extra beds or cots are available. Do not assume that a room described as a family room accommodates every group size.'] },
-    { heading: 'Compare the full booking terms', paragraphs: ['Use matching dates, guest counts and room counts when comparing offers. Review taxes, service fees, breakfast, deposits, payment currency and cancellation deadlines. Confirm the exact room category and whether payment is due online or at the property.'], links: [{ label: 'Northern Pakistan stays guide', to: '/guides/stays-northern-pakistan' }, { label: 'Best time to visit Hunza and Skardu', to: '/guides/hunza-skardu-best-time' }, { label: 'Pakistan tours', to: '/pakistan-tours' }] },
+    { heading: 'Choose the right area for your Hunza Valley hotel', paragraphs: ['Hunza Valley hotels and guesthouses are spread across several villages, so the best base depends on the places you plan to visit. Karimabad is a useful starting point for central Hunza and nearby heritage sites. Aliabad can suit travellers who prioritise access to everyday services and the main road. Stays around Attabad Lake and Passu offer a different mountain and lake setting, but may mean longer drives to shops and other services.', 'Before booking, check the property’s exact village and map location rather than relying on a broad Hunza label. Compare the road approach, parking, check-in arrangements and journey to your planned stops. If you have mobility needs or are travelling with children, ask the property about the route from parking to the room and any stairs.'] },
+    { heading: 'Check facilities and seasonal availability', paragraphs: ['Facilities can differ between properties and villages. Ask the hotel or host to confirm heating, hot water, backup electricity, mobile coverage, meals, parking and its operating dates for your exact stay. Conditions vary with elevation and season. In colder months, confirm that the property is open and ask about the condition of the access road before travelling.', 'For family bookings, confirm the maximum room occupancy, bed configuration, child policy and whether an extra bed or cot is actually available. Check whether breakfast and other meals are included in the rate or charged separately.'] },
+    { heading: 'Compare Hunza hotel prices and booking terms', paragraphs: ['Compare the same check-in and check-out dates, number of adults and children, room count and room category across providers. Review the full amount after taxes and service fees, plus breakfast, deposits, payment currency, payment timing and cancellation deadlines. Confirm whether the rate is refundable and whether payment is collected online or at the property.', 'A search result is not a confirmed reservation. Property availability, final prices and policies are confirmed by the hotel or booking provider at checkout. Use the [Northern Pakistan stays guide](/guides/stays-northern-pakistan) and [best time to visit Hunza and Skardu](/guides/hunza-skardu-best-time) to plan the wider trip.'], links: [{ label: 'Northern Pakistan stays guide', to: '/guides/stays-northern-pakistan' }, { label: 'Best time to visit Hunza and Skardu', to: '/guides/hunza-skardu-best-time' }, { label: 'Pakistan tours', to: '/pakistan-tours' }] }
   ],
   '/hotels/skardu': [
     { heading: 'Find a useful base in Skardu', paragraphs: ['Skardu town can be a practical base for shops, services and onward transport. Properties near Lower Kachura and Shangrila, Satpara Lake or routes towards Shigar and Khaplu offer different settings and journey times. Check the exact property location and road approach against the places on your itinerary.', 'If you plan day trips beyond the town, consider how much time you want to spend travelling each day and whether the property can help arrange reliable local transport. Confirm transfer details directly with the accommodation provider.'] },
@@ -41,6 +41,7 @@ const LANDING_CONTENT: Record<string, { heading: string; paragraphs: string[]; l
 
 export function Landing({ config }: { config: LandingConfig }) {
   const isLahoreDubai = config.path === '/flights/lahore-to-dubai'
+  const isHunza = config.path === '/hotels/hunza-valley'
   const [searchWidgetReady, setSearchWidgetReady] = useState(!isLahoreDubai)
   const [belowFoldReady, setBelowFoldReady] = useState(false)
 
@@ -96,23 +97,39 @@ export function Landing({ config }: { config: LandingConfig }) {
       document.head.appendChild(canonical)
     }
     canonical.href = `https://trexifly.com${config.path}`
-    const schema = {
-      '@context': 'https://schema.org',
+    const faqSchema = {
       '@type': 'FAQPage',
+      '@id': `https://trexifly.com${config.path}#faq`,
+      url: `https://trexifly.com${config.path}`,
       mainEntity: config.faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.question,
         acceptedAnswer: { '@type': 'Answer', text: faq.answer },
       })),
     }
-    let script = document.getElementById('landing-faq-schema') as HTMLScriptElement | null
-    if (!script) {
-      script = document.createElement('script')
-      script.id = 'landing-faq-schema'
-      script.type = 'application/ld+json'
-      document.head.appendChild(script)
+    const seoGraphScript = document.getElementById('trexifly-seo-schema') as HTMLScriptElement | null
+    if (seoGraphScript) {
+      try {
+        const graphSchema = JSON.parse(seoGraphScript.textContent || '{}')
+        if (Array.isArray(graphSchema['@graph'])) {
+          const faqIndex = graphSchema['@graph'].findIndex((item: { '@type'?: string }) => item['@type'] === 'FAQPage')
+          if (faqIndex >= 0) graphSchema['@graph'][faqIndex] = faqSchema
+          else graphSchema['@graph'].push(faqSchema)
+          seoGraphScript.textContent = JSON.stringify(graphSchema)
+        }
+      } catch {
+        seoGraphScript.remove()
+      }
+    } else {
+      let script = document.getElementById('landing-faq-schema') as HTMLScriptElement | null
+      if (!script) {
+        script = document.createElement('script')
+        script.id = 'landing-faq-schema'
+        script.type = 'application/ld+json'
+        document.head.appendChild(script)
+      }
+      script.textContent = JSON.stringify({ '@context': 'https://schema.org', ...faqSchema })
     }
-    script.textContent = JSON.stringify(schema)
     return () => {
       document.getElementById('landing-faq-schema')?.remove()
       if (canonical) canonical.href = 'https://trexifly.com/'
@@ -120,26 +137,22 @@ export function Landing({ config }: { config: LandingConfig }) {
   }, [config])
 
   return (
-    <div className="landing-page min-h-screen bg-abyss pb-12 pt-28 sm:pt-32">
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
+    <div className={`landing-page min-h-screen bg-abyss pb-12 ${isHunza ? 'pt-12 sm:pt-14' : 'pt-28 sm:pt-32'}`}>
+      <div className={`mx-auto px-4 sm:px-6 ${isHunza ? 'max-w-[1280px]' : 'max-w-[1180px]'}`}>
         <nav aria-label="Breadcrumb" className="mb-5 text-xs text-faint">
           <Link to="/" className="hover:text-ink">Home</Link><span className="mx-2">/</span><span>{config.eyebrow}</span>
         </nav>
-        <section className="grid items-center gap-8 rounded-[28px] bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-200 sm:p-10 lg:grid-cols-[1fr_0.9fr]">
+        <section className={isHunza ? 'overflow-hidden rounded-3xl bg-[var(--primary-green-dark)] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-10' : 'grid items-start gap-8 rounded-[28px] bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-200 sm:p-10 lg:grid-cols-[1fr_0.9fr]'}>
           <div>
-            <p className="eyebrow text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white">{config.eyebrow}</p>
-            <h1 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{config.heading}</h1>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">{config.intro}</p>
-            <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Compare booking options</span>
-              <span className="inline-flex items-center gap-1.5"><Icon name="shield" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Clear partner pricing</span>
-            </div>
+            <p className={isHunza ? 'text-xs font-extrabold uppercase tracking-[.2em] text-[#FFD27A]' : 'eyebrow text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white'}>{isHunza ? 'Explore the mountains of Pakistan' : config.eyebrow}</p>
+            <h1 className={isHunza ? 'mt-3 max-w-3xl font-display text-3xl font-black leading-tight sm:text-5xl' : 'mt-2 max-w-2xl font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl'}>{config.heading}</h1>
+            <p className={isHunza ? 'mt-4 max-w-3xl text-sm leading-6 text-white sm:text-base' : 'mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base'}>{config.intro}</p>
+            {isHunza ? <a href="https://wa.me/923244921494?text=Hello%20Trexifly%2C%20I%20would%20like%20to%20enquire%20about%20a%20stay%20in%20Hunza%20Valley." target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-bold text-[#073B24] shadow-sm transition hover:bg-[#20BD5A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"><Icon name="whatsapp" className="size-5" /> Enquire on WhatsApp</a> : <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-slate-600"><span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Compare booking options</span><span className="inline-flex items-center gap-1.5"><Icon name="shield" className="size-4 text-[var(--primary-green)] [html[data-theme=dark]_&]:text-white" /> Clear partner pricing</span></div>}
           </div>
-          <div className={(config.path === '/flights/lahore-to-dubai' ? 'min-h-[787px] sm:min-h-[326px] ' : '') + "rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4 [html[data-theme=dark]_&_label]:!text-slate-100 [html[data-theme=dark]_&_label_span]:!text-slate-100 [html[data-theme=dark]_&_input]:!text-white [html[data-theme=dark]_&_select]:!text-white [html[data-theme=dark]_&_input::placeholder]:!text-slate-300 [html[data-theme=dark]_&_div[data-search-field='Travellers']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>button]:!text-white [html[data-theme=dark]_&_div[data-search-field*='Departure']>button_svg]:!text-slate-200"}>
+          {!isHunza && <div className={(config.path === '/flights/lahore-to-dubai' ? 'min-h-[787px] sm:min-h-[326px] ' : '') + "rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:p-4 [html[data-theme=dark]_&_label]:!text-slate-100 [html[data-theme=dark]_&_label_span]:!text-slate-100 [html[data-theme=dark]_&_input]:!text-white [html[data-theme=dark]_&_select]:!text-white [html[data-theme=dark]_&_input::placeholder]:!text-slate-300 [html[data-theme=dark]_&_div[data-search-field='Travellers']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>span]:!text-slate-100 [html[data-theme=dark]_&_div[data-search-field*='Departure']>button]:!text-white [html[data-theme=dark]_&_div[data-search-field*='Departure']>button_svg]:!text-slate-200"}>
             {searchWidgetReady && <Suspense fallback={null}><SearchWidget initial={config.search} compact /></Suspense>}
-          </div>
-        </section>
-        {config.path !== '/flights/lahore-to-dubai' && belowFoldReady && <section className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
+          </div>}
+        </section>        {config.path !== '/flights/lahore-to-dubai' && belowFoldReady && <section className={`grid gap-6 lg:grid-cols-[1fr_300px] ${isHunza ? 'mt-6' : 'mt-10'}`}>
           <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200 sm:p-8">
             <h2 className="font-display text-xl font-semibold text-ink">Plan your journey with confidence</h2>
             <p className="mt-3 text-sm leading-7 text-muted">{config.description} Trexifly helps you explore available booking options and compare providers. Final prices, schedules, baggage rules and availability are confirmed on the booking partner's website.</p>

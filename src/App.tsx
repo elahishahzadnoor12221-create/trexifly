@@ -47,15 +47,15 @@ const seoPages: LandingConfig[] = [
     ],
   },
   {
-    path: '/hotels/hunza-valley', title: 'Hotels in Hunza Valley, Pakistan | Compare Stays | Trexifly',
-    description: 'Explore hotels and stays in Hunza Valley, Pakistan. Compare locations, dates and accommodation options with Trexifly.',
+    path: '/hotels/hunza-valley', title: 'Hunza Valley Hotels in Pakistan | Compare Stays | Trexifly',
+    description: 'Compare Hunza Valley hotels in Pakistan. Explore stays in Karimabad, Aliabad, Attabad Lake and Passu, then check availability, prices and booking terms.',
     eyebrow: 'Pakistan hotel search', heading: 'Hotels in Hunza Valley',
-    intro: 'Find accommodation options around Karimabad, Aliabad and the wider Hunza Valley. Compare location, stay dates, guest details and property policies.',
+    intro: 'Compare hotels in Hunza Valley, from Karimabad and Aliabad to stays near Attabad Lake and Passu. Choose your dates and guests, then review each property’s location and booking policies.',
     search: { type: 'hotels', to: 'Hunza' },
     faqs: [
-      { question: 'When is a good time to visit Hunza Valley?', answer: 'Spring, summer and autumn each offer different scenery and road conditions. Check local weather and access conditions for your dates.' },
-      { question: 'Where should I stay in Hunza?', answer: 'Karimabad and Aliabad are common bases. Choose a property based on transport, views, accessibility and your itinerary.' },
-      { question: 'Are hotel prices guaranteed?', answer: 'Displayed prices are indicative until confirmed by the accommodation provider. Taxes, availability and policies may change.' },
+      { question: 'Where is the best area to stay in Hunza Valley?', answer: 'Karimabad is a useful base for central Hunza, while Aliabad can be practical for everyday services and road access. Attabad Lake and Passu offer a different setting. Choose based on your itinerary and check the exact property location.' },
+      { question: 'What should I check before booking a Hunza hotel?', answer: 'Confirm the exact village and address, access road, parking, heating, hot water, backup power, room occupancy, meals and seasonal opening dates for your stay.' },
+      { question: 'Are Hunza hotel prices and availability guaranteed?', answer: 'No. Prices, room availability, taxes and cancellation terms can change. The hotel or booking provider confirms the final offer at checkout.' },
     ],
   },
   {

@@ -259,68 +259,62 @@ export function MobileTabBar() { return null }
 
 export function Footer() {
   const { currency } = usePrefs()
-  const location = useLocation()
-  const showTourWhatsApp = location.pathname === '/umrah' || location.pathname === '/pakistan-tours'
 
   return (
-    <footer id="help" className="trexifly-footer mt-16 border-t border-gray-200 bg-white pb-28 text-gray-700 md:pb-12">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
-        <div>
+    <footer id="help" className="trexifly-footer mt-12 border-t border-gray-200 bg-white pb-12 text-gray-700 md:pb-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-6 sm:px-6 md:grid-cols-4 md:py-16">
+        <div className="trexifly-footer-brand">
           <Logo />
-          <p className="mt-2 text-sm text-white">Email: <a className="underline" href="mailto:info@trexifly.com">info@trexifly.com</a></p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
-            Compare flights and stays, arrange airport transfers, and explore Umrah & Hajj packages and Pakistan northern areas tours.
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[.16em] text-white/65">Travel, made clearer</p>
+          <a className="mt-2 inline-flex text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-[var(--accent-gold)]" href="mailto:info@trexifly.com">info@trexifly.com</a>
+          <p className="mt-3 max-w-xs text-sm leading-6 text-white/75">
+            Compare flights and stays, arrange airport transfers, and discover Umrah, Hajj and Northern Pakistan journeys with Trexifly.
           </p>
-
         </div>
 
         <div>
-          <h2 className="mb-3 font-semibold text-gray-900">Explore</h2>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/" className="transition hover:text-[var(--accent-gold)]">Home</Link></li>
-            <li><Link to="/?tab=hotels" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Stays</Link></li>
-            <li><Link to="/?tab=flights" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Flights</Link></li>
-            <li><Link to="/flights/lahore-to-dubai" className="transition hover:text-[var(--accent-gold)]">Lahore to Dubai Flights</Link></li>
-            <li><Link to="/flights/islamabad-to-london" className="transition hover:text-[var(--accent-gold)]">Islamabad to London Flights</Link></li>
-            <li><Link to="/hotels/hunza-valley" className="transition hover:text-[var(--accent-gold)]">Hunza Valley Hotels</Link></li>
-            <li><Link to="/hotels/skardu" className="transition hover:text-[var(--accent-gold)]">Skardu Hotels</Link></li>
-            <li><Link to="/umrah" className="transition hover:text-[var(--accent-gold)]">Umrah & Hajj Packages</Link></li>
-            <li><Link to="/pakistan-tours" className="transition hover:text-[var(--accent-gold)]">Pakistan Northern Areas Tours</Link></li>
-            <li><Link to="/?tab=transfers" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="transition hover:text-[var(--accent-gold)]">Airport Transfers</Link></li>
-            <li><Link to="/my-trips" className="transition hover:text-[var(--accent-gold)]">My Trips / Booking Tracker</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="transition hover:text-[var(--accent-gold)]">Account</button></li>
-            <li><Link to="/guides" className="transition hover:text-[var(--accent-gold)]">Travel Guides</Link></li>
-            <li><Link to="/about" className="transition hover:text-[var(--accent-gold)]">About Us</Link></li>
-            <li><Link to="/contact" className="transition hover:text-[var(--accent-gold)]">Contact Us</Link></li>
+          <h2 className="trexifly-footer-heading mb-3">Explore</h2>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+            <li><Link to="/" className="trexifly-footer-link">Home</Link></li>
+            <li><Link to="/?tab=hotels" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="trexifly-footer-link">Stays</Link></li>
+            <li><Link to="/?tab=flights" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="trexifly-footer-link">Flights</Link></li>
+            <li><Link to="/flights/lahore-to-dubai" className="trexifly-footer-link">Lahore to Dubai Flights</Link></li>
+            <li><Link to="/flights/islamabad-to-london" className="trexifly-footer-link">Islamabad to London Flights</Link></li>
+            <li><Link to="/hotels/hunza-valley" className="trexifly-footer-link">Hunza Valley Hotels</Link></li>
+            <li><Link to="/hotels/skardu" className="trexifly-footer-link">Skardu Hotels</Link></li>
+            <li><Link to="/umrah" className="trexifly-footer-link">Umrah & Hajj Packages</Link></li>
+            <li><Link to="/pakistan-tours" className="trexifly-footer-link">Pakistan Northern Areas Tours</Link></li>
+            <li><Link to="/?tab=transfers" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} className="trexifly-footer-link">Airport Transfers</Link></li>
+            <li><Link to="/my-trips" className="trexifly-footer-link">My Trips / Booking Tracker</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("trexifly:open-account"))} className="trexifly-footer-link">Account</button></li>
+            <li><Link to="/guides" className="trexifly-footer-link">Travel Guides</Link></li>
+            <li><Link to="/about" className="trexifly-footer-link">About Us</Link></li>
+            <li><Link to="/contact" className="trexifly-footer-link">Contact Us</Link></li>
           </ul>
         </div>
 
         <div>
-          <h2 className="mb-3 font-semibold text-gray-900">Legal &amp; Policies</h2>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy-policy" className="transition hover:text-[var(--accent-gold)]">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="transition hover:text-[var(--accent-gold)]">Terms &amp; Conditions</Link></li>
-            <li><Link to="/affiliate-disclosure" className="transition hover:text-[var(--accent-gold)]">Affiliate Disclosure</Link></li>
-            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="transition hover:text-[var(--accent-gold)]">Cookie Preferences</button></li>
+          <h2 className="trexifly-footer-heading mb-3">Legal &amp; Policies</h2>
+          <ul className="space-y-1 text-sm">
+            <li><Link to="/privacy-policy" className="trexifly-footer-link">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="trexifly-footer-link">Terms &amp; Conditions</Link></li>
+            <li><Link to="/affiliate-disclosure" className="trexifly-footer-link">Affiliate Disclosure</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trexifly:cookie-settings"))} className="trexifly-footer-link">Cookie Preferences</button></li>
           </ul>
         </div>
 
-        {showTourWhatsApp && <div>
-          <h2 className="mb-3 font-semibold text-gray-900">Need Help?</h2>
-          <p className="mb-2 text-sm text-gray-600">Northern Pakistan trip-planning assistance and travel support:</p>
-          <a
-            href="https://wa.me/923244921494?text=Hello%20Trexifly%2C%20I%20would%20like%20travel%20planning%20assistance."
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Chat with Trexifly on WhatsApp" title="Chat on WhatsApp" className="inline-flex size-11 items-center justify-center rounded-full bg-[#25D366] text-white transition hover:bg-[#1DA851] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
-          >
-            <Icon name="whatsapp" className="size-5" />
+        <div className="trexifly-footer-help">
+          <h2 className="trexifly-footer-heading mb-3">Need Help?</h2>
+          <p className="mb-3 text-sm leading-6 text-white/75">Questions about flights, stays or a trip? Our team is happy to help:</p>
+          <a href="https://wa.me/923244921494?text=Hello%20Trexifly%2C%20I%20would%20like%20travel%20planning%20assistance." target="_blank" rel="noopener noreferrer" aria-label="Chat with Trexifly on WhatsApp" title="Chat on WhatsApp" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[var(--accent-gold)] hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]">
+            <Icon name="whatsapp" className="size-4" />
+            <span>Chat on WhatsApp</span>
           </a>
-          <p className="mt-3 text-xs leading-relaxed text-gray-500">Message us to discuss custom itinerary assistance, group travel or general enquiries.</p>
-        </div>}
+          <p className="mt-3 text-xs leading-5 text-white/60">For itinerary assistance, group travel and general enquiries.</p>
+        </div>
       </div>
 
-      <div className="border-t border-gray-100 px-4 py-5">
+      <div className="trexifly-footer-credits border-t border-white/15 px-4 py-3">
         <details className="mx-auto max-w-5xl text-xs text-gray-500">
           <summary className="cursor-pointer text-center font-semibold text-gray-700 hover:text-[var(--accent-gold)]">Image credits &amp; licences</summary>
           <div className="mx-auto mt-3 max-w-4xl space-y-2 leading-relaxed">
@@ -343,7 +337,7 @@ export function Footer() {
         </details>
       </div>
 
-      <div className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-500">
+      <div className="border-t border-gray-100 px-4 py-3 text-center text-xs text-gray-500">
         <p>© 2026 Trexifly. All rights reserved. We may earn a commission when you book through our partner links at no extra cost to you.</p>
         <p className="mt-1">Prices shown in {currency} may be indicative; confirm availability, taxes and final prices with the booking partner.</p>
       </div>
