@@ -2911,3 +2911,15 @@ html[data-theme="dark"] #main .results-page #search-widget form .trexifly-transf
   .trexifly-footer > div:first-child { grid-template-columns: minmax(0,1.05fr) minmax(0,1.8fr) minmax(0,.9fr) minmax(0,1fr); }
 }
 html[data-theme="dark"] .trexifly-footer { background: #13241D !important; }
+
+
+/* Keep the footer WhatsApp CTA styled when the flight provider CSS guard is active. */
+body.tpwl-provider-css-guard .trexifly-footer .trexifly-footer-help > a[aria-label="Chat with Trexifly on WhatsApp"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  margin: 0 !important;
+  padding: 0.625rem 1rem !important;
+  line-height: 1.25rem !important;
+}
