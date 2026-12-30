@@ -87,12 +87,29 @@ function currencySymbol(code: Currency) {
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<'light' | 'dark'>(() => readStored('trexifly.theme', ['light', 'dark'], 'dark'))
-  const [currency, setCurrencyState] = useState<Currency>(() => readStored('trexifly.currency', CURRENCIES, 'USD'))
-  const [lang, setLangState] = useState<Lang>(() => readStored('trexifly.lang', ['en', 'ur', 'ar'], 'en'))
-  const [rates, setRates] = useState<FxRates>(() => ({ ...FALLBACK_RATES, ...(readFxCache()?.rates ?? {}) }))
-  const [fxStatus, setFxStatus] = useState<Prefs['fxStatus']>(() => readFxCache() ? 'cached' : 'loading')
-  const [fxUpdatedAt, setFxUpdatedAt] = useState<number | null>(() => readFxCache()?.updatedAt ?? null)
+  // Keep the first client render identical to the build-time prerender. Restore
+  // browser preferences after hydration to avoid mismatching static HTML.
+  const [theme, setThemeState] = useState<'light' | 'dark'>('dark')
+  const [currency, setCurrencyState] = useState<Currency>('USD')
+  const [lang, setLangState] = useState<Lang>('en')
+  const [rates, setRates] = useState<FxRates>(FALLBACK_RATES)
+  const [fxStatus, setFxStatus] = useState<Prefs['fxStatus']>('loading')
+  const [fxUpdatedAt, setFxUpdatedAt] = useState<number | null>(null)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setThemeState(readStored<'light' | 'dark'>('trexifly.theme', ['light', 'dark'], 'dark'))
+      setCurrencyState(readStored<Currency>('trexifly.currency', CURRENCIES, 'USD'))
+      setLangState(readStored<Lang>('trexifly.lang', ['en', 'ur', 'ar'], 'en'))
+      const cached = readFxCache()
+      if (cached) {
+        setRates({ ...FALLBACK_RATES, ...cached.rates })
+        setFxStatus('cached')
+        setFxUpdatedAt(cached.updatedAt)
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => {

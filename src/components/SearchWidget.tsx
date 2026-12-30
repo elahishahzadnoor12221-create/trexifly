@@ -357,7 +357,7 @@ export function SearchWidget({ initial, compact = false, hideCategoryTabs = fals
   const [multiLegs, setMultiLegs] = useState<MultiCityLegInput[]>(() => urlMultiCityLegs.length >= 2 ? urlMultiCityLegs : [{ from: 'Lahore (LHE)', to: 'Jeddah (JED)', date: isoIn(21) }, { from: 'Madinah (MED)', to: 'Lahore (LHE)', date: isoIn(28) }])
   const [adults, setAdults] = useState(initial?.adults ?? 2)
   const [children, setChildren] = useState(initial?.children ?? 0)
-  const [infants, setInfants] = useState(() => Math.min(9, Math.max(0, Number(new URLSearchParams(window.location.search).get('infants') ?? 0) || 0)))
+  const [infants, setInfants] = useState(() => Math.min(9, Math.max(0, Number(typeof window === 'undefined' ? 0 : new URLSearchParams(window.location.search).get('infants') ?? 0) || 0)))
   const [childAges, setChildAges] = useState<number[]>(() => Array.from({ length: initial?.children ?? 0 }, (_, index) => Math.min(12, Math.max(2, initial?.childAges?.[index] ?? 2))))
   const [guestOpen, setGuestOpen] = useState(false)
   const guestSelectorRef = useRef<HTMLDivElement>(null)

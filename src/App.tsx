@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Link, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { Footer, Header, MobileTabBar } from './components/Chrome'
 import { PrefsProvider } from './lib/prefs'
@@ -97,13 +96,8 @@ function NotFound() {
   </div>
 }
 
-export function App() {
+function AppContent() {
   const [assistantReady, setAssistantReady] = useState(false)
-  useEffect(() => {
-    // Keep the static SEO fallback available until React mounts, then remove it so crawlers and assistive technology see one page H1.
-    document.getElementById('seo-prerender')?.remove()
-  }, [])
-  const footerRoot = document.getElementById('footer-root')
   useEffect(() => {
     const idleWindow = window as Window & {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
@@ -116,7 +110,7 @@ export function App() {
     const timer = window.setTimeout(() => setAssistantReady(true), 5000)
     return () => window.clearTimeout(timer)
   }, [])
-  return <BrowserRouter><PrefsProvider>
+  return <PrefsProvider>
     <ScrollManager />
     <RouteMeta />
     <a href="#main" className="sr-only z-[70] rounded-pill bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
@@ -150,10 +144,18 @@ export function App() {
       {seoPages.map((page) => <Route key={page.path} path={page.path} element={<Landing config={page} />} />)}
       <Route path="*" element={<NotFound />} />
     </Routes></main>
-    {footerRoot ? createPortal(<Footer />, footerRoot) : <Footer />}
+    <Footer />
     </Suspense>
     <MobileTabBar /><WhatsAppFloat />
     <Suspense fallback={null}>{assistantReady ? <TravelAssistant /> : null}</Suspense>
     <CookieConsent />
-  </PrefsProvider></BrowserRouter>
+  </PrefsProvider>
+}
+
+export function App() {
+  return <BrowserRouter><AppContent /></BrowserRouter>
+}
+
+export function StaticApp({ path }: { path: string }) {
+  return <MemoryRouter initialEntries={[path]}><AppContent /></MemoryRouter>
 }
